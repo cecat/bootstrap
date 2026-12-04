@@ -171,23 +171,80 @@ case "$oc_model" in
   *)             fail "OpenClaw runs $WANT_MODEL" "found '$oc_model' -- config/agents.env names $WANT_MODEL" ;;
 esac
 
-# The gateway caps generation at 4096 tokens when the client sends none,
-# and Hermes sends none to a custom OpenAI-compatible endpoint by design.
-# Compressing at the default half-window means summarizing ~150k tokens
-# into 4096, which truncates -- and a truncated summary aborts compression,
-# arms a 60s/300s/900s cooldown, and warns the user three times, forever.
-# The symptom reaches the user as chat noise rather than a failed check,
-# which is why it ran for weeks before anyone traced it.
-thr="$(g 'hermes config get compression.threshold_tokens 2>/dev/null | tr -dc "0-9"')"
-if [ -z "$thr" ] || [ "$thr" = 0 ]; then
-  fail "Hermes compresses before the summary outgrows 4096 tokens" \
-       "compression.threshold_tokens is unset, so compression fires at half the
-        context window and the summary cannot fit in the endpoint's 4096-token cap"
-elif [ "$thr" -le 80000 ]; then
-  pass "Hermes compresses before the summary outgrows 4096 tokens" "threshold_tokens=$thr"
+# The context window is PINNED, because the gateway advertises none and
+# every layer below the pin guesses. Hermes guessed 256,000 and OpenClaw
+# 128,000 against an upstream that accepts 1,000,000 -- measured
+# 2026-12-04, when a 1,240,096-token prompt came back "prompt is too
+# long: 1240096 tokens > 1000000 maximum" and a 300,000-token one
+# answered from its first sentence.
+#
+# This check exists because the finding kept getting rediscovered: it
+# lived in todo.md as an open question for weeks, and nothing applies a
+# todo. Hermes also DROPS the pin automatically whenever the model,
+# provider or base URL changes, so a model switch silently reverts it --
+# which is the other half of why it kept coming back.
+# Read the LOG, not the config. The config value reads back 1000000 even
+# when Hermes has thrown the pin away: with no model.base_url set, its
+# route check compares the configured provider name against the runtime
+# one ('argo-gateway' vs 'custom', which Hermes renames it to), decides
+# the route changed, and discards the pin silently. The startup line is
+# the only place that difference is visible -- "(config)" means applied,
+# "(detected)" means discarded.
+ctxlog="$(g "grep -h 'Model context warmed' ~/.hermes/logs/*.log 2>/dev/null | tail -1")"
+case "$ctxlog" in
+  *"1000000 tokens (config)"*)
+    pass "Hermes uses the real 1M context window" "the gateway logged 1000000 (config)" ;;
+  *"(detected)"*)
+    fail "Hermes uses the real 1M context window" \
+         "the gateway logged $(printf '%s' "$ctxlog" | grep -oE '[0-9]+ tokens \(detected\)') --
+          the pin was discarded. Set model.base_url as well as model.context_length" ;;
+  "")
+    skip "Hermes uses the real 1M context window" "no 'Model context warmed' line in the logs yet" ;;
+  *)
+    fail "Hermes uses the real 1M context window" \
+         "$(printf '%s' "$ctxlog" | cut -c1-120)" ;;
+esac
+
+# Compression has to outlast a gateway that does not stream. Measured
+# 2026-11-20 with curl from the host: the proxy buffers a streamed
+# response and flushes every chunk at once when the model finishes (143
+# chunks at 12.2s; 243 at 17.1s on a bigger summary). Hermes streams
+# compression and watches for a substantive event to re-arm a progress
+# window, so it sees only silence and cancels mid-flight -- then reports
+# the partial as finish_reason=length, which reads to the user as "the
+# summary hit the output token cap" when no cap was involved.
+#
+# The tell is in the telemetry, not the config: every failed attempt here
+# took the same ~52s while successes took 14s. Identical durations are a
+# timeout.
+#
+# This replaced a check asserting compression.threshold_tokens <= 80000,
+# which encoded a theory that turned out to be wrong -- max_summary_tokens
+# derives from the context window, not the threshold, so that setting
+# never shrank a summary and only made compaction fire more often. Do not
+# reintroduce it without new evidence.
+#
+# Two keys, because raising `timeout` alone does NOT widen the progress
+# window (vendor's emphasis), and the host's own inactivity budget
+# silently truncates anything larger than itself.
+npt="$(g 'hermes config get auxiliary.compression.no_progress_timeout 2>/dev/null | tr -dc "0-9"')"
+if [ -z "$npt" ] || [ "$npt" = 0 ]; then
+  fail "compression outlasts a non-streaming gateway" \
+       "auxiliary.compression.no_progress_timeout is unset, so a 60s silent gap
+        aborts the summary -- and this gateway is silent until the summary is done"
+elif [ "$npt" -ge 180 ]; then
+  pass "compression outlasts a non-streaming gateway" "no_progress_timeout=${npt}s"
 else
-  fail "Hermes compresses before the summary outgrows 4096 tokens" \
-       "threshold_tokens=$thr is too high for a 4096-token output cap"
+  fail "compression outlasts a non-streaming gateway" \
+       "no_progress_timeout=${npt}s is under the ~52s+ this gateway goes silent for"
+fi
+
+cts="$(g 'hermes config get compression.context_timeout_seconds 2>/dev/null | tr -dc "0-9"')"
+if [ -n "$cts" ] && [ "$cts" -ge 300 ] 2>/dev/null; then
+  pass "the host waits as long as the summary needs" "context_timeout_seconds=${cts}s"
+else
+  fail "the host waits as long as the summary needs" \
+       "compression.context_timeout_seconds=${cts:-unset} caps the progress window above it"
 fi
 
 # Compression is mechanical work; running it on the main Opus model is

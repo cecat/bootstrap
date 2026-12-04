@@ -285,32 +285,125 @@ fetched from pypi.org (**bootstrap allowlist only — it must happen while you
 run**), and credentials in `~/.hermes/.env`. Confirm from the journal that
 the adapter connected; a running service proves nothing.
 
-**Compression must fit in 4096 output tokens.** Set both:
+**Pin the context window to 1,000,000.** Set **both**:
 
-    compression.threshold_tokens: 60000
+    model.context_length: 1000000
+    model.base_url: <VM_BASE_URL>/v1
+
+`base_url` is not optional and is the reason this keeps reverting.
+Hermes v0.23 renames the configured provider `argo-gateway` to the
+runtime name `custom` — the same renaming the `stale_timeout_seconds`
+note below describes — and before applying a pin it checks the
+configured route against the running one. With no `base_url` set that
+check compares provider *names*, `argo-gateway` never equals `custom`,
+so Hermes concludes the route changed and **silently discards the pin**.
+With a base URL present it compares URLs, which match.
+
+Measured 2026-12-04. Pinning alone logged:
+
+    Using hardcoded context length 200,000 ... (catalog match on 'claude')
+    Model context warmed: argo:claude-5.5-opus -> 200000 tokens (detected)
+
+and with `base_url` also set:
+
+    Model context warmed: argo:claude-5.5-opus -> 1000000 tokens (config)
+
+`(config)` versus `(detected)` is the whole test — read that line rather
+than the config value, which reads back 1000000 either way.
+
+Expect one warning on every start, which is correct and not a problem:
+
+    model.context_length pins argo:claude-5.5-opus at 1,000,000 tokens
+    but the provider advertises 200,000; the pin wins.
+
+Hermes counts its own hard-coded 200,000 for `claude` models as what the
+provider advertises, so the disagreement is with a built-in guess.
+
+The gateway advertises no context length at all — its `/v1/models` rows
+carry only `id`, `internal_name`, `object`, `created` and `owned_by`. So
+Hermes falls through its detection chain to a family-pattern guess and
+logs "defaulting to 256,000 tokens", while OpenClaw's model row guesses
+128,000. Both are wrong, and the real number is not a guess: measured
+2026-12-04 from the host, a ~300,000-token prompt returned a value
+planted in its first sentence, and a ~1,240,000-token prompt was
+rejected by the *upstream* with `prompt is too long: 1240096 tokens >
+1000000 maximum`. The ceiling is 1,000,000 and the model uses the whole
+of it.
+
+This has been rediscovered three or four times because it was recorded
+as an open question in `todo.md` rather than as a setting here. A value
+only in `todo.md` is not applied by anything; the next build guesses
+again. That is what this paragraph is for.
+
+`model.context_length` is the highest-priority entry in Hermes'
+resolution chain and always wins over provider metadata. Hermes labels
+it `(pinned)` wherever the window is shown and warns once at startup if
+the pin disagrees with what the provider advertises — here the provider
+advertises nothing, so expect no warning. **The pin is dropped
+automatically when the model, provider or base URL changes**, so
+re-apply it whenever `AGENT_MODEL` changes and confirm it reads back.
+
+It also sets the compaction arithmetic. `threshold` defaults to 0.50 of
+the window and `max_summary_tokens` to `min(window × 0.05, 12000)`, so
+a correct window is what makes compaction fire at a sensible point
+instead of at an imagined 256,000.
+
+**Compression needs patience, because the gateway does not stream.** Set
+all four:
+
     auxiliary.compression.model: <AGENT_AUX_MODEL>
+    auxiliary.compression.no_progress_timeout: 300
+    auxiliary.compression.timeout: 300
+    compression.context_timeout_seconds: 600
 
-The gateway caps generation at 4096 tokens when the client sends no
-`max_tokens`, and Hermes deliberately sends none to a custom
-OpenAI-compatible endpoint — its docs say such endpoints "receive no
-automatic catalog-sized output cap. Their server defaults apply." Hermes
-exposes no setting to change that. Measured 2026-11-09: a request with no
-cap stops at exactly 4096 with `finish_reason=length`, while the same
-request asking for 8000 completes.
+Measured 2026-11-20, from the host, with curl: the gateway buffers a
+streamed response and delivers every chunk at once when the model
+finishes. 143 chunks all arrived at 12.2s; on a larger summary, 243
+chunks all at 17.1s. A real streaming endpoint sends the first token in
+under a second. Nothing reaches Hermes until the whole summary is done.
 
-Left alone, the agent compresses at half its context window — around
-150,000 tokens — and the summary of that much conversation does not fit
-in 4096. It truncates, compression aborts, a 60s → 300s → 900s cooldown
-arms, the context keeps growing, and the user gets three warnings every
-few hours forever. `threshold_tokens` is an absolute floor and Hermes
-takes the lower of it and the ratio, so 60000 makes each summary small
-enough to land.
+Hermes streams every compression call and watches for a *substantive*
+event to re-arm a progress window. Against a buffering proxy there are
+no events — only silence, then everything. When a long summary takes
+longer than the window, Hermes cancels the stream mid-flight and reports
+what it has as `finish_reason=length`. The user gets "the summary was
+truncated: generation hit the output token cap" when no cap was hit and
+nothing was truncated: the connection was cut.
 
-The model override is the second half: compression is mechanical work
+The telemetry is unmistakable once read. Every failed attempt on this
+deployment took the same ~52 seconds — 52553, 52463, 52690, 52278 ms —
+while the successes finished in 14s. Identical durations are a timeout,
+never a length limit.
+
+Defaults, and why each key is needed: `no_progress_timeout` is 60s when
+unset and is the actual gap that bites — *raising `timeout` alone does
+not widen it*. `context_timeout_seconds` is the host's outer inactivity
+budget and silently cuts anything larger, so it has to move too.
+
+**Remove `compression.threshold_tokens` if it is set** — `hermes config
+unset compression.threshold_tokens`, then confirm it reads empty. An
+existing VM has 60000 in it from an earlier build, so this is a real
+removal and not just an omission. Earlier builds set 60000
+on the theory that summaries had to fit in a 4096-token output cap. That
+theory is wrong and the setting made things worse: `max_summary_tokens`
+is derived from the *context window*
+(`min(context_length × 0.05, 12000)`), not from the threshold, so
+lowering the threshold never shrank a summary — it only made compaction
+fire more often, and each attempt still hit the same timeout. A request
+asking for 8000 output tokens completes fine through this gateway when
+the client waits for it.
+
+The model override is the other half: compression is mechanical work
 that otherwise runs on the main Opus model, slowly and expensively, for
 no benefit. Confirm `AGENT_AUX_MODEL` with a real completion, not
 `/v1/models`; if it does not complete, say so and stop rather than
 substituting another.
+
+Note what this does **not** change: `providers.*.stale_timeout_seconds`
+stays at 90. That value bounds a silent *upstream* and exists to stop a
+dead connection hanging a Telegram turn for thirty minutes; the
+per-task key above is the documented way to give compression more room
+without granting it to everything else.
 
 **Point the other auxiliary work at the same cheap model.** Compression
 was not the only mechanical task defaulting to Opus:
