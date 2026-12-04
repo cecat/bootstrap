@@ -18,6 +18,72 @@ of **what to build** belongs in the spec.
 
 ---
 
+## Telegram's "error flood" is a cosmetic log, not a broken channel
+
+**(2026-12-04) `errors.log` with tens of thousands of lines is expected
+here and does not mean the channel is down.** The user saw 30,307 lines
+and reasonably read it as an emergency. It is one benign loop logged
+twice per occurrence, and it recovers every time.
+
+What happens, measured in squid's own log: Hermes' long-poll connections
+to `api.telegram.org` fall into two populations — 108 healthy cycles at
+~10.3s, and ~50 that stall at *exactly* 60s or 90s before failing with
+`httpx.ConnectError`. Durations that cluster on round numbers are a
+timeout, never natural variation; the same tell cracked the compression
+bug the same morning. 58 reconnects in the errors log against 52 stalls
+in the squid window is a 1:1 correlation.
+
+Every one recovers: `scheduling reconnect` → `polling restarted` →
+`polling recovered: getUpdates progressing (generation N)`, about five
+times an hour, roughly 5 seconds each. The generation counter climbing
+is the proof the channel is healthy, not evidence it is failing.
+
+**What was ruled out.** Both agents having the same bot token (they
+differ). A duplicate Hermes process (one). Squid imposing it (no timeout
+directives in `squid.conf`; Squid 6.14 defaults). DNS-over-HTTPS
+fallback discovery, which the vendor warns can be unhealthy (no DoH
+destinations appear in the egress log at all).
+
+**What is not yet known:** what sets the 60/90s boundary. Hermes
+documents a 35-second `getUpdates` timeout, which matches neither, so
+something between the adapter and Telegram is holding connections past
+the poll length. Candidates not yet tested: `HERMES_TELEGRAM_HTTP_READ_TIMEOUT`
+and friends (unset here, so library defaults apply), and an idle timeout
+at the far end of the tunnel.
+
+**Do not "fix" this by raising a timeout on a guess.** It costs the user
+nothing today beyond log volume, and the disk question was checked:
+`errors.log` is 2 MB since 2026-11-09, against `agent.log` rotating at
+5 MB and 49 GB free. Not a disk risk at this rate.
+
+## `getUpdates conflict` in the logs is usually verify.sh
+
+**(2026-12-04) Before investigating a Telegram conflict error, check
+whether you just ran the suite.** `verify.sh`'s polling probe takes the
+very poll it measures, so running it against a live agent logs
+`Conflict: terminated by other getUpdates request` in that agent's
+journal. Four such errors on 2026-12-04 lined up exactly with three
+verify runs minutes earlier.
+
+The probe is already flagged in `todo.md` as informational and probably
+worth deleting. Until it goes, read a conflict next to your own command
+history before treating it as a defect.
+
+## OpenClaw's "Heartbeat Respond failed" is harmless
+
+**(2026-12-04) `heartbeat_respond is only accepted during a heartbeat
+run` is the agent filing a routine "nothing to report" outside the
+window that accepts it.** It reaches the user as a scary-looking
+Telegram message. On 2026-12-04 LuoJi logged it at 11:17:21 with
+`outcome: "no_change"` and sent a normal Telegram message two seconds
+later.
+
+Alongside it: `tools.profile (full) allowlist contains unknown entries
+(heartbeat_respond)`. The tool is in the allowlist but is not one
+OpenClaw registers there, so the allowlist entry does nothing. Tidy it
+when something else is being changed in that config; it is not worth a
+restart of its own.
+
 ## The sandbox was three holes wide and one check short
 
 **Read the egress rules for what they allow, not for what they were
