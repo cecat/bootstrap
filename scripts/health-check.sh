@@ -58,6 +58,21 @@ PROBLEMS=0
 WARNED=0
 g() { limactl shell "$VM" -- bash -lc "$1" 2>/dev/null; }
 
+# Filter by the TIMESTAMP IN THE LINE, not by file mtime. Two reasons,
+# both found the hard way:
+#
+#   - a rotated agent.log.1 keeps the mtime of its rotation, so
+#     `find -mtime -2` matches a file whose newest entry is weeks old;
+#   - the live agent.log is older than the window at its head and newer
+#     at its tail, so matching the FILE pulls in everything it contains.
+#     "14 attempts in the last 2 days" was really 5 days' worth.
+#
+# Hermes writes "YYYY-MM-DD HH:MM:SS,mmm ..." at the start of every
+# line, which sorts lexically, so a string compare is a date compare.
+CUTOFF="$(date -u -d "-${SINCE_DAYS} days" '+%Y-%m-%d' 2>/dev/null \
+          || date -u -v-"${SINCE_DAYS}"d '+%Y-%m-%d' 2>/dev/null)"
+[ -n "$CUTOFF" ] || { echo "could not compute a cutoff date" >&2; exit 1; }
+
 # ---------------------------------------------------------------------------
 step "1. Is everything up?"
 
@@ -83,8 +98,8 @@ step "2. Context compression, last $SINCE_DAYS days"
 # The one that cost weeks. Read the attempt telemetry, not the config:
 # an aborted attempt means the context never shrank, so the next one is
 # bigger, and the user eventually gets "the model may stop responding".
-comp="$(g "find ~/.hermes/logs -name 'agent.log*' -mtime -$SINCE_DAYS 2>/dev/null \
-          | xargs grep -h 'compression_attempt' 2>/dev/null | tail -200")"
+comp="$(g "grep -h 'compression_attempt' ~/.hermes/logs/agent.log 2>/dev/null \
+          | awk -v c='$CUTOFF' '\$0 >= c' | tail -200")"
 
 if [ -z "$comp" ]; then
   ok "no compression attempts in the window (a quiet agent is fine)"
@@ -166,31 +181,29 @@ case "$ctx" in
 esac
 
 # The user's actual symptom arrives as this warning, so look for it.
-over="$(g "find ~/.hermes/logs -name 'agent.log*' -mtime -$SINCE_DAYS 2>/dev/null \
-          | xargs grep -ho 'over the compression threshold[^\"]*' 2>/dev/null | tail -1")"
+over="$(g "awk -v c='$CUTOFF' '\$0 >= c' ~/.hermes/logs/agent.log 2>/dev/null \
+          | grep -ho 'over the compression threshold[^\"]*' | tail -1")"
 [ -n "$over" ] && { bad "the agent has warned the user about its own context"; note "$(printf '%s' "$over" | cut -c1-110)"; } \
                || ok "no context-overflow warnings reached the user"
 
 # ---------------------------------------------------------------------------
 step "4. Errors, last $SINCE_DAYS days"
 
-errs="$(g "find ~/.hermes/logs -name 'errors.log*' -mtime -$SINCE_DAYS 2>/dev/null \
-          | xargs wc -l 2>/dev/null | tail -1 | awk '{print \$1}'")"
+errs="$(g "awk -v c='$CUTOFF' '\$0 >= c' ~/.hermes/logs/errors.log 2>/dev/null | wc -l")"
 errs="$(printf '%s' "${errs:-0}" | tr -dc '0-9')"
 if [ "${errs:-0}" -eq 0 ]; then
   ok "errors.log is empty"
 else
   warn "${errs} line(s) in errors.log"
-  g "find ~/.hermes/logs -name 'errors.log*' -mtime -$SINCE_DAYS 2>/dev/null \
-     | xargs grep -ho '[A-Za-z.]*Error[^\"]\{0,60\}' 2>/dev/null | sort | uniq -c | sort -rn | head -4" \
+  g "awk -v c='$CUTOFF' '\$0 >= c' ~/.hermes/logs/errors.log 2>/dev/null \
+     | grep -ho '[A-Za-z.]*Error[^\"]\{0,40\}' | sort | uniq -c | sort -rn | head -4" \
     | sed 's/^/        /'
 fi
 
 # Telegram dropping and reconnecting is the shape that precedes a mute
 # agent, and it does not reach errors.log.
-recon="$(g "find ~/.hermes/logs -name 'agent.log*' -mtime -$SINCE_DAYS 2>/dev/null \
-           | xargs grep -hci 'telegram.*\(reconnect\|connection error\|network error\)' 2>/dev/null \
-           | awk '{s+=\$1} END {print s+0}'")"
+recon="$(g "awk -v c='$CUTOFF' '\$0 >= c' ~/.hermes/logs/errors.log 2>/dev/null \
+           | grep -ci 'Telegram network error, scheduling reconnect'")"
 recon="$(printf '%s' "${recon:-0}" | tr -dc '0-9')"
 [ "${recon:-0}" -gt 20 ] && warn "${recon} Telegram reconnects -- the channel is flapping" \
                          || ok "Telegram connection is stable (${recon:-0} reconnects)"
@@ -217,13 +230,34 @@ step "6. Have the agents actually answered anyone?"
 # with one agent completely mute, which is why README's manual check is
 # load-bearing. This does not replace it -- it only reports whether
 # anything has happened, so silence is visible rather than assumed.
-last="$(g "find ~/.hermes/logs -name 'agent.log*' 2>/dev/null \
-          | xargs grep -h 'API call #' 2>/dev/null | tail -1 | grep -oE '^[0-9-]+ [0-9:]+'")"
+# agent.log ONLY, never agent.log*. A rotated file keeps the mtime of
+# the moment it was rotated, so `find -mtime` happily matches a weeks-old
+# agent.log.1 and `tail -1` reports ITS last entry as the most recent
+# call. Not hypothetical: this read "last model call 2026-11-27" while
+# the user was mid-conversation with the agent, because agent.log.1 had
+# been rotated on the 27th. A health check that calls a live agent dead
+# is worse than no check -- the user corrected it from memory.
+last="$(g "grep -h 'API call #' ~/.hermes/logs/agent.log 2>/dev/null | tail -1 | grep -oE '^[0-9-]+ [0-9:]+'")"
 if [ -n "$last" ]; then
-  ok "last model call: $last"
+  # Age, not just a timestamp. "2026-12-04 11:15" means nothing at a
+  # glance; "18 min ago" is the answer to the question being asked.
+  age_min="$(g "python3 -c \"
+import datetime
+try:
+    t=datetime.datetime.strptime('$last','%Y-%m-%d %H:%M:%S')
+    print(int((datetime.datetime.now()-t).total_seconds()//60))
+except Exception: print(-1)
+\"" | tr -dc '0-9-')"
+  if [ "${age_min:--1}" -lt 0 ]; then
+    ok "last model call: $last"
+  elif [ "$age_min" -lt 1440 ]; then
+    ok "last model call: $last (${age_min} min ago)"
+  else
+    warn "last model call: $last ($((age_min/1440)) days ago)"
+  fi
   note "a model call is not a reply to a human -- message each bot to be sure"
 else
-  warn "no model calls found in the logs"
+  warn "no model calls in the live log"
 fi
 
 # ---------------------------------------------------------------------------
