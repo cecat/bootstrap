@@ -25,7 +25,10 @@ set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$REPO"
-INSTANCE="${AGENTS_VM:-agents}"
+# AGENTS_VM, else config/instance, else 'agents'. See scripts/lib-vm.sh.
+# shellcheck source=scripts/lib-vm.sh
+. "$REPO/scripts/lib-vm.sh"
+INSTANCE="$(vm_instance)"
 
 REBUILD=0 DRY_RUN=0
 for a in "$@"; do
@@ -121,14 +124,43 @@ ok "nothing secret is visible to git"
 # ===========================================================================
 if [ "$REBUILD" = "1" ]; then
   step "Rebuild"
+
+  # Name the target and make someone agree to it. --rebuild deletes the
+  # instance AND that instance's admin secret, and it used to resolve the
+  # name from an environment variable alone -- so one shell in the dev
+  # checkout where AGENTS_VM was not exported would destroy the VM
+  # somebody depends on, along with the only key back into it. The
+  # instance now comes from config/instance, and this prompt is the
+  # second lock: it prints what is about to die and waits.
+  #
+  # REBUILD_YES=1 skips the prompt for automation that has already
+  # decided. Nothing in this repo sets it.
+  printf '\n  About to DESTROY:\n\n      VM instance:   %s\n      admin secret:  %s\n\n' \
+    "$INSTANCE" "$(basename "$VM_ADMIN_SECRET")"
+  printf '  Both agents and everything they have learned go with it, and the\n'
+  printf '  admin secret is the only way the host reaches root in a locked VM.\n\n'
+  if [ "${REBUILD_YES:-0}" != "1" ]; then
+    if [ -t 0 ]; then
+      printf "  Type the instance name to confirm: "
+      read -r _confirm
+      [ "$_confirm" = "$INSTANCE" ] || fail "not confirmed (got '$_confirm', wanted '$INSTANCE'). Nothing was deleted."
+    else
+      fail "--rebuild needs a terminal to confirm, or REBUILD_YES=1 if you are certain.
+Nothing was deleted. Target would have been '$INSTANCE'."
+    fi
+  fi
+
   say "deleting instance '$INSTANCE' (both agents and everything they have
   learned) and the generated files under config/. agents.env goes too:
   re-supplying it is part of the test. local/ is untouched."
   limactl delete -f "$INSTANCE" 2>/dev/null || true
+  # THIS instance's secret, resolved by lib-vm.sh -- never a bare
+  # config/admin-secret, which on a host running two checkouts may well
+  # belong to the other VM.
   rm -f config/allowlist-bootstrap.conf config/allowlist-runtime.conf \
         config/model-access.env config/model-gateway config/model-gateway-ip \
-        config/model-gateway-port config/pi-models.json config/admin-secret \
-        config/agents.env
+        config/model-gateway-port config/pi-models.json \
+        "$VM_ADMIN_SECRET" config/agents.env
   ok "deleted"
 fi
 

@@ -26,7 +26,9 @@ set -uo pipefail
 ADDON="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$ADDON/../.." && pwd)"
 cd "$REPO"
-INSTANCE="${AGENTS_VM:-agents}"
+# shellcheck source=scripts/lib-vm.sh
+. "$REPO/scripts/lib-vm.sh"
+INSTANCE="$(vm_instance)"
 ENVFILE="config/google.env"
 
 if [ -t 1 ]; then B=$'\033[1m'; R=$'\033[31m'; Y=$'\033[33m'; G=$'\033[32m'; Z=$'\033[0m'

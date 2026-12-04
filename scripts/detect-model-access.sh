@@ -21,6 +21,13 @@
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# Which VM to ask for the host gateway address, if one is running. This
+# must be THIS checkout's instance: probing the other checkout's VM would
+# work by accident today (both see the same host) and mislead the moment
+# they differ.
+# shellcheck source=scripts/lib-vm.sh
+. "$REPO/scripts/lib-vm.sh"
+DETECT_VM="$(vm_instance)"
 OUT="$REPO/config/model-access.env"
 DRY_RUN=0
 [ "${1:-}" = "--dry-run" ] && DRY_RUN=1
@@ -94,8 +101,8 @@ LIMA_FALLBACK_GATEWAY=192.168.5.2
 if [ -n "${LIMA_HOST_GATEWAY:-}" ]; then
   GW_SOURCE="LIMA_HOST_GATEWAY in the environment"
 elif command -v limactl >/dev/null 2>&1 &&
-     [ "$(limactl list --format '{{.Status}}' "${AGENTS_VM:-agents}" 2>/dev/null | head -1 || true)" = "Running" ]; then
-  LIMA_HOST_GATEWAY="$(limactl shell "${AGENTS_VM:-agents}" -- \
+     [ "$(limactl list --format '{{.Status}}' "$DETECT_VM" 2>/dev/null | head -1 || true)" = "Running" ]; then
+  LIMA_HOST_GATEWAY="$(limactl shell "$DETECT_VM" -- \
       ip route show default 2>/dev/null \
       | sed -nE 's/^default via ([0-9.]+).*/\1/p' | head -1 || true)"
   if [ -n "$LIMA_HOST_GATEWAY" ]; then

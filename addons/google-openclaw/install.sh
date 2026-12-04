@@ -27,7 +27,6 @@ set -uo pipefail
 ADDON="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$ADDON/../.." && pwd)"
 cd "$REPO"
-INSTANCE="${AGENTS_VM:-agents}"
 ENVFILE="config/openclaw-google.env"
 
 # How this script acts as root in the guest. A plain `sudo` works only
@@ -35,6 +34,7 @@ ENVFILE="config/openclaw-google.env"
 # which is the sandbox. verify.sh has used vm_root since 2026-11-14.
 # shellcheck source=scripts/lib-vm.sh
 . "$REPO/scripts/lib-vm.sh"
+INSTANCE="$(vm_instance)"   # AGENTS_VM, else config/instance, else agents
 
 # Pinned deliberately, with the digest the vendor publishes. gog is young
 # and moves fast -- v0.48.0 was released the day before this was written --

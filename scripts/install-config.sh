@@ -40,7 +40,9 @@ for a in "$@"; do
     *)  INSTANCE="$a" ;;
   esac
 done
-INSTANCE="${INSTANCE:-${AGENTS_VM:-agents}}"
+# A positional argument still wins; otherwise AGENTS_VM, then
+# config/instance, then 'agents'. See scripts/lib-vm.sh.
+INSTANCE="${INSTANCE:-$(vm_instance)}"
 
 command -v limactl >/dev/null 2>&1 || fail "limactl not found."
 [ "$(limactl list --format '{{.Status}}' "$INSTANCE" 2>/dev/null | head -1)" = "Running" ] \

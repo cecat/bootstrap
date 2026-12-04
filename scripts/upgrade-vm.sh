@@ -38,7 +38,9 @@ set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO"
-INSTANCE="${1:-${AGENTS_VM:-agents}}"
+# shellcheck source=scripts/lib-vm.sh
+. "$REPO/scripts/lib-vm.sh"
+INSTANCE="${1:-$(vm_instance)}"
 LIMA_HOME_DIR="${LIMA_HOME:-$HOME/.lima}"
 FROZEN="$LIMA_HOME_DIR/$INSTANCE/lima.yaml"
 

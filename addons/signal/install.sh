@@ -24,7 +24,6 @@ set -uo pipefail
 ADDON="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$ADDON/../.." && pwd)"
 cd "$REPO"
-INSTANCE="${AGENTS_VM:-agents}"
 ENVFILE="config/signal.env"
 
 # How this script acts as root in the guest. A plain `sudo` works only
@@ -32,6 +31,7 @@ ENVFILE="config/signal.env"
 # which is the sandbox. verify.sh has used vm_root since 2026-11-14.
 # shellcheck source=scripts/lib-vm.sh
 . "$REPO/scripts/lib-vm.sh"
+INSTANCE="$(vm_instance)"   # AGENTS_VM, else config/instance, else agents
 
 # The daemon's loopback port inside the VM. Overridable only because 8080
 # is a popular port; nothing outside the VM can reach it either way.

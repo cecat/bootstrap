@@ -22,7 +22,9 @@
 # ---------------------------------------------------------------------------
 set -uo pipefail
 
-INSTANCE="${1:-${AGENTS_VM:-agents}}"
+# shellcheck source=scripts/lib-vm.sh
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib-vm.sh"
+INSTANCE="${1:-$(vm_instance)}"
 say() { printf '\n\033[1m==>\033[0m %s\n' "$*"; }
 
 gw="$(limactl shell "$INSTANCE" -- sudo cat /etc/agent-sandbox/model-gateway 2>/dev/null | tr -d '\r')"

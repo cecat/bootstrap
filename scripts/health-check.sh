@@ -35,7 +35,9 @@ set -uo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO"
-VM="${AGENTS_VM:-agents}"
+# shellcheck source=scripts/lib-vm.sh
+. "$REPO/scripts/lib-vm.sh"
+VM="$(vm_instance)"
 SINCE_DAYS=2
 
 while [ $# -gt 0 ]; do

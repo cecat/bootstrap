@@ -15,9 +15,11 @@ set -uo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO"
-INSTANCE="${1:-${AGENTS_VM:-agents}}"
 # shellcheck source=scripts/lib-vm.sh
 . "$REPO/scripts/lib-vm.sh"
+# An explicit argument still wins; otherwise AGENTS_VM, then
+# config/instance, then 'agents'. See scripts/lib-vm.sh.
+INSTANCE="${1:-$(vm_instance)}"
 
 if [ -t 1 ]; then B=$'\033[1m'; R=$'\033[31m'; Y=$'\033[33m'; G=$'\033[32m'; Z=$'\033[0m'
 else B=''; R=''; Y=''; G=''; Z=''; fi

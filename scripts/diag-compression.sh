@@ -46,7 +46,9 @@
 # ---------------------------------------------------------------------------
 set -uo pipefail
 
-VM="${1:-${AGENTS_VM:-agents}}"
+# shellcheck source=scripts/lib-vm.sh
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib-vm.sh"
+VM="${1:-$(vm_instance)}"
 g() { limactl shell "$VM" -- bash -lc "$1" 2>&1; }
 
 if [ -t 1 ]; then B=$'\033[1m'; Y=$'\033[33m'; Z=$'\033[0m'

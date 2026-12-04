@@ -18,7 +18,7 @@ ADDON="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$ADDON/../.." && pwd)"
 cd "$REPO"
 
-DO_LIVE=0; DO_BASE=0; VM="${AGENTS_VM:-agents}"
+DO_LIVE=0; DO_BASE=0
 for a in "$@"; do
   case "$a" in
     --live) DO_LIVE=1 ;;
@@ -42,6 +42,7 @@ skip() { SKIP=$((SKIP+1)); printf '  %sSKIP%s  %s\n' "$Y" "$Z" "$1"; [ $# -gt 1 
 g()     { limactl shell "$VM" -- bash -lc "$1" 2>&1; }
 # shellcheck source=scripts/lib-vm.sh
 . "$REPO/scripts/lib-vm.sh"
+VM="${VM:-$(vm_instance)}"   # a positional arg wins; else AGENTS_VM, config/instance, agents
 groot() { vm_root "$VM" "$1" 2>&1; }
 
 [ "$(limactl list --format '{{.Status}}' "$VM" 2>/dev/null | head -1 || true)" = "Running" ] || {

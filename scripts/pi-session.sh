@@ -26,7 +26,9 @@
 set -uo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-INSTANCE="${AGENTS_VM:-agents}"
+# shellcheck source=scripts/lib-vm.sh
+. "$REPO/scripts/lib-vm.sh"
+INSTANCE="$(vm_instance)"
 WORKDIR="agent-bootstrap"
 SESSION_ID="${PI_SESSION_ID:-agent-bootstrap-build}"
 # The environment wins, then config/agents.env, then the default. Pi ran

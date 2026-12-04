@@ -39,7 +39,9 @@ set -uo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO"
-INSTANCE="${AGENTS_VM:-agents}"
+# shellcheck source=scripts/lib-vm.sh
+. "$REPO/scripts/lib-vm.sh"
+INSTANCE="$(vm_instance)"
 TUNNEL_HOST="${ARGO_TUNNEL_HOST:-argo-tunnel}"
 
 CHECK_ONLY=0

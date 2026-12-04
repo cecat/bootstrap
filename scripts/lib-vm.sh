@@ -26,7 +26,49 @@
 # ---------------------------------------------------------------------------
 
 _LIB_VM_REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-VM_ADMIN_SECRET="${VM_ADMIN_SECRET:-$_LIB_VM_REPO/config/admin-secret}"
+
+# Which VM does THIS checkout drive?
+#
+#   $AGENTS_VM          an explicit override, for a one-off
+#   config/instance     what this checkout is for  <-- the durable answer
+#   agents              the default, so a fresh clone behaves as it always did
+#
+# `config/instance` exists because an environment variable is the wrong
+# place to keep the difference between a test VM and the one somebody
+# depends on. Two checkouts now drive two VMs from one host, and
+# `bootstrap.sh --rebuild` deletes the instance it resolves along with
+# that instance's admin secret. Keyed on an env var alone, one forgetful
+# shell in the dev checkout destroys production. A file in the checkout
+# cannot be forgotten, is gitignored so it never travels or commits, and
+# is read the same way by every script that sources this.
+vm_instance() {
+  if [ -n "${AGENTS_VM:-}" ]; then printf '%s' "$AGENTS_VM"; return; fi
+  local f="$_LIB_VM_REPO/config/instance" v=""
+  [ -r "$f" ] && v="$(tr -d '[:space:]' <"$f" 2>/dev/null)"
+  case "$v" in
+    ''|*[!A-Za-z0-9._-]*) printf 'agents' ;;   # malformed is not a licence to guess
+    *) printf '%s' "$v" ;;
+  esac
+}
+
+# The host's only way to root in a locked VM, resolved per instance.
+#
+# Order matters, and the third branch is load-bearing. A VM built before
+# the split holds sha256(config/admin-secret) at
+# /etc/agent-sandbox/admin.sha256, and vm_admin_init cannot replace it
+# once sudo is locked -- it returns early. So an existing unsuffixed
+# secret is ADOPTED AS IS, never renamed and never regenerated:
+# generating a fresh one would install nothing and silently strand the
+# host with no root path, discovered at the next repair.
+_vm_secret_path() {
+  local inst; inst="$(vm_instance)"
+  if [ -n "${VM_ADMIN_SECRET_OVERRIDE:-}" ]; then printf '%s' "$VM_ADMIN_SECRET_OVERRIDE"
+  elif [ -s "$_LIB_VM_REPO/config/admin-secret-$inst" ]; then printf '%s' "$_LIB_VM_REPO/config/admin-secret-$inst"
+  elif [ -s "$_LIB_VM_REPO/config/admin-secret" ]; then printf '%s' "$_LIB_VM_REPO/config/admin-secret"
+  else printf '%s' "$_LIB_VM_REPO/config/admin-secret-$inst"
+  fi
+}
+VM_ADMIN_SECRET="${VM_ADMIN_SECRET:-$(_vm_secret_path)}"
 
 # Make the secret if there is none. Generated, never supplied -- the same
 # reasoning as OPENCLAW_GATEWAY_TOKEN. Losing this file locks the host out

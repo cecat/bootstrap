@@ -24,8 +24,13 @@
 # ===========================================================================
 set -uo pipefail
 
-VM="${AGENTS_VM:-agents}"
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# AGENTS_VM, else config/instance, else 'agents' -- one resolver, shared
+# with every other script. Sourced here rather than further down because
+# VM is needed before the first check runs.
+# shellcheck source=scripts/lib-vm.sh
+. "$REPO_DIR/scripts/lib-vm.sh"
+VM="$(vm_instance)"
 DO_MODELS=0 DO_REBOOT=0 DO_IDEM=0
 for a in "$@"; do
   case "$a" in
@@ -52,9 +57,8 @@ skip() { SKIP=$((SKIP+1)); printf '  %sSKIP%s  %s\n' "$Y" "$Z" "$1"; [ $# -gt 1 
 # PATH, the proxy variables and NODE_USE_ENV_PROXY all live there.
 g()     { limactl shell "$VM" -- bash -lc "$1" 2>&1; }
 # Root in the guest. Not a bare `sudo`: a finished VM has taken sudo away
-# from the agent user, which is the user this arrives as. See lib-vm.sh.
-# shellcheck source=scripts/lib-vm.sh
-. "$REPO_DIR/scripts/lib-vm.sh"
+# from the agent user, which is the user this arrives as. lib-vm.sh is
+# sourced at the top, where the instance is resolved.
 groot() { vm_root "$VM" "$1" 2>&1; }
 
 # ---------------------------------------------------------------------------
