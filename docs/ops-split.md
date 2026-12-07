@@ -1,0 +1,79 @@
+# The live system and the dev repo, kept apart
+
+*Planned 2026-11-18, done by 2026-12-04, written down as done 2026-12-07.*
+
+## Why
+
+The same checkout used to be both the repo that evolves and the tool that
+drives the VM the owner depends on. A `git pull` there changed
+`verify.sh`, `install-config.sh` and the add-on installers under live
+agents with months of memory, before anything had tested the new versions.
+
+## How it is laid out now (on the Spark)
+
+| Checkout | Pinned to | `config/instance` | VM | Config |
+|---|---|---|---|---|
+| `~/agents` | a tag (`v0.9`) | `agents` | `agents`, LuoJi and Gandalf | the real one: live bot tokens, Google, `admin-secret` |
+| `~/code/bootstrap` | `main` | `agents-dev` | `agents-dev`, throwaway | its own, with `admin-secret-agents-dev` |
+
+The live checkout is never on `main`. Changes are built and verified on
+`agents-dev` first.
+
+## Which VM a script acts on
+
+Every script resolves the instance through `vm_instance()` in
+`scripts/lib-vm.sh`, in this order:
+
+1. an explicit instance argument, where the script takes one;
+2. `AGENTS_VM`, for a one-off;
+3. `config/instance`, the durable answer for this checkout;
+4. `agents`, so a fresh clone behaves as it always did.
+
+`config/instance` is gitignored, so it never travels with a clone. A
+malformed value falls back to `agents` rather than guessing.
+
+This used to be `AGENTS_VM` alone, and that was dangerous.
+`bootstrap.sh --rebuild` deletes the instance it resolves and that
+instance's admin secret, so one shell in the dev checkout without the
+variable would have destroyed production and the only key back into it.
+`--rebuild` now also prints what it is about to destroy and makes you
+type the instance name to confirm.
+
+## Admin secrets
+
+The secret for each instance is `config/admin-secret-<instance>`. There is
+one exception, and it matters: a VM built before the split holds the hash
+of the plain `config/admin-secret`, and a locked VM cannot have that hash
+replaced. So an existing `config/admin-secret` is adopted as is, and never
+renamed or regenerated. That is why `~/agents` still has the plain name.
+Back that file up. Losing it means a rebuild.
+
+## Promoting a change
+
+1. In `~/code/bootstrap`, build and verify the change against `agents-dev`.
+2. Tag the commit that passed (`v0.10`, …) and push the tag. The Spark
+   cannot reach GitHub itself, so this goes through the Mac.
+3. In `~/agents`: `git fetch --tags && git checkout <tag>`, run whatever
+   installer the change needs, then `./verify/verify.sh`.
+
+The live system only ever moves to a commit that has passed somewhere
+else first.
+
+## The sharp edges
+
+- **Dev needs its own Telegram bots.** Telegram allows one long-poll per
+  bot token. A dev `agents.env` carrying LuoJi's or Gandalf's token
+  silently takes over their connection, and `verify.sh` can read green on
+  both VMs while it happens. Use two @BotFather bots that only dev ever
+  uses.
+- **Two 8 GiB VMs fit only with vLLM stopped.** Treat `agents-dev` as
+  spin-up-per-test, not resident.
+- **`docs/` and `todo.md` in `~/agents` describe its tag, not `main`.**
+  That is correct; read the current ones in the dev checkout.
+
+## Still open
+
+- `agents-dev` is up but has never been built (phase `bootstrap`). That
+  build is the from-scratch test owed in `todo.md`.
+- `~/agents` is at `v0.9`, which predates `config/instance`. It drives
+  `agents` by default anyway, and picks the file up at the next promotion.
