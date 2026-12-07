@@ -103,9 +103,18 @@ done
 # One row per distinct model: PI_MODEL and AGENT_MODEL are the same by
 # default, and a catalogue naming one id twice is not something to find
 # out about from Pi.
-PI_MODELS_JSON="        { \"id\": \"$PI_MODEL\" }"
+#
+# contextWindow is not optional. The gateway advertises none, so Pi falls
+# back to 128,000 and clamps each reply to whatever is left under that.
+# On 2026-12-07 a build session reached ~125k tokens and every turn after
+# came back as one token with stop reason max_tokens: Pi "finished" in the
+# middle of OpenClaw with no summary and no error. The real ceiling is
+# 1,000,000, measured (spec, "context length"). maxTokens is Pi's own
+# default, written down so the next reader does not have to look it up.
+PI_ROW='\"contextWindow\": 1000000, \"maxTokens\": 16384'
+PI_MODELS_JSON="        { \"id\": \"$PI_MODEL\", $PI_ROW }"
 [ "$AGENT_MODEL" = "$PI_MODEL" ] || PI_MODELS_JSON="$PI_MODELS_JSON,
-        { \"id\": \"$AGENT_MODEL\" }"
+        { \"id\": \"$AGENT_MODEL\", $PI_ROW }"
 cat > "$CFG/pi-models.json" <<JSON
 {
   "\$schema": "https://pi.dev/schemas/models.schema.json",
