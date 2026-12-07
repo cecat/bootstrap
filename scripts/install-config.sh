@@ -111,7 +111,7 @@ done
 # middle of OpenClaw with no summary and no error. The real ceiling is
 # 1,000,000, measured (spec, "context length"). maxTokens is Pi's own
 # default, written down so the next reader does not have to look it up.
-PI_ROW='\"contextWindow\": 1000000, \"maxTokens\": 16384'
+PI_ROW='"contextWindow": 1000000, "maxTokens": 16384'
 PI_MODELS_JSON="        { \"id\": \"$PI_MODEL\", $PI_ROW }"
 [ "$AGENT_MODEL" = "$PI_MODEL" ] || PI_MODELS_JSON="$PI_MODELS_JSON,
         { \"id\": \"$AGENT_MODEL\", $PI_ROW }"
