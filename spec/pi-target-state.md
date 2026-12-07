@@ -258,6 +258,20 @@ Then confirm the fresh row runs clean with
 Its error text is `MCP_AUTHORIZATION_RETIRED`, which names neither
 memory nor MCP; do not go hunting through MCP configuration.
 
+**Two vendor defaults that `openclaw doctor` (2026.12.x) flags**, both
+fixed the way the vendor's own text says:
+
+- `openclaw config set browser.extensionRelay.allowLegacyAuth false`.
+  The default is `true` "for one migration window" for old Chrome
+  extensions; nothing here pairs a browser.
+- **Remove the `Proactive check (<agent>)` automation** that onboarding
+  creates, disabled and with no scheduled tool policy:
+  `openclaw automations rm <id>`. Doctor's fix is to "recreate the job
+  from a fresh authenticated creator turn", and `doctor --fix` will not
+  convert it. Deletion is permanent by design; if the owner wants
+  proactive check-ins, asking the agent creates a properly authorized
+  one. Match it by name, not id, and leave the dreaming job alone.
+
 `memory.search.provider: "none"` remains the correct fallback **if** no
 embedding model is reachable, and gives keyword-only search. Do not
 choose it while the gateway offers embeddings.
