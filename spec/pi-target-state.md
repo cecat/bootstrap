@@ -271,6 +271,20 @@ fixed the way the vendor's own text says:
   convert it. Deletion is permanent by design; if the owner wants
   proactive check-ins, asking the agent creates a properly authorized
   one. Match it by name, not id, and leave the dreaming job alone.
+- **Turn Active Memory on.** "Remember across conversations" defaults
+  on, but the `active-memory` plugin that performs the recall ships
+  disabled, so the setting does nothing (`core/doctor/memory-search`).
+  The owner chose recall: set `plugins.entries.active-memory.enabled`
+  true, with its `config.model` set to `AGENT_AUX_MODEL` in the
+  provider-qualified form the docs use, so the recall step before each
+  private reply runs on the cheap model rather than Opus. Prove it by
+  behaviour, not config: a fact told in one private session is recalled
+  in a new one.
+- **Run `openclaw doctor --fix` once, last.** It is the vendor's only fix
+  for `core/doctor/legacy-state` (onboarding records the shared auth
+  store under a legacy `main` agent even when it is empty), and it also
+  disables the bundled skills whose binaries are absent. Run it outside
+  the gateway's processes; it may restart the gateway.
 
 `memory.search.provider: "none"` remains the correct fallback **if** no
 embedding model is reachable, and gives keyword-only search. Do not
