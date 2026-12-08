@@ -277,9 +277,14 @@ fixed the way the vendor's own text says:
   The owner chose recall: set `plugins.entries.active-memory.enabled`
   true, with its `config.model` set to `AGENT_AUX_MODEL` in the
   provider-qualified form the docs use, so the recall step before each
-  private reply runs on the cheap model rather than Opus. Prove it by
-  behaviour, not config: a fact told in one private session is recalled
-  in a new one.
+  private reply runs on the cheap model rather than Opus. It also needs
+  `tools.toolSearch.exclude: [memory_search, memory_get]`: Tool Search
+  defers every tool behind `dispatch_action`, the recall step may call
+  only `memory_search`, and it logs "Memory Search blocked" otherwise.
+  Prove it by behaviour, not config: a fact told in one private session
+  is recalled in a new one, through `chat.send` (CLI `openclaw agent`
+  turns are skipped as `session-ineligible`), with the plugin logging
+  `status=ok`. Allow time for indexing between the two.
 - **Run `openclaw doctor --fix` once, last.** It is the vendor's only fix
   for `core/doctor/legacy-state` (onboarding records the shared auth
   store under a legacy `main` agent even when it is empty), and it also
