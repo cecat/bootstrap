@@ -278,15 +278,20 @@ fixed the way the vendor's own text says:
   true, with its `config.model` set to `AGENT_AUX_MODEL` in the
   provider-qualified form the docs use, so the recall step before each
   private reply runs on the cheap model rather than Opus. On 2026.12.x
-  it also needs `tools.toolSearch.exclude: [memory_search, memory_get]`:
+  it also needs `tools.toolSearch.exclude`, whose entries are objects,
+  not names (2026.12.6 rejects a bare string, "expected object"):
+  `[{"source":"openclaw","name":"memory_search"},{"source":"openclaw","name":"memory_get"}]`.
   Tool Search defers every tool behind `dispatch_action`, the recall
   step may call only `memory_search`, and it logs "Memory Search
   blocked" otherwise. 2026.11.x has no `exclude` key and rejects it
   ("Unrecognized key"); there, skip it.
   Prove it by behaviour, not config: a fact told in one private session
-  is recalled in a new one, through `chat.send` (CLI `openclaw agent`
-  turns are skipped as `session-ineligible`), with the plugin logging
-  `status=ok`. Allow time for indexing between the two.
+  is recalled in a new one, through `chat.send`, with the plugin logging
+  `done status=ok`. That line appears only with the plugin's
+  `config.logging: true`; set it for the test and unset it after. A
+  `session-ineligible` line comes from a nested run, not the main turn,
+  and is not a failure. Indexing is slow: allow ten minutes between the
+  two sessions (`no_relevant_memory` before then is expected).
 - **Run `openclaw doctor --fix` once, last.** It is the vendor's only fix
   for `core/doctor/legacy-state` (onboarding records the shared auth
   store under a legacy `main` agent even when it is empty). Despite the
