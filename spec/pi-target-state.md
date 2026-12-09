@@ -715,7 +715,12 @@ Telegram turn is a non-owner turn, and from 2026.12.x anything the agent
 writes to `USER.md` or `MEMORY.md` in one is quarantined out of its own
 context (`core/doctor/memory-provenance`). Found 2026-12-09: LuoJi's
 `USER.md`, written on Telegram a month earlier, silently dropped from
-context on the update to 2026.12.6.
+context on the update to 2026.12.6. Setting the owner does not release a
+file already quarantined, and neither does an agent edit — "a tracked
+write on top of unchanged `untrusted` content keeps the file
+`untrusted`". Only an untracked change (shell, editor, git, Control UI)
+does; on a VM with history, do that only once the owner has reviewed
+the file.
 
 **The OpenClaw adapter reads `TELEGRAM_BOT_TOKEN`**, not the
 `OPENCLAW_TELEGRAM_BOT_TOKEN` that `agents.env` carries. Give the service
