@@ -33,17 +33,20 @@ only what is true now and what is still owed.
 
 ### Owed before this can be called finished — in order
 
-1. **One more from-scratch build.** The acceptance build ran *before*
-   a dozen sentences went into the spec: onboard once, one name for the
-   gateway token, `openclaw.json` at 600, Hermes `model.provider`,
-   explicit auxiliary providers, the memory review on the main model,
-   `memory.nudge_interval: 2`, both stale-timeout keys, the 5.5 models,
-   and Pi itself on Opus. Each was proven on a live VM by a targeted
-   change; none has been through a build. The spec is a prompt, and
-   this is the only test that counts. Needs two throwaway Telegram
-   bots, about an hour, and 8 GiB the Spark only has with vLLM stopped.
-   Expect it to go better than the last one: Pi's first turns on Opus
-   needed no push-back at all.
+1. ~~**One more from-scratch build.**~~ Done 2026-12-07 on `agents-dev`
+   (the dev checkout's own VM, own bots): 65 passed, 1 failed, and the
+   owner confirmed both test bots answer and fetch web pages (2026-12-09).
+   The one failure is deliberate -- a *critical* advisory in Hermes' own
+   bundled npm tree, on the latest stable v0.23.6, fixable only upstream.
+   The build found four things, all fixed in the spec or scripts:
+   Pi assumed a 128k context and cut itself to one token per reply at
+   ~125k (`install-config.sh` now writes 1M); OpenClaw 2026.12.4's
+   legacy browser-relay auth and an unauthorised disabled "Proactive
+   check" job; and Active Memory, defaulted "on" but with its plugin
+   disabled, now enabled on the aux model (owner's choice) and proved
+   across two sessions. **Not exercised:** a full `setup.sh` re-run with
+   the last three blocks in it -- Pi ran only the new blocks.
+   **Next:** tag it and promote to `~/agents` (`docs/ops-split.md`).
 2. **`~/agent-bootstrap/setup.sh` inside `agents` is not trusted.** It
    was written on 2026-11-09 and patched section by section since. Re-
    running it on 2026-11-16 undid two fixes. Pi says the current copy
