@@ -46,7 +46,12 @@ only what is true now and what is still owed.
    disabled, now enabled on the aux model (owner's choice) and proved
    across two sessions. **Not exercised:** a full `setup.sh` re-run with
    the last three blocks in it -- Pi ran only the new blocks.
-   **Next:** tag it and promote to `~/agents` (`docs/ops-split.md`).
+   **Promoted 2026-12-09:** `v0.10` checked out in `~/agents` and applied
+   in place (no rebuild). LuoJi's OpenClaw updated 2026.11.2 -> 2026.12.6,
+   Active Memory recall proven (`status=ok`), `commands.ownerAllowFrom` set,
+   heartbeat reauthorized, USER.md released from quarantine. Live suite:
+   64 passed, 1 failed (the upstream Hermes npm advisory), 3 skipped.
+   Gandalf untouched (Hermes v0.23.0).
 2. **`~/agent-bootstrap/setup.sh` inside `agents` is not trusted.** It
    was written on 2026-11-09 and patched section by section since. Re-
    running it on 2026-11-16 undid two fixes. Pi says the current copy
