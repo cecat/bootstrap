@@ -706,6 +706,17 @@ For OpenClaw, migrate the bot token to a SecretRef like the others, then
 from the file and everything else verifies. Do not message either bot to
 test it — the user does that.
 
+**Make that same user OpenClaw's command owner**:
+`commands.ownerAllowFrom: ["telegram:<TELEGRAM_ALLOWED_USER_ID>"]`. The
+vendor: `allowFrom` "lists only control ordinary channel and command
+access"; owner status comes from `ownerAllowFrom`, which pairing would
+have bootstrapped but a configured allowlist does not. Without it every
+Telegram turn is a non-owner turn, and from 2026.12.x anything the agent
+writes to `USER.md` or `MEMORY.md` in one is quarantined out of its own
+context (`core/doctor/memory-provenance`). Found 2026-12-09: LuoJi's
+`USER.md`, written on Telegram a month earlier, silently dropped from
+context on the update to 2026.12.6.
+
 **The OpenClaw adapter reads `TELEGRAM_BOT_TOKEN`**, not the
 `OPENCLAW_TELEGRAM_BOT_TOKEN` that `agents.env` carries. Give the service
 the name it expects. With the wrong name the adapter never starts polling,
