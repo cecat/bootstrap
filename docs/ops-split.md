@@ -13,7 +13,7 @@ agents with months of memory, before anything had tested the new versions.
 
 | Checkout | Pinned to | `config/instance` | VM | Config |
 |---|---|---|---|---|
-| `~/agents` | a tag (`v0.10`) | `agents` | `agents`, LuoJi and Gandalf | the real one: live bot tokens, Google, `admin-secret` |
+| `~/agents` | a tag (`v0.11.1`) | `agents` | `agents`, LuoJi and Gandalf | the real one: live bot tokens, Google, `admin-secret` |
 | `~/code/bootstrap` | `main` | `agents-dev` | `agents-dev`, built per test and deleted after | its own, with `admin-secret-agents-dev` |
 
 The live checkout is never on `main`. Changes are built and verified on
@@ -77,9 +77,10 @@ else first.
   `setup.sh` idempotent, and was deleted on 2026-12-11 once `v0.10` was
   promoted. There is no standing dev VM. `~/code/bootstrap` keeps its
   `config/` so the next test build needs only `./bootstrap.sh`.
-- `~/agents` is at `v0.10`. `main` has spec fixes found during that
-  promotion (OpenClaw 2026.12 owner and memory provenance); they reach
-  the live checkout at the next tag.
+- `~/agents` is at `v0.11.1` (2026-12-11): the local vLLM fallback
+  (`docs/failover.md`), applied in place with `upgrade-vm.sh` and Pi.
+  Suite 68/1/2; the one failure is the upstream Hermes npm advisory.
+  The host-side bridge unit lives in spark-ops, committed but unpushed.
 - Deleting the VM by hand: `limactl delete` is denied to the coding
   agent, so the owner runs it. Over ssh, quote the path
   (`ssh spark-ts '~/.local/bin/limactl delete -f agents-dev'`): a plain
