@@ -13,8 +13,8 @@ agents with months of memory, before anything had tested the new versions.
 
 | Checkout | Pinned to | `config/instance` | VM | Config |
 |---|---|---|---|---|
-| `~/agents` | a tag (`v0.9`) | `agents` | `agents`, LuoJi and Gandalf | the real one: live bot tokens, Google, `admin-secret` |
-| `~/code/bootstrap` | `main` | `agents-dev` | `agents-dev`, throwaway | its own, with `admin-secret-agents-dev` |
+| `~/agents` | a tag (`v0.10`) | `agents` | `agents`, LuoJi and Gandalf | the real one: live bot tokens, Google, `admin-secret` |
+| `~/code/bootstrap` | `main` | `agents-dev` | `agents-dev`, built per test and deleted after | its own, with `admin-secret-agents-dev` |
 
 The live checkout is never on `main`. Changes are built and verified on
 `agents-dev` first.
@@ -71,9 +71,16 @@ else first.
 - **`docs/` and `todo.md` in `~/agents` describe its tag, not `main`.**
   That is correct; read the current ones in the dev checkout.
 
-## Still open
+## Current state (2026-12-11)
 
-- `agents-dev` is up but has never been built (phase `bootstrap`). That
-  build is the from-scratch test owed in `todo.md`.
-- `~/agents` is at `v0.9`, which predates `config/instance`. It drives
-  `agents` by default anyway, and picks the file up at the next promotion.
+- `agents-dev` was built from scratch on 2026-12-07, passed, proved
+  `setup.sh` idempotent, and was deleted on 2026-12-11 once `v0.10` was
+  promoted. There is no standing dev VM. `~/code/bootstrap` keeps its
+  `config/` so the next test build needs only `./bootstrap.sh`.
+- `~/agents` is at `v0.10`. `main` has spec fixes found during that
+  promotion (OpenClaw 2026.12 owner and memory provenance); they reach
+  the live checkout at the next tag.
+- Deleting the VM by hand: `limactl delete` is denied to the coding
+  agent, so the owner runs it. Over ssh, quote the path
+  (`ssh spark-ts '~/.local/bin/limactl delete -f agents-dev'`): a plain
+  ssh command lacks the login PATH, and an unquoted `~` expands on the Mac.
