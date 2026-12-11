@@ -741,8 +741,10 @@ Leave the primary model alone.
 - **Hermes:** a top-level `fallback_providers` entry with
   `provider: custom`, `model: <VLLM_MODEL>`, `base_url: <VLLM_BASE_URL>`
   (the vendor's "Custom Endpoint Fallback"; `hermes fallback` writes the
-  same key). Prove it with the vendor's own check,
-  `hermes fallback check --live --json`: the entry must be `ready`.
+  same key). Prove it with `hermes fallback check --live --json`
+  (entry `ready`) where that exists; Hermes v0.23.0 lacks it, so there
+  show the entry in `hermes fallback list` and get one completion from
+  the endpoint with that model.
 - **OpenClaw:** a provider for the vLLM endpoint (the docs have a vLLM
   provider page; read it, and declare the model's real context window,
   131072, rather than letting it guess), then add that model to

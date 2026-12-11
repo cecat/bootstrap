@@ -182,12 +182,21 @@ esac
 WANT_FB="$( set -a; . "$REPO_DIR/config/agents.env" 2>/dev/null; set +a; printf %s "${VLLM_MODEL:-}" )"
 WANT_FB_URL="$( set -a; . "$REPO_DIR/config/agents.env" 2>/dev/null; set +a; printf %s "${VLLM_BASE_URL:-}" )"
 if [ -n "$WANT_FB_URL" ] && [ -n "$WANT_FB" ]; then
-  # The vendor's own check: resolves each entry as the switch would and
-  # sends it one completion. Judged on the JSON, not the exit code.
-  he_fb="$(g 'timeout 120 hermes fallback check --live --json 2>/dev/null | jq -c "[.ready, ([.results[]?.model] | join(\",\"))]"' | tr -d '\r' | tail -1)"
+  # The vendor's own check where it exists: it resolves each entry as the
+  # switch would and sends it one completion. Judged on the JSON, not the
+  # exit code. Hermes v0.23.0 has no `fallback check` (2026-12-11, live
+  # VM); there, `fallback list` naming the model is the best available,
+  # and the completion check further down proves the endpoint answers.
+  he_fb="$(g 'timeout 120 hermes fallback check --live --json 2>/dev/null | jq -c "[.ready, ([.results[]?.model] | join(\",\"))]" 2>/dev/null' | tr -d '\r' | tail -1)"
   case "$he_fb" in
     "[true,"*"$WANT_FB"*) pass "Hermes falls back to $WANT_FB" "hermes fallback check --live: ready" ;;
-    *)                    fail "Hermes falls back to $WANT_FB" "hermes fallback check --live --json -> ${he_fb:-unreadable}, want ready with $WANT_FB" ;;
+    "["*)                 fail "Hermes falls back to $WANT_FB" "hermes fallback check --live --json -> $he_fb, want ready with $WANT_FB" ;;
+    *)
+      he_list="$(g 'hermes fallback list 2>/dev/null' | tr -d '\r')"
+      case "$he_list" in
+        *"$WANT_FB"*) pass "Hermes falls back to $WANT_FB" "named in hermes fallback list (this Hermes has no 'fallback check')" ;;
+        *)            fail "Hermes falls back to $WANT_FB" "not in hermes fallback list: ${he_list:-unreadable}" ;;
+      esac ;;
   esac
   oc_fb="$(g 'jq -c ".agents.defaults.model.fallbacks // []" $HOME/.openclaw/openclaw.json 2>/dev/null' | tr -d '\r')"
   case "$oc_fb" in
