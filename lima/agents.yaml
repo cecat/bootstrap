@@ -117,8 +117,9 @@ provision:
       node --version
 
   # -------------------------------------------------------------------------
-  # 2. Tailscale -- installed, deliberately NOT logged in. Only needed for
-  #    the vLLM fallback, which is itself unverified (docs/failover.md).
+  # 2. Tailscale -- installed, deliberately NOT logged in. It was for a
+  #    vLLM fallback on another machine; on the Spark the fallback is on
+  #    the VM's own host and needs none (docs/failover.md).
   # -------------------------------------------------------------------------
   - mode: system
     script: |
@@ -174,6 +175,11 @@ provision:
       # allows nothing.
       [ -s /etc/agent-sandbox/model-gateway-port ] \
         || echo 1 > /etc/agent-sandbox/model-gateway-port
+      # And for the local fallback model's pair (docs/failover.md).
+      [ -s /etc/agent-sandbox/model-fallback-ip ] \
+        || echo 255.255.255.255 > /etc/agent-sandbox/model-fallback-ip
+      [ -s /etc/agent-sandbox/model-fallback-port ] \
+        || echo 1 > /etc/agent-sandbox/model-fallback-port
 
       cat > /etc/squid/squid.conf <<'SQUID'
       # Forward proxy for the sandboxed agents. No TLS interception.
@@ -193,7 +199,6 @@ provision:
       acl SSL_ports  port 443
       acl Safe_ports port 80
       acl Safe_ports port 443
-      acl Safe_ports port 8000      # vLLM fallback over Tailscale
       acl CONNECT method CONNECT
 
       # The model gateway is a private address the agents MUST reach, so it
@@ -212,6 +217,13 @@ provision:
       acl model_gw dst "/etc/agent-sandbox/model-gateway-ip"
       acl model_gw_port port "/etc/agent-sandbox/model-gateway-port"
       http_access allow model_gw model_gw_port
+
+      # The local fallback model (vLLM on the host, docs/failover.md): the
+      # same shape, one address and one port, in its own pair so the two
+      # cannot lend each other a port. Matches nothing when unconfigured.
+      acl model_fb dst "/etc/agent-sandbox/model-fallback-ip"
+      acl model_fb_port port "/etc/agent-sandbox/model-fallback-port"
+      http_access allow model_fb model_fb_port
 
       # The private ranges, plus this machine. Everything the agents could
       # use to reach the host or its neighbours.
@@ -326,6 +338,14 @@ provision:
           gw_host="${gw%%:*}"; gw_port="${gw##*:}"
           iptables -A "$CHAIN" -d "$gw_host" -p tcp --dport "$gw_port" -j ACCEPT
           echo "model gateway allowed: $gw_host:$gw_port"
+        fi
+
+        # The local fallback model, the same way. Read for content, not
+        # with -s: an unconfigured file holds a bare newline.
+        fb="$(tr -d '[:space:]' < /etc/agent-sandbox/model-fallback 2>/dev/null || true)"
+        if [ -n "$fb" ]; then
+          iptables -A "$CHAIN" -d "${fb%%:*}" -p tcp --dport "${fb##*:}" -j ACCEPT
+          echo "model fallback allowed: $fb"
         fi
 
         iptables -A "$CHAIN" -j REJECT --reject-with icmp-admin-prohibited

@@ -1,55 +1,62 @@
-# Local model fallback — unverified
+# Local model fallback
 
-The design calls for remote models as primary and a local vLLM model on the
-DGX Spark (`spark-ts`) as fallback. **None of it has been tested.** This file
-records what is known so the next person does not mistake intent for fact.
+Remote models (Argo, through the host's tunnel) are primary. A local vLLM
+model on the VM's host is the fallback, used only when the primary fails --
+the tunnel down, Argo erroring. Without it, an Argo outage means both
+agents stop answering: that is what happened on 2026-12-04/05, when the
+fallback had never been wired up at all.
 
-## Why it is unverified
-
-Tailscale on the build host was logged out and could not reach its control
-plane (`fetch control key: ... connection reset`), so `spark-ts` was never
-reachable. Tailscale is installed in the VM and deliberately not logged in.
-
-Separately, the failover configuration syntax for all three agents — OpenClaw
-provider failover, Hermes custom OpenAI-compatible endpoint, Pi custom provider
-— was never confirmed against current documentation.
-
-`spec/pi-target-state.md` therefore instructs Pi to check current docs, report which
-syntax it used and where it found it, and **write nothing if the docs are
-unclear**. A guessed failover config is worse than none: it fails silently at
-the one moment you need it.
-
-## Known issue: HTTPS on port 8000
-
-The proxy config allows port 8000 for vLLM, but CONNECT is restricted to 443:
+## The route
 
 ```
-acl SSL_ports  port 443
-http_access deny CONNECT !SSL_ports
+agent (VM) --> 192.168.5.2:8000 --> host 127.0.0.1:8000 --> socat --> vLLM container :8000
+              (host loopback,       agents-vllm-bridge       (Docker network only,
+               user-mode network)   in spark-ops             never published)
 ```
 
-So **plain HTTP to `spark-ts:8000` works; HTTPS on 8000 is refused.** If the
-Spark serves vLLM over TLS on a non-443 port, add that port to `SSL_ports` in
-`/etc/squid/squid.conf`. This was left unresolved rather than guessed at,
-because the Spark's TLS setup is unknown.
+- **vLLM** runs from `spark-ops/substrate/vllm/docker-compose.yml`, which
+  deliberately publishes no port.
+- **The bridge** is `spark-ops/ops/bridges/agents-vllm-bridge.service`,
+  running `vllm-bridge.sh`: it binds the host's loopback only, resolves
+  the container's address at start, and restarts when it moves.
+- **The sandbox** allows that one address and port beside the model
+  gateway, in iptables (direct clients) and squid (Node proxies
+  everything), from `/etc/agent-sandbox/model-fallback*`, which
+  `install-config.sh` derives from `VLLM_BASE_URL`. No other host port
+  opens; `verify.sh` still asserts :80 and :22 on the host are refused.
+- **The agents** each use their own fallback setting -- Hermes
+  `fallback_providers`, OpenClaw `agents.defaults.model.fallbacks` -- so
+  a switch is reported as a switch. A router on the gateway port that
+  quietly answered with another model would need no sandbox change, and
+  would hide which model is answering; that is how both agents once ran
+  on `gpt-4o` unnoticed.
 
-## When the tailnet is back
+## Setting it up
 
-1. `limactl shell agents -- sudo tailscale up` and confirm `spark-ts` resolves.
-2. Confirm `spark-ts` is in `config/allowlist-runtime.conf`; re-run
-   `scripts/install-config.sh` and `sudo agent-egress runtime`.
-3. Fill in `VLLM_*` in `config/agents.env` and re-run the bootstrap so Pi
-   writes the failover config against current docs.
-4. Run the failover test: block the remote provider from inside the VM, then
-   confirm each agent switches to vLLM **and completes a task that uses tools**.
-   Tool calling is the part that breaks — the model needs auto tool choice, the
-   right tool-call parser, and a context window large enough for the agents'
-   system prompts and history.
-5. Confirm agents ask before destructive actions while on the fallback model.
+1. On the Spark: `systemctl --user enable --now agents-vllm-bridge`
+   (unit symlinked from spark-ops, per its C-27).
+2. In `config/agents.env`:
+   `VLLM_BASE_URL="http://192.168.5.2:8000/v1"`,
+   `VLLM_MODEL="Qwen/Qwen3-Coder-Next-FP8"`.
+3. A VM created before this change needs `./scripts/upgrade-vm.sh` for
+   the sandbox rules (it restarts the VM); a new one gets them at build.
+4. `./bootstrap.sh` (or `install-config.sh`) pushes the route; Pi applies
+   the agents' fallback settings (`spec/pi-target-state.md`, Fallback).
+5. `./verify/verify.sh`: "local fallback model answers", "Hermes falls
+   back to ...", "OpenClaw falls back to ...".
 
-## Constraints to preserve
+## Limits
 
-- Bind vLLM to the Tailscale or private interface only, with an API key set.
-- Cap vLLM GPU memory utilization. Exhausting it has frozen SSH on the Spark.
-- On the Spark, GPU workloads run in Docker with the NVIDIA runtime; the agent
-  VM needs no GPU and reaches vLLM over a single allowed port.
+- **Context.** The local model is served at 131,072 tokens; the primary
+  takes 1,000,000. A long session that fails over may not fit.
+- **Capability.** It is a smaller coding model. It keeps the agents
+  answering; it is not Opus.
+- **Memory.** vLLM takes ~98 GB of the Spark's 121 at
+  `--gpu-memory-utilization 0.8`; a second VM does not fit beside it.
+
+## Not yet proven
+
+A real failover -- Argo unreachable, each agent answering on the local
+model and completing a task that uses tools -- has not been run. Until it
+has, the checks above prove the route and the configuration, not the
+switch.

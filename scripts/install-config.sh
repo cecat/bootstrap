@@ -144,6 +144,24 @@ printf '%s\n' "${GATEWAY:-255.255.255.255}" | cut -d: -f1 > "$CFG/model-gateway-
 # port of it. Port 1 beside an address nothing can name allows nothing.
 if [ -n "$GATEWAY" ]; then printf '%s\n' "${GATEWAY##*:}"; else echo 1; fi > "$CFG/model-gateway-port"
 
+# The local fallback model, when VLLM_BASE_URL names one. Same treatment as
+# the gateway: ONE address and ONE port, allowed in iptables (direct
+# clients) and squid (Node, which proxies everything). On the Spark this is
+# 192.168.5.2:8000 -- the host's loopback, where spark-ops'
+# agents-vllm-bridge forwards to the unpublished vLLM container. Its own
+# file pair, not extra lines in the gateway's: squid ANDs an address list
+# with a port list, so two hosts in one pair would allow each other's port.
+VLLM_BASE_URL="$( set -a; . "$CFG/agents.env" 2>/dev/null; set +a; printf %s "${VLLM_BASE_URL:-}" )"
+FALLBACK=""
+if [ -n "$VLLM_BASE_URL" ]; then
+  FALLBACK="${VLLM_BASE_URL#*://}"; FALLBACK="${FALLBACK%%/*}"
+  printf '%s' "$FALLBACK" | grep -Eq '^[0-9]{1,3}(\.[0-9]{1,3}){3}:[0-9]{1,5}$' \
+    || fail "VLLM_BASE_URL must be http://<IPv4>:<port>/v1 (got '$VLLM_BASE_URL'). An address and a port are what the sandbox allows; a name would need DNS it cannot pin."
+fi
+printf '%s\n' "$FALLBACK" > "$CFG/model-fallback"
+printf '%s\n' "${FALLBACK:-255.255.255.255}" | cut -d: -f1 > "$CFG/model-fallback-ip"
+if [ -n "$FALLBACK" ]; then printf '%s\n' "${FALLBACK##*:}"; else echo 1; fi > "$CFG/model-fallback-port"
+
 # --- 3. Copy into the guest ------------------------------------------------
 say "copying config into $INSTANCE"
 limactl shell "$INSTANCE" -- rm -rf /tmp/agent-config
@@ -245,7 +263,10 @@ for pair in \
     "allowlist-runtime.conf:/etc/agent-sandbox/allowlists/allowlist-runtime.conf" \
     "model-gateway:/etc/agent-sandbox/model-gateway" \
     "model-gateway-ip:/etc/agent-sandbox/model-gateway-ip" \
-    "model-gateway-port:/etc/agent-sandbox/model-gateway-port"; do
+    "model-gateway-port:/etc/agent-sandbox/model-gateway-port" \
+    "model-fallback:/etc/agent-sandbox/model-fallback" \
+    "model-fallback-ip:/etc/agent-sandbox/model-fallback-ip" \
+    "model-fallback-port:/etc/agent-sandbox/model-fallback-port"; do
   src="$CFG/${pair%%:*}"; dst="${pair#*:}"
   ! grep -q '^AGENT_SANDBOX_EOF$' "$src" || fail "$src contains the here-document marker."
   root_script+="install -m 0644 /dev/stdin '$dst' <<'AGENT_SANDBOX_EOF'

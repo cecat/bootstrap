@@ -175,6 +175,29 @@ case "$oc_model" in
   *)             fail "OpenClaw runs $WANT_MODEL" "found '$oc_model' -- config/agents.env names $WANT_MODEL" ;;
 esac
 
+# The local fallback model. Both agents had none for a month while
+# agents.env carried blank VLLM_* lines and every run here read green:
+# found 2026-12-11, after the Argo tunnel had been down for two days.
+# Skip, not fail, when blank -- but say what blank means.
+WANT_FB="$( set -a; . "$REPO_DIR/config/agents.env" 2>/dev/null; set +a; printf %s "${VLLM_MODEL:-}" )"
+WANT_FB_URL="$( set -a; . "$REPO_DIR/config/agents.env" 2>/dev/null; set +a; printf %s "${VLLM_BASE_URL:-}" )"
+if [ -n "$WANT_FB_URL" ] && [ -n "$WANT_FB" ]; then
+  # The vendor's own check: resolves each entry as the switch would and
+  # sends it one completion. Judged on the JSON, not the exit code.
+  he_fb="$(g 'timeout 120 hermes fallback check --live --json 2>/dev/null | jq -c "[.ready, ([.results[]?.model] | join(\",\"))]"' | tr -d '\r' | tail -1)"
+  case "$he_fb" in
+    "[true,"*"$WANT_FB"*) pass "Hermes falls back to $WANT_FB" "hermes fallback check --live: ready" ;;
+    *)                    fail "Hermes falls back to $WANT_FB" "hermes fallback check --live --json -> ${he_fb:-unreadable}, want ready with $WANT_FB" ;;
+  esac
+  oc_fb="$(g 'jq -c ".agents.defaults.model.fallbacks // []" $HOME/.openclaw/openclaw.json 2>/dev/null' | tr -d '\r')"
+  case "$oc_fb" in
+    *"$WANT_FB"*) pass "OpenClaw falls back to $WANT_FB" "$oc_fb" ;;
+    *)            fail "OpenClaw falls back to $WANT_FB" "agents.defaults.model.fallbacks: ${oc_fb:-unreadable}" ;;
+  esac
+else
+  skip "the agents fall back to a local model" "VLLM_BASE_URL / VLLM_MODEL blank in config/agents.env: if Argo goes down, both agents stop answering"
+fi
+
 # The context window is PINNED, because the gateway advertises none and
 # every layer below the pin guesses. Hermes guessed 256,000 and OpenClaw
 # 128,000 against an upstream that accepts 1,000,000 -- measured
@@ -668,6 +691,25 @@ if [ -n "$gw" ]; then
   fi
 else
   skip "model gateway reachable" "no /etc/agent-sandbox/model-gateway -- the model path does not cross the host boundary"
+fi
+
+# The local fallback model, by the same narrow route: direct (iptables,
+# Python clients) AND through squid (Node proxies everything). A real
+# completion, not /v1/models -- only a completion proves the model path,
+# and a local one costs nothing.
+fb="$(groot 'cat /etc/agent-sandbox/model-fallback 2>/dev/null' | tr -d '[:space:]')"
+if [ -n "$fb" ] && [ -n "$WANT_FB" ]; then
+  fbdirect="$(g "curl -sS -m 90 -o /dev/null -w '%{http_code}' --noproxy '*' -H 'Content-Type: application/json' -d '{\"model\":\"$WANT_FB\",\"messages\":[{\"role\":\"user\",\"content\":\"Reply with OK.\"}],\"max_tokens\":4}' http://$fb/v1/chat/completions 2>/dev/null" | tr -dc '0-9')"
+  fbproxy="$(via_squid "http://$fb/v1/models")"
+  if [ "$fbdirect" = "200" ] && [ "$fbproxy" = "200" ]; then
+    pass "local fallback model answers" "$fb: completion direct -> 200, /v1/models via squid -> 200"
+  else
+    fail "local fallback model answers" "$fb: completion direct -> ${fbdirect:-none}, via squid -> ${fbproxy:-none}. On the Spark: systemctl --user status agents-vllm-bridge (spark-ops), and docker ps for vLLM."
+  fi
+elif [ -n "$fb" ]; then
+  fail "local fallback model answers" "a fallback route is allowed ($fb) but VLLM_MODEL is blank in config/agents.env"
+else
+  skip "local fallback model answers" "no fallback configured"
 fi
 
 # ---------------------------------------------------------------------------

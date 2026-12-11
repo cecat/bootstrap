@@ -732,9 +732,26 @@ it at 0600 and one copy is enough.
 
 ### Fallback
 
-If `VLLM_BASE_URL` is set in `agents.env`, configure failover to it from
-current documentation and say which syntax you used. If it is unset, skip
-and say so. A guessed failover config is worse than none.
+If `VLLM_BASE_URL` and `VLLM_MODEL` are set in `agents.env`, give both
+agents a fallback to that local model; if either is blank, skip and say
+so. It is an OpenAI-compatible vLLM on the host (no API key; the sandbox
+allows exactly that address and port), used only when the primary fails.
+Leave the primary model alone.
+
+- **Hermes:** a top-level `fallback_providers` entry with
+  `provider: custom`, `model: <VLLM_MODEL>`, `base_url: <VLLM_BASE_URL>`
+  (the vendor's "Custom Endpoint Fallback"; `hermes fallback` writes the
+  same key). Prove it with the vendor's own check,
+  `hermes fallback check --live --json`: the entry must be `ready`.
+- **OpenClaw:** a provider for the vLLM endpoint (the docs have a vLLM
+  provider page; read it, and declare the model's real context window,
+  131072, rather than letting it guess), then add that model to
+  `agents.defaults.model.fallbacks` (`openclaw models fallbacks add`).
+  Prove the provider answers one completion.
+
+The fallback model's context is 131k against the primary's 1M. Say what
+each agent does when a session larger than that fails over, from the
+docs, rather than assuming it compresses.
 
 ---
 
