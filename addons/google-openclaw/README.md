@@ -375,7 +375,8 @@ has reported `ok:true, findings:[]` while the full run found 33.
 |---|---|
 | `gog` v0.48.0 at `/usr/local/bin/gog` | the gogcli GitHub release, SHA256-pinned |
 | a `gog mcp` server registered with OpenClaw | configured by Pi |
-| an `EnvironmentFile` holding the keyring password | written by Pi, 0600 |
+| a file holding the keyring password | written by Pi, 0600 |
+| `~/.openclaw/bin/gog-mcp`, the server's launcher: loads that file, sets the proxy | written by Pi, 0700 |
 
 Nothing is compiled and nothing needs Homebrew or a Go toolchain: the
 release ships a statically linked binary. On arm64 this was verified by
@@ -407,9 +408,11 @@ machine it will only unlock that keyring from an **environment variable**.
 There is no password-file option and no password-command option; this was
 checked in the source, not assumed.
 
-So the password lives in a 0600 file that systemd reads as an
-`EnvironmentFile` — the same pattern as `agents.env`, and the best
-available. Be clear-eyed about what it buys: **the password sits on the
+So the password lives in a 0600 file that the server's launcher script
+sources before `exec gog`. Not a systemd `EnvironmentFile`: OpenClaw
+gives an MCP server only a minimal environment of its own, so nothing
+in the gateway's environment reaches `gog` (2026-12-11 — the connector
+had never worked until this was found). Be clear-eyed about what it buys: **the password sits on the
 same disk, readable by the same user, as the keyring it unlocks.**
 
 **This is a weaker secret story than the Hermes add-on**, where the token
