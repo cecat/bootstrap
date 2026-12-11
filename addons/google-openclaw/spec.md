@@ -83,6 +83,19 @@ This is the add-on's weakest point and you should not try to improve it —
 `gog` offers no password-file or password-command option, so an environment
 variable is the only mechanism it accepts. Place it correctly and move on.
 
+**OpenClaw does not hand the gateway's environment to an MCP server.**
+A stdio MCP child gets only the MCP SDK's default list (`HOME LOGNAME
+PATH SHELL TERM USER`) plus the server's own `env` block, so neither the
+keyring variables nor the proxy reach `gog` from a drop-in. There is no
+`environmentFile` key for MCP servers either: the schema accepts unknown
+keys, so it validates and is silently ignored (2026-12-11, live VM: the
+connector had never made a successful call). Make `command` a small
+0700 wrapper, `~/.openclaw/bin/gog-mcp`, that sources the 0600 file with
+`set -a`, exports `http_proxy`/`https_proxy`/`HTTP_PROXY`/`HTTPS_PROXY`
+as the squid proxy (Google is reachable only through it), then
+`exec gog "$@"`. A running MCP child keeps the environment it started
+with: restart the gateway once after changing the wrapper.
+
 **The variables must reach the process that actually runs `gog`.** The
 vendor's warning is worth quoting because it describes a real trap: *"A
 command working in your login shell only proves that shell has the
