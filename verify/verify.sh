@@ -1038,6 +1038,31 @@ else
 fi
 check_soul "Hermes" '$HOME/.hermes/SOUL.md' "$want_he"
 
+# Extra OpenClaw agents (OPENCLAW_AGENT_<n>_NAME): each must exist under its
+# configured name, with a seeded SOUL.md in a workspace of its own.
+want_extra="$(g 'set -a; . $HOME/.config/agent-sandbox/agents.env 2>/dev/null; set +a
+  for v in $(compgen -v | grep -E "^OPENCLAW_AGENT_[0-9]+_NAME$" | sort -V); do [ -n "${!v}" ] && printf "%s\n" "${!v}"; done' | tr -d '\r')"
+oc_spaces="$(g 'jq -r "(.agents.entries // {}) | to_entries[] | .value.workspace // empty" ~/.openclaw/openclaw.json 2>/dev/null' | tr -d '\r')"
+for nm in $want_extra; do
+  if printf '%s\n' "$agents_out" | grep 'Identity:' | grep -q -- "$nm"; then
+    pass "OpenClaw agent $nm exists" "identity carries the configured name"
+  else
+    fail "OpenClaw agent $nm exists" "no agent in 'openclaw agents list' has an identity containing '$nm'"
+    continue
+  fi
+  found=""
+  for ws in $oc_spaces; do
+    case "$ws" in "~"*) ws="\$HOME${ws#\~}" ;; esac
+    [ "$ws" = "$live_dir" ] && continue
+    g "grep -qi -- '$nm' $ws/SOUL.md 2>/dev/null" >/dev/null 2>&1 && { found="$ws"; break; }
+  done
+  if [ -n "$found" ]; then
+    pass "$nm SOUL.md" "seeded in $found"
+  else
+    fail "$nm SOUL.md" "no agent workspace other than the first holds a SOUL.md naming $nm -- seed missing, or written where the gateway does not read it"
+  fi
+done
+
 # A SOUL.md anywhere the gateway does not read is a trap, and the agents
 # write to one unprompted: Hermes has twice created ~/SOUL.md, and an
 # OpenClaw agent edited a second copy for days while the live file sat
@@ -1050,8 +1075,13 @@ check_soul "Hermes" '$HOME/.hermes/SOUL.md' "$want_he"
 # Trash is excluded too -- a deleted file is already the right outcome,
 # and leaving it in scope means this check fails forever over something
 # the user has thrown away.
+ws_excl=""
+for ws in $oc_spaces; do
+  case "$ws" in "~"*) ws="\$HOME${ws#\~}" ;; esac
+  ws_excl="$ws_excl ! -path \"$ws/SOUL.md\""
+done
 strays="$(g "find \$HOME -maxdepth 6 -name SOUL.md \
-    ! -path '$live_dir/SOUL.md' \
+    ! -path '$live_dir/SOUL.md' $ws_excl \
     ! -path \"\$HOME/.hermes/SOUL.md\" \
     ! -path '*/node_modules/*' \
     ! -path \"\$HOME/.hermes/hermes-agent/*\" \
@@ -1101,6 +1131,21 @@ if [ "$oc_has_tg" = "yes" ]; then
       *",$want_id,"*) : ;;
       *) fail "OpenClaw allowFrom matches the configured user" "allowFrom ($(n_ids "$oc_alw") id(s)) does not contain TELEGRAM_ALLOWED_USER_ID -- you would not be able to talk to it, and someone else might" ;;
     esac
+  fi
+  # Extra agents mean named accounts. Each inherits the root allowlist
+  # unless it sets its own, so an account-level dmPolicy or allowFrom is
+  # where a second bot quietly opens up. The spec sets none.
+  acc_bad="$(g 'jq -r --arg id "'"$want_id"'" "(.channels.telegram.accounts // {}) | to_entries[]
+      | select((.value.dmPolicy? // \"allowlist\") != \"allowlist\"
+               or ((.value.allowFrom? // null) != null and ((.value.allowFrom | map(tostring)) != [\$id])))
+      | .key" ~/.openclaw/openclaw.json 2>/dev/null' | tr -d '\r' | paste -sd, -)"
+  n_acc="$(g 'jq -r "(.channels.telegram.accounts // {}) | length" ~/.openclaw/openclaw.json 2>/dev/null' | tr -dc '0-9')"
+  if [ "${n_acc:-0}" = "0" ]; then
+    :
+  elif [ -z "$acc_bad" ]; then
+    pass "every OpenClaw Telegram account keeps the allowlist" "$n_acc account(s), none overrides dmPolicy or allowFrom"
+  else
+    fail "every OpenClaw Telegram account keeps the allowlist" "account(s) $acc_bad set their own dmPolicy or allowFrom -- that bot may answer someone other than TELEGRAM_ALLOWED_USER_ID"
   fi
 else
   skip "OpenClaw Telegram is restricted" "no telegram channel configured"

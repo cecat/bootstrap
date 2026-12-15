@@ -283,6 +283,23 @@ fi
       echo "error: TELEGRAM_ALLOWED_USER_ID wants a numeric id, not an @handle." >&2
       exit 1 ;;
   esac
+  # Extra OpenClaw agents: OPENCLAW_AGENT_<n>_NAME and _TELEGRAM_BOT_TOKEN,
+  # in pairs. A name without a token is an agent nobody can reach; a token
+  # without a name is a bot nothing will claim.
+  for n in $(compgen -v | sed -nE 's/^OPENCLAW_AGENT_([0-9]+)_(NAME|TELEGRAM_BOT_TOKEN)$/\1/p' | sort -un); do
+    nm="$(eval "printf %s \"\${OPENCLAW_AGENT_${n}_NAME:-}\"")"
+    tk="$(eval "printf %s \"\${OPENCLAW_AGENT_${n}_TELEGRAM_BOT_TOKEN:-}\"")"
+    [ -z "$nm" ] && [ -z "$tk" ] && continue
+    case "$nm" in
+      ''|*[!A-Za-z0-9._-]*)
+        echo "error: OPENCLAW_AGENT_${n}_NAME is empty or has characters outside [A-Za-z0-9._-]." >&2
+        exit 1 ;;
+    esac
+    [ -n "$tk" ] || { echo "error: OPENCLAW_AGENT_${n}_NAME is set but OPENCLAW_AGENT_${n}_TELEGRAM_BOT_TOKEN is blank." >&2; exit 1; }
+  done
+  dup="$(for v in OPENCLAW_AGENT_NAME HERMES_AGENT_NAME $(compgen -v | grep -E '^OPENCLAW_AGENT_[0-9]+_NAME$'); do
+           eval "printf '%s\n' \"\${$v:-}\""; done | grep . | tr 'A-Z' 'a-z' | sort | uniq -d | head -1)"
+  [ -z "$dup" ] || { echo "error: two agents are both named '$dup'." >&2; exit 1; }
 ) || fail "config/agents.env is not usable (see above). Edit it and re-run."
 
 # A set/blank summary, never a value.
@@ -290,11 +307,12 @@ fi
 ( set -a; . config/agents.env 2>/dev/null; set +a
   for n in OPENCLAW_AGENT_NAME HERMES_AGENT_NAME OPENCLAW_GATEWAY_TOKEN \
            OPENCLAW_TELEGRAM_BOT_TOKEN HERMES_TELEGRAM_BOT_TOKEN \
-           TELEGRAM_ALLOWED_USER_ID; do
+           TELEGRAM_ALLOWED_USER_ID \
+           $(compgen -v | grep -E '^OPENCLAW_AGENT_[0-9]+_(NAME|TELEGRAM_BOT_TOKEN)$' | sort -V); do
     v="$(eval "printf %s \"\${$n:-}\"")"
     case "$n" in
-      *NAME) printf '      %-28s %s\n' "$n" "${v:-<blank>}" ;;
-      *)     printf '      %-28s %s\n' "$n" "$([ -n "$v" ] && echo set || echo '<blank>')" ;;
+      *NAME) printf '      %-36s %s\n' "$n" "${v:-<blank>}" ;;
+      *)     printf '      %-36s %s\n' "$n" "$([ -n "$v" ] && echo set || echo '<blank>')" ;;
     esac
   done )
 ok "config/agents.env validated"
@@ -306,10 +324,13 @@ ok "config/agents.env validated"
 # about the token.
 # shellcheck disable=SC1091
 ( set -a; . config/agents.env; set +a
-  [ "${OPENCLAW_TELEGRAM_BOT_TOKEN:-}" != "${HERMES_TELEGRAM_BOT_TOKEN:-}" ] ) \
-  || fail "both agents have the same Telegram bot token. Telegram allows one
-connection per bot, so the two gateways would fight over it. Make a second
-bot with @BotFather and give each agent its own."
+  for v in OPENCLAW_TELEGRAM_BOT_TOKEN HERMES_TELEGRAM_BOT_TOKEN \
+           $(compgen -v | grep -E '^OPENCLAW_AGENT_[0-9]+_TELEGRAM_BOT_TOKEN$'); do
+    printf '%s\n' "${!v:-}"
+  done | grep . | sort | uniq -d | grep -q . && exit 1; exit 0 ) \
+  || fail "two agents have the same Telegram bot token. Telegram allows one
+connection per bot, so they would fight over it. Make another bot with
+@BotFather and give each agent its own."
 tok_out="$(./scripts/check-telegram-tokens.sh 2>&1 || true)"
 printf '%s\n' "$tok_out" | sed 's/^/    /'
 if grep -q 'REJECTED' <<<"$tok_out"; then

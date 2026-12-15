@@ -35,10 +35,12 @@ command -v jq >/dev/null 2>&1 || { echo "jq is required." >&2; exit 1; }
 set -a; . "$ENVF"; set +a
 
 rc=0
-for var in OPENCLAW_TELEGRAM_BOT_TOKEN HERMES_TELEGRAM_BOT_TOKEN; do
+# Extra OpenClaw agents (OPENCLAW_AGENT_<n>_TELEGRAM_BOT_TOKEN) too.
+for var in OPENCLAW_TELEGRAM_BOT_TOKEN HERMES_TELEGRAM_BOT_TOKEN \
+           $(compgen -v | grep -E '^OPENCLAW_AGENT_[0-9]+_TELEGRAM_BOT_TOKEN$' | sort -V); do
   tok="${!var:-}"
   if [ -z "$tok" ]; then
-    printf '  %-28s no token configured\n' "$var"
+    printf '  %-36s no token configured\n' "$var"
     continue
   fi
 
@@ -56,15 +58,15 @@ for var in OPENCLAW_TELEGRAM_BOT_TOKEN HERMES_TELEGRAM_BOT_TOKEN; do
   done
 
   if printf '%s' "$body" | jq -e '.error_code == 409' >/dev/null 2>&1; then
-    printf '  %-28s POLLING -- a consumer is live; this bot would answer now\n' "$var"
+    printf '  %-36s POLLING -- a consumer is live; this bot would answer now\n' "$var"
     rc=1
   elif printf '%s' "$body" | jq -e '.ok == true' >/dev/null 2>&1; then
-    printf '  %-28s idle -- nothing is polling; the bot answers nobody\n' "$var"
+    printf '  %-36s idle -- nothing is polling; the bot answers nobody\n' "$var"
   elif printf '%s' "$body" | jq -e '.ok == false' >/dev/null 2>&1; then
-    printf '  %-28s rejected -- %s\n' "$var" "$(printf '%s' "$body" | jq -r '.description')"
+    printf '  %-36s rejected -- %s\n' "$var" "$(printf '%s' "$body" | jq -r '.description')"
     rc=1
   else
-    printf '  %-28s UNREACHABLE -- %s\n' "$var" "$(printf '%s' "$body" | head -1)"
+    printf '  %-36s UNREACHABLE -- %s\n' "$var" "$(printf '%s' "$body" | head -1)"
     rc=1
   fi
 done

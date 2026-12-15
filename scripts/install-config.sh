@@ -240,6 +240,8 @@ limactl shell "$INSTANCE" -- bash -eo pipefail -c '
       echo "  export OPENCLAW_TELEGRAM_BOT_TOKEN"
       echo "  export HERMES_TELEGRAM_BOT_TOKEN"
       echo "  export TELEGRAM_ALLOWED_USER_ID"
+      echo "  # Bot tokens of the extra OpenClaw agents, however many."
+      echo "  for _v in \$(sed -n \"s/^\\(OPENCLAW_AGENT_[0-9]*_TELEGRAM_BOT_TOKEN\\)=.*/\\1/p\" \"\$HOME/.config/agent-sandbox/agents.env\"); do export \"\$_v\"; done"
       echo "fi"
       echo "$PROFILE_END"
   } >> "$HOME/.profile"

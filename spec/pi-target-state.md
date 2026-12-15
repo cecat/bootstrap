@@ -168,10 +168,12 @@ with a token gateway and a daemon, running as a systemd **user** service.
 
 - Provider id must be exactly **`argo-gateway`**, pointed at `VM_BASE_URL`,
   with `CREDENTIAL` as the API key. `verify.sh` asserts this id.
-- Exactly one agent, displaying the name in `OPENCLAW_AGENT_NAME`. Onboard
+- The first agent displays the name in `OPENCLAW_AGENT_NAME`; any
+  `OPENCLAW_AGENT_<n>_NAME` adds another to the same gateway (see "More
+  OpenClaw agents" below). For the first, onboard
   picks the **id** itself and ignores your env, and there is no rename —
   `openclaw agents` offers add/delete/set-identity only. So do not try to
-  change the id or add a second agent to get the name you want: set the
+  change the id or add another agent to get the first one's name: set the
   *identity*, then read it back from `openclaw agents list`. Derive any
   path you need (the SOUL.md directory) from that output rather than
   assuming what the id will be.
@@ -191,6 +193,17 @@ with a token gateway and a daemon, running as a systemd **user** service.
   conflict.
 - `openclaw.json` stays mode 600. A `jq ... > tmp && mv` rewrite resets
   it to the umask, and doctor flags the result.
+- **Size the gateway's heap to the VM.** `gateway install` writes
+  `--max-old-space-size` into the unit's `ExecStart` once, from the RAM it
+  saw then, and never recalculates it; reinstalls keep the old number on
+  purpose. `openclaw gateway status` prints the "installer
+  recommendation" for the current RAM. If `ExecStart` is below it, set it
+  to that value in the unit itself (a `NODE_OPTIONS` drop-in loses to the
+  argv flag), `daemon-reload`, restart once, and show the new flag in
+  `/proc/<pid>/cmdline`. Found 2026-12-15: a VM grown from 8 to 32 GiB
+  kept the 3959 MiB cap chosen at 8, with 8192 recommended. The owner
+  chose the recommendation, not more: the cap is a ceiling, and the VM
+  has no swap.
 
 **Undo what the onboarding wizard guessed.** Three of its defaults are
 wrong here and none of them fail loudly:
@@ -302,6 +315,40 @@ fixed the way the vendor's own text says:
 `memory.search.provider: "none"` remains the correct fallback **if** no
 embedding model is reachable, and gives keyword-only search. Do not
 choose it while the gateway offers embeddings.
+
+### More OpenClaw agents
+
+Each `OPENCLAW_AGENT_<n>_NAME` with its `OPENCLAW_AGENT_<n>_TELEGRAM_BOT_TOKEN`
+is one more agent in the **same** gateway, with its own workspace, memory,
+`SOUL.md` and bot. Read the vendor's multi-agent and agent-bindings pages
+before starting; this is a summary, not a substitute.
+
+- Create each with `openclaw agents add <name> --workspace
+  ~/.openclaw/workspace-<id> --non-interactive`, then set its identity to
+  the configured name. Guard on the agent existing. Never reuse an
+  `agentDir`.
+- Everything this spec sets under `agents.defaults` (models, compaction,
+  memory search, Active Memory) must hold for each agent: check the
+  effective value per agent rather than assuming it is inherited, because
+  an explicit per-agent entry replaces the default.
+- **Telegram, one account per agent:** named accounts under
+  `channels.telegram.accounts.<accountId>`, each `botToken` an env
+  SecretRef to its own variable. The vendor: `TELEGRAM_BOT_TOKEN` resolves
+  only for the default account. Keep the first agent on the account it
+  has, and set `channels.telegram.defaultAccount` explicitly once there
+  are two.
+- **One binding per account**, `match: {channel: "telegram", accountId}`
+  to that agent. Bindings only route: they grant nothing.
+- **The allowlist stays at the channel root**, `dmPolicy: "allowlist"`
+  and `allowFrom` holding only `TELEGRAM_ALLOWED_USER_ID`; the vendor
+  calls a restrictive root allowlist "a safety boundary" that accounts
+  inherit. Set no account-level `dmPolicy` or `allowFrom`. The same user
+  is already the owner through `commands.ownerAllowFrom`.
+- Seed each agent's `SOUL.md` as for the first (Personality seeds), in its
+  own workspace, naming its own name and path.
+- Show `openclaw agents list --bindings` and `openclaw channels status
+  --probe`. Do not message the bots; the user does, and is the check that
+  each one answers as the right agent.
 
 ### Hermes
 
@@ -600,7 +647,8 @@ OpenClaw's workspace is a git repo it initialises itself, holding the whole
 bootstrap set: `AGENTS.md`, `IDENTITY.md`, `USER.md`, `MEMORY.md` and
 `SOUL.md`. Put the seed beside those. **Resolve the path from the config
 rather than assuming** `~/.openclaw/workspace` — a non-default agent gets
-`<stateDir>/workspace-<agentId>`.
+`<stateDir>/workspace-<agentId>`. Every OpenClaw agent gets its own seed,
+under its own name, in its own workspace.
 
 These are seeds: once written, the file belongs to the agent and its user,
 and your script must never touch it again.
@@ -728,7 +776,10 @@ the name it expects. With the wrong name the adapter never starts polling,
 the agent is silent, and every automated check still passes — that is a
 mute agent reading as 37 passed, 0 failed. Whatever you do here, do not
 write the token into a *second* plaintext file; `agents.env` already holds
-it at 0600 and one copy is enough.
+it at 0600 and one copy is enough. That name serves only the default
+account; each extra agent's bot is a named account whose `botToken` is a
+SecretRef to its own `OPENCLAW_AGENT_<n>_TELEGRAM_BOT_TOKEN` (More
+OpenClaw agents, above), validated with `getMe` like the rest.
 
 ### Fallback
 
