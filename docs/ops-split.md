@@ -13,7 +13,7 @@ agents with months of memory, before anything had tested the new versions.
 
 | Checkout | Pinned to | `config/instance` | VM | Config |
 |---|---|---|---|---|
-| `~/agents` | a tag (`v0.11.1`) | `agents` | `agents`, LuoJi and Gandalf | the real one: live bot tokens, Google, `admin-secret` |
+| `~/agents` | a tag (`v0.11.4`) | `agents` | `agents`, LuoJi and Gandalf | the real one: live bot tokens, Google, `admin-secret` |
 | `~/code/bootstrap` | `main` | `agents-dev` | `agents-dev`, built per test and deleted after | its own, with `admin-secret-agents-dev` |
 
 The live checkout is never on `main`. Changes are built and verified on
@@ -66,21 +66,22 @@ else first.
   silently takes over their connection, and `verify.sh` can read green on
   both VMs while it happens. Use two @BotFather bots that only dev ever
   uses.
-- **Two 8 GiB VMs fit only with vLLM stopped.** Treat `agents-dev` as
-  spin-up-per-test, not resident.
+- **`agents` is 32 GiB (`VM_MEMORY`) and vLLM is retired**, so a dev VM
+  fits beside it. Still treat `agents-dev` as spin-up-per-test.
 - **`docs/` and `todo.md` in `~/agents` describe its tag, not `main`.**
   That is correct; read the current ones in the dev checkout.
 
-## Current state (2026-12-11)
+## Current state (2026-12-15)
 
 - `agents-dev` was built from scratch on 2026-12-07, passed, proved
   `setup.sh` idempotent, and was deleted on 2026-12-11 once `v0.10` was
   promoted. There is no standing dev VM. `~/code/bootstrap` keeps its
   `config/` so the next test build needs only `./bootstrap.sh`.
-- `~/agents` is at `v0.11.1` (2026-12-11): the local vLLM fallback
-  (`docs/failover.md`), applied in place with `upgrade-vm.sh` and Pi.
-  Suite 68/1/2; the one failure is the upstream Hermes npm advisory.
-  The host-side bridge unit lives in spark-ops, committed but unpushed.
+- `~/agents` is at `v0.11.4` (2026-12-15): fallback removed and vLLM
+  stopped (`docs/failover.md`, spark-ops `substrate/vllm/RETIRED.md`),
+  VM grown to 32 GiB with `upgrade-vm.sh`. Multi-agent support is in the
+  spec but no extra agent is configured yet. Suite 65/1/4; the one
+  failure is the upstream Hermes npm advisory.
 - Deleting the VM by hand: `limactl delete` is denied to the coding
   agent, so the owner runs it. Over ssh, quote the path
   (`ssh spark-ts '~/.local/bin/limactl delete -f agents-dev'`): a plain
