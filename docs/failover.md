@@ -1,5 +1,13 @@
 # Local model fallback
 
+> **Off on the live VM since 2026-12-15.** vLLM held about 98 of the
+> Spark's 121 GB for a fallback that had never been needed, and that
+> memory is wanted for more agents. vLLM is stopped (restart policy
+> `no`), the bridge unit disabled, both agents' fallback entries removed
+> and `VLLM_*` blanked, which closes the sandbox route. Everything below
+> still works if those values are set again; the suite skips the
+> fallback checks while they are blank.
+
 Remote models (Argo, through the host's tunnel) are primary. A local vLLM
 model on the VM's host is the fallback, used only when the primary fails --
 the tunnel down, Argo erroring. Without it, an Argo outage means both
