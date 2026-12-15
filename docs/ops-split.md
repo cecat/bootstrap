@@ -13,7 +13,7 @@ agents with months of memory, before anything had tested the new versions.
 
 | Checkout | Pinned to | `config/instance` | VM | Config |
 |---|---|---|---|---|
-| `~/agents` | a tag (`v0.11.4`) | `agents` | `agents`, LuoJi and Gandalf | the real one: live bot tokens, Google, `admin-secret` |
+| `~/agents` | a tag (`v0.11.5`) | `agents` | `agents`, LuoJi, puma, cheetah, tiger (OpenClaw) and Gandalf (Hermes) | the real one: live bot tokens, Google, `admin-secret` |
 | `~/code/bootstrap` | `main` | `agents-dev` | `agents-dev`, built per test and deleted after | its own, with `admin-secret-agents-dev` |
 
 The live checkout is never on `main`. Changes are built and verified on
@@ -77,11 +77,13 @@ else first.
   `setup.sh` idempotent, and was deleted on 2026-12-11 once `v0.10` was
   promoted. There is no standing dev VM. `~/code/bootstrap` keeps its
   `config/` so the next test build needs only `./bootstrap.sh`.
-- `~/agents` is at `v0.11.4` (2026-12-15): fallback removed and vLLM
+- `~/agents` is at `v0.11.5` (2026-12-15): fallback removed and vLLM
   stopped (`docs/failover.md`, spark-ops `substrate/vllm/RETIRED.md`),
-  VM grown to 32 GiB with `upgrade-vm.sh`. Multi-agent support is in the
-  spec but no extra agent is configured yet. Suite 65/1/4; the one
-  failure is the upstream Hermes npm advisory.
+  VM grown to 32 GiB with `upgrade-vm.sh`, OpenClaw heap 8192, and three
+  more OpenClaw agents (puma, cheetah, tiger) in LuoJi's gateway, all
+  four answering on Telegram. Puma and Cheetah reuse the old dev bots,
+  so a dev VM needs new ones. Suite 72/1/4; the one failure is the
+  upstream Hermes npm advisory.
 - Deleting the VM by hand: `limactl delete` is denied to the coding
   agent, so the owner runs it. Over ssh, quote the path
   (`ssh spark-ts '~/.local/bin/limactl delete -f agents-dev'`): a plain
