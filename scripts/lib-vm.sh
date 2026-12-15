@@ -117,3 +117,29 @@ vm_admin_init() {
     chmod 0600 /etc/agent-sandbox/admin.sha256
   "
 }
+
+# The VM definition THIS checkout wants: lima/agents.yaml, with the
+# memory line replaced when config/agents.env sets VM_MEMORY (a whole
+# number of GiB, e.g. "32"). The template's 8GiB suits a laptop; a host
+# that can spare more says so here, not by editing the committed file.
+# Both bootstrap.sh (at creation) and upgrade-vm.sh (which replaces the
+# frozen copy) use this, so a resize survives the next upgrade.
+vm_memory() {
+  local v=""
+  v="$(sed -n 's/^VM_MEMORY="\{0,1\}\([^"]*\)"\{0,1\}[[:space:]]*$/\1/p' \
+        "$_LIB_VM_REPO/config/agents.env" 2>/dev/null | tail -1)"
+  case "$v" in
+    '') ;;
+    *[!0-9]*) printf 'VM_MEMORY="%s" in config/agents.env is not a whole number of GiB\n' "$v" >&2; return 1 ;;
+    *) printf '%s' "$v" ;;
+  esac
+}
+vm_definition() {   # vm_definition <out-file>
+  local mem
+  mem="$(vm_memory)" || return 1
+  if [ -n "$mem" ]; then
+    sed -E "s/^memory:.*/memory: \"${mem}GiB\"/" "$_LIB_VM_REPO/lima/agents.yaml" >"$1"
+  else
+    cp "$_LIB_VM_REPO/lima/agents.yaml" "$1"
+  fi
+}

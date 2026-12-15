@@ -10,6 +10,8 @@
 # (docs/gotchas.md). `./bootstrap.sh --rebuild` fixes all of that and
 # destroys the agents and everything they have learned. This does not.
 #
+# Also how a VM_MEMORY change in config/agents.env reaches an existing VM.
+#
 # It stops and starts the VM once: the agents are off Telegram for a few
 # minutes. Nothing inside ~/.hermes or ~/.openclaw is touched.
 #
@@ -54,7 +56,9 @@ fail() { printf '\033[31merror:\033[0m %s\n' "$*" >&2; exit 1; }
   || fail "config/ here has no agents.env or model-access.env. Run this from the
 checkout the VM was built from -- its config/ is what gets re-pushed."
 
-if cmp -s lima/agents.yaml "$FROZEN"; then
+WANT="$(mktemp)"; trap 'rm -f "$WANT"' EXIT
+vm_definition "$WANT" || fail "could not build the VM definition (VM_MEMORY in config/agents.env?)"
+if cmp -s "$WANT" "$FROZEN"; then
   say "'$INSTANCE' already runs the current definition; only re-pushing config"
   AGENTS_VM="$INSTANCE" ./scripts/install-config.sh "$INSTANCE"
   exit 0
@@ -74,7 +78,7 @@ BACKUP="$FROZEN.before-upgrade-$(date -u +%Y%m%dT%H%M%SZ)"
 say "2/4  stopping the VM and replacing its frozen definition"
 limactl stop "$INSTANCE" >/dev/null 2>&1 || fail "could not stop '$INSTANCE'."
 cp -p "$FROZEN" "$BACKUP"
-cp lima/agents.yaml "$FROZEN"
+cp "$WANT" "$FROZEN"
 say "     the old definition is kept at ${BACKUP/#$HOME/~}"
 
 say "3/4  starting the VM on the new definition (a few minutes)"

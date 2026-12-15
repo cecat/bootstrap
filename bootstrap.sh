@@ -330,7 +330,9 @@ if [ "$(limactl list --format '{{.Status}}' "$INSTANCE" 2>/dev/null | head -1)" 
 else
   say "provisioning takes about ten minutes on a first run (it downloads an
   Ubuntu image, then installs Node, Pi, squid and Tailscale)."
-  limactl start --name="$INSTANCE" --tty=false lima/agents.yaml \
+  VMDEF="$(mktemp -d)/agents.yaml"
+  vm_definition "$VMDEF" || fail "VM_MEMORY in config/agents.env is not a whole number of GiB."
+  limactl start --name="$INSTANCE" --tty=false "$VMDEF" \
     || fail "the VM failed to start. On Linux the usual causes are /dev/kvm
 permissions and a too-old Lima."
   ok "provisioned"
