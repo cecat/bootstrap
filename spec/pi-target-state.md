@@ -334,9 +334,13 @@ before starting; this is a summary, not a substitute.
 - **Telegram, one account per agent:** named accounts under
   `channels.telegram.accounts.<accountId>`, each `botToken` an env
   SecretRef to its own variable. The vendor: `TELEGRAM_BOT_TOKEN` resolves
-  only for the default account. Keep the first agent on the account it
-  has, and set `channels.telegram.defaultAccount` explicitly once there
-  are two.
+  only for the default account. Move the first agent's token into an
+  account named `default` (same SecretRef) and set
+  `channels.telegram.defaultAccount: "default"`. Left at the root, the
+  doctor flags `default-account-routing`, because it counts only keys
+  under `accounts` (found 2026-12-15; runtime routing was fine). Bind
+  `default` to the first agent explicitly, and drop the `accountId: "*"`
+  binding `agents add` creates.
 - **One binding per account**, `match: {channel: "telegram", accountId}`
   to that agent. Bindings only route: they grant nothing.
 - **The allowlist stays at the channel root**, `dmPolicy: "allowlist"`
