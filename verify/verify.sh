@@ -1306,8 +1306,16 @@ else
   # `openclaw agent --message` is the one-shot path. The older
   # `gateway call cli.chat.one-shot` method was removed in OpenClaw 2026.10.5
   # and now answers "unknown method", which reads as a dead model path.
-  ocid="$(g 'openclaw config get models.providers.argo-gateway.models 2>/dev/null | jq -r ".[0].id // empty" 2>/dev/null' | tr -dc 'a-zA-Z0-9.:_-')"
-  ocmodel="argo-gateway/${ocid:-claude-sonnet-5}"
+  # Test the model the user chose, not whichever one happens to sit first in
+  # the provider's list. This took `.[0].id` until 2026-12-22, which on a
+  # build carrying more than one model is simply a different model: here it
+  # was argo:claude-5-opus while AGENT_MODEL said argo:claude-5.5-opus. The
+  # check passed every time, because the stale model is still served -- 668
+  # of the agent's stored replies came from this suite exercising a model
+  # nobody configured. That is the failure AGENTS.md opens with, committed
+  # inside the tool meant to catch it. WANT_MODEL is read from
+  # config/agents.env at the top of this file and was right all along.
+  ocmodel="argo-gateway/$WANT_MODEL"
   out="$(g "timeout 180 openclaw agent --model '$ocmodel' --message 'Reply with exactly: OC_OK' 2>&1")"
   if grep -q 'OC_OK' <<<"$out"; then
     pass "OpenClaw answers a completion" "model path verified end to end"

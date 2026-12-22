@@ -378,3 +378,30 @@ Also seen, lower priority: 117 compaction failures on 17–18 December
 `TypeError`s in 3–5ms against both models — an outage reaching the
 gateway rather than anything in this repo. Compactions resumed 12-19
 and the cause was not found.
+
+### Correction to section 8 (2026-12-22)
+
+The 668 replies on `argo:claude-5-opus` were **not** the agents drifting.
+They were `verify.sh` itself: it picked the OpenClaw test model with
+`jq -r ".[0].id"` on the provider's model list instead of using
+`WANT_MODEL`, which it already reads from `AGENT_MODEL`. On a build
+serving more than one model, `[0]` is simply a different model. Fixed in
+`verify/verify.sh`.
+
+Two things that outlive the fix:
+
+- **The suite writes into the agent's real conversation.** Those probes
+  go to `agent:luoji:main`, so "Reply with exactly: OC_OK" is in her
+  history and her dreaming pass picked it up as a memory candidate
+  (`memory/dreaming/light/2026-11-17.md`). Every `--models` run adds
+  three more. A throwaway session or a scratch agent would avoid it;
+  nobody has checked whether `openclaw agent` can target one.
+- **Nothing proves an agent's *default* is the chosen model.** The fix
+  passes `--model` explicitly, so it proves that model works, not that
+  a Telegram turn uses it. The stronger check is to run with no
+  `--model` and then read back which model answered — OpenClaw stores
+  it on every reply. Needs the config path for the resolved default,
+  which nobody has looked up.
+
+Also still open from section 8: LuoJi's context window is 128,000 when
+the real window is 1,000,000.
