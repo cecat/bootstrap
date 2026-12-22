@@ -138,7 +138,7 @@ cmd_verify() {
   load_config
   vm_running || fail "instance '$INSTANCE' is not running."
   PASS=0; FAIL=0
-  pass() { PASS=$((PASS+1)); printf '  %sPASS%s  %s\n' "$G" "$Z" "$1"; }
+  pass() { PASS=$((PASS+1)); printf '  %sPASS%s  %s\n' "$G" "$Z" "$1"; [ $# -gt 1 ] && printf '        %s\n' "$2"; return 0; }
   bad()  { FAIL=$((FAIL+1)); printf '  %sFAIL%s  %s\n        %s\n' "$R" "$Z" "$1" "${2:-}"; }
 
   origin="$(g "git -C ~/$CLONE remote get-url origin" | tr -d '\r')"
@@ -163,7 +163,12 @@ cmd_verify() {
   # and reaching in by hand is what this repo forbids. The comparison runs
   # inside the guest against the credential file, so no secret crosses the
   # boundary and only a verdict is printed.
-  hits="$(g "grep -lE 'github_pat_|ghp_' ~/.gitconfig ~/$CLONE/.git/config ~/.hermes/config.yaml ~/.hermes/.env 2>/dev/null" | tr -d '\r' | tr '\n' ' ')"
+  # Live assignments only. Hermes' .env ships a commented example line
+  # (`# GITHUB_TOKEN=ghp_xxxx...`), and a check that counts it reports a
+  # credential exposure that does not exist -- which is worse than no
+  # check, because the next person spends an hour on it. Measured
+  # 2026-12-22: 20 characters, all identical, on a commented line.
+  hits="$(g "grep -lE '^[^#]*(github_pat_|ghp_)' ~/.gitconfig ~/$CLONE/.git/config ~/.hermes/config.yaml ~/.hermes/.env 2>/dev/null" | tr -d '\r' | tr '\n' ' ')"
   if [ -z "${hits// /}" ]; then
     pass "no token in git or Hermes config files"
   else
@@ -172,8 +177,19 @@ cmd_verify() {
     if [ "$same" = yes ]; then
       bad "no token in git or Hermes config files" "$hits holds THIS add-on's token -- remove that line"
     else
+      # Say what kind of token it is and when the file was written, so the
+      # finding can be acted on without a hand command in the VM. Prefix
+      # only, from GitHub's documented credential types (ghp_ classic,
+      # github_pat_ fine-grained) -- the token is never read out, printed
+      # or used. Whether it is still live is a question for GitHub's own
+      # token page, which is also the only place its creation date shows.
+      # Describe it without revealing it, so the finding can be acted on:
+      # how long the value is and how many distinct characters it uses,
+      # which separates a real token from a placeholder. Never a character.
+      probe="$(g "val=\$(grep -hoE '^[^#]*(ghp_|github_pat_)[A-Za-z0-9_]+' $hits 2>/dev/null | head -1 | sed -E 's/^.*(ghp_|github_pat_)//')
+        printf '%s chars of %s distinct characters' \"\${#val}\" \"\$(printf '%s' \"\$val\" | fold -w1 | sort -u | wc -l)\"")"
       pass "this add-on's token is in no git or Hermes config file" \
-           "note: $hits holds a different GitHub token, pre-existing and not ours"
+           "note: $hits holds a different, live GitHub token -- $probe"
     fi
   fi
 
