@@ -43,7 +43,9 @@ for f in ~/.hermes/SOUL.md ~/.hermes/memories/MEMORY.md ~/.hermes/memories/USER.
 done
 echo
 echo "== SOUL.md anywhere else under home (vendor templates excluded) =="
-find ~ -maxdepth 6 -name SOUL.md ! -path "$ws/SOUL.md" ! -path "$HOME/.hermes/SOUL.md" ! -path "*/node_modules/*" ! -path "$HOME/.hermes/hermes-agent/*" 2>/dev/null | sed "s|$HOME|  ~|" || true
+# With dates: when a stray file appeared is what tells you whether it came
+# from something you just did or has been sitting there for weeks.
+find ~ -maxdepth 6 -name SOUL.md ! -path "$ws/SOUL.md" ! -path "$HOME/.hermes/SOUL.md" ! -path "*/node_modules/*" ! -path "$HOME/.hermes/hermes-agent/*" -printf "  %TY-%Tm-%Td %TH:%TM  %p\n" 2>/dev/null | sort | sed "s|$HOME|~|" || true
 echo
 if git -C "$ws" rev-parse --git-dir >/dev/null 2>&1; then
   echo "== workspace git: last 8 commits (date, subject) =="

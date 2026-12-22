@@ -158,8 +158,24 @@ cmd_verify() {
   mode="$(g "stat -c %a ~/$CRED" | tr -d '\r')"
   [ "$mode" = 600 ] && pass "credential file is mode 600" || bad "credential file is mode 600" "mode: $mode"
 
-  n="$(g "grep -lE 'github_pat_|ghp_' ~/.gitconfig ~/$CLONE/.git/config ~/.hermes/config.yaml ~/.hermes/.env 2>/dev/null | wc -l" | tr -d '\r')"
-  [ "$n" = 0 ] && pass "no token in git or Hermes config files" || bad "no token in git or Hermes config files" "$n file(s) hold one"
+  # Name the files, and say whether the token found is the one this add-on
+  # installed. A count alone sends the next reader into the VM to find out,
+  # and reaching in by hand is what this repo forbids. The comparison runs
+  # inside the guest against the credential file, so no secret crosses the
+  # boundary and only a verdict is printed.
+  hits="$(g "grep -lE 'github_pat_|ghp_' ~/.gitconfig ~/$CLONE/.git/config ~/.hermes/config.yaml ~/.hermes/.env 2>/dev/null" | tr -d '\r' | tr '\n' ' ')"
+  if [ -z "${hits// /}" ]; then
+    pass "no token in git or Hermes config files"
+  else
+    same="$(g "ours=\$(sed -n 's|.*x-access-token:\\([^@]*\\)@.*|\\1|p' ~/$CRED | head -1)
+      [ -n \"\$ours\" ] && grep -qF \"\$ours\" $hits 2>/dev/null && echo yes || echo no" | tr -d '\r' | tail -1)"
+    if [ "$same" = yes ]; then
+      bad "no token in git or Hermes config files" "$hits holds THIS add-on's token -- remove that line"
+    else
+      pass "this add-on's token is in no git or Hermes config file" \
+           "note: $hits holds a different GitHub token, pre-existing and not ours"
+    fi
+  fi
 
   # Behaviour, not configuration: does Hermes actually list a shared skill?
   sk="$(g 'hermes skills list 2>&1')"
