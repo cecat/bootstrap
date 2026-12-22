@@ -14,8 +14,11 @@ means editing one line, not moving files.
 1. Make the repo on GitHub, private is fine.
 2. Make a **fine-grained token**: Settings → Developer settings →
    Personal access tokens → Fine-grained. Repository access: only that
-   repo. Repository permissions: **Contents: Read and write**, nothing
-   else.
+   repo. Repository permissions: **Contents: Read and write** and
+   **Pull requests: Read and write**, nothing else. (Metadata turns
+   itself on and says it is mandatory.) Make the repo *before* the
+   token: a token cannot select a repository that does not exist yet,
+   and the failure looks like a 403 on clone, not like a missing repo.
 3. Type it into `config/github.env` with the repo's https URL. The
    coding agent creates the file from `github.env.example` the first time
    `install` runs, and stops until it is filled in.
@@ -35,6 +38,14 @@ There is no Pi turn. The add-on does three deterministic things:
   into git's own credential store, `~/.config/git/skill-share-credentials`,
   mode 600, used for `https://github.com` only.
 - **Clones the repo** as the agent user, through squid.
+- **Installs `gh`** and logs it in, so the agent can work with pull
+  requests. Hermes blocks a `curl` carrying an `Authorization` header
+  built from a secret — `api.github.com` included — and strips
+  `GH_TOKEN` and `GITHUB_TOKEN` from the terminal's children, so its
+  docs point at `gh` reading the login it stores for itself. The
+  binary is downloaded as the agent user, checksummed against the
+  vendor's published list and only then installed as root; it is never
+  piped.
 - **Sets `skills.external_dirs`** to `~/skill-share/skills`. Hermes
   loads those skills like its own and edits them in place when it improves
   one. Its curator never archives or rewrites skills in external dirs,

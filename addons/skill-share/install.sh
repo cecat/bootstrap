@@ -81,6 +81,64 @@ EOF
   NAME="${NAME:-hermes-agent}"
 }
 
+# The agent needs `gh` to work with pull requests, and it needs gh's own
+# stored login rather than an environment variable. Both come from Hermes'
+# docs, not from preference: a curl carrying an Authorization header built
+# from a secret is blocked for every host, api.github.com included, and
+# GITHUB_TOKEN / GH_TOKEN are Hermes-managed names that are always stripped
+# from the terminal's children. What survives is `gh api ...` reading the
+# login gh keeps for itself.
+#
+# Downloaded, checksummed, then installed -- never piped. The download runs
+# as the agent user so it goes through squid; only the install into
+# /usr/local/bin is privileged, the same split the google-openclaw add-on
+# uses, because root is exempt from the uid rule that confines egress.
+install_gh() {
+  step "GitHub CLI (gh), for pull requests"
+  if limactl shell "$INSTANCE" -- bash -lc 'command -v gh >/dev/null' 2>/dev/null; then
+    ok "already installed: $(g 'gh --version 2>/dev/null | head -1' | tr -d '\r')"
+  else
+    # Resolve the current release host-side: the VM's unauthenticated API
+    # quota is 60/hour and shared by every agent in it, and this redirect
+    # costs none of it.
+    ghver="$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/cli/cli/releases/latest 2>/dev/null | sed 's#.*/tag/v##')"
+    printf '%s' "$ghver" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' \
+      || fail "could not work out the current gh release (got: ${ghver:-nothing})"
+    out="$(g 'V='"$ghver"'
+      set -e
+      case "$(uname -m)" in
+        aarch64) A=arm64 ;; x86_64) A=amd64 ;;
+        *) echo "unsupported architecture: $(uname -m)" >&2; exit 1 ;;
+      esac
+      F="gh_${V}_linux_${A}.tar.gz"
+      D=/tmp/gh-install
+      rm -rf "$D"; mkdir -p "$D"
+      B=https://github.com/cli/cli/releases/download/v$V
+      curl -fsSL --proto =https -o "$D/$F" "$B/$F"
+      curl -fsSL --proto =https -o "$D/checksums.txt" "$B/gh_${V}_checksums.txt"
+      cd "$D"
+      grep " $F\$" checksums.txt | sha256sum -c - >/dev/null
+      tar -xzf "$F"
+      cp "gh_${V}_linux_${A}/bin/gh" "$D/gh"
+      echo "checksum verified, v$V $A"')" \
+      || fail "downloading gh failed: $(printf '%s' "$out" | tail -3)"
+    ok "$(printf '%s' "$out" | tail -1)"
+    vm_root "$INSTANCE" 'install -m 755 /tmp/gh-install/gh /usr/local/bin/gh && rm -rf /tmp/gh-install' \
+      >/dev/null || fail "installing gh into /usr/local/bin needs root; is config/admin-secret present?"
+    ok "installed: $(g 'gh --version 2>/dev/null | head -1' | tr -d '\r')"
+  fi
+
+  step "Log gh in (its own store, not an environment variable)"
+  printf '%s\n' "$TOKEN" \
+    | limactl shell "$INSTANCE" -- bash -lc 'gh auth login --with-token' 2>&1 \
+    | grep -vi 'logged in' || true
+  st="$(g 'gh auth status 2>&1 | head -3' | tr -d '\r')"
+  case "$st" in
+    *"Logged in"*) ok "gh is logged in to github.com" ;;
+    *) fail "gh auth status says: $st" ;;
+  esac
+}
+
 cmd_install() {
   load_config
   vm_running || fail "instance '$INSTANCE' is not running."
@@ -107,6 +165,8 @@ cmd_install() {
     git -C ~/$CLONE config user.email '$NAME@agents.invalid'")" \
     || fail "clone failed: $(printf '%s' "$out" | tail -3)"
   ok "~/$CLONE $(printf '%s' "$out" | tail -1); commits are authored as $NAME"
+
+  install_gh
 
   step "Point Hermes at ~/$CLONE/skills"
   cur="$(g 'hermes config get skills.external_dirs 2>/dev/null')"
@@ -191,6 +251,35 @@ cmd_verify() {
       pass "this add-on's token is in no git or Hermes config file" \
            "note: $hits holds a different, live GitHub token -- $probe"
     fi
+  fi
+
+  # gh, and what it can actually do. "Installed and logged in" is not the
+  # same as "can work with pull requests": the two need different token
+  # permissions, and only the second is the capability being added here.
+  if limactl shell "$INSTANCE" -- bash -lc 'command -v gh >/dev/null' 2>/dev/null; then
+    pass "gh is installed" "$(g 'gh --version 2>/dev/null | head -1' | tr -d '\r')"
+    case "$(g 'gh auth status 2>&1 | head -3' | tr -d '\r')" in
+      *"Logged in"*) pass "gh is logged in to github.com" ;;
+      *) bad "gh is logged in to github.com" "gh auth status does not say so" ;;
+    esac
+    # --json makes success machine-checkable: anything that is not a JSON
+    # array is a failure, however it is worded. The first version of this
+    # passed on "Could not resolve to a Repository" because it only looked
+    # for wordings it had thought of -- a check that reports success over
+    # an error is worse than no check. Strip any .git suffix: gh wants
+    # OWNER/REPO and rejects the clone URL's form.
+    slug="${URL#https://github.com/}"; slug="${slug%.git}"
+    prout="$(g "gh pr list --repo $slug --state open --limit 1 --json number 2>&1" | tr -d '\r')"
+    case "$prout" in
+      \[*\]) pass "gh can work with pull requests" \
+                  "$(printf '%s' "$prout" | grep -c number) open" ;;
+      *403*|*"Resource not accessible"*|*"not accessible by personal access token"*)
+        bad "gh can work with pull requests" \
+            "GitHub refuses. The token needs 'Pull requests: Read and write' adding -- only the owner can do that" ;;
+      *) bad "gh can work with pull requests" "$(printf '%s' "$prout" | head -2)" ;;
+    esac
+  else
+    bad "gh is installed" "not on PATH in the VM"
   fi
 
   # Behaviour, not configuration: does Hermes actually list a shared skill?
