@@ -303,3 +303,44 @@ fit here.
 
 Nothing in this repo depends on it. `addons/google-openclaw/` is the
 plumbing it needs and stands alone.
+
+## 7. Stale docs that still describe the NemoClaw era
+
+*(Found 2026-12-21.)* Gandalf, LuoJi and CeCat no longer run on
+NemoClaw/OpenShell. Gandalf is the Hermes agent in the `agents` Lima
+VM, built from `~/agents` (`docs/ops-split.md`). Several docs still
+describe the old stack, and on 2026-12-21 a supervisor read them as
+current and gave wrong advice about Gandalf's GitHub egress.
+
+Outside this repo. Each is wholly about the old stack, so a banner
+saying "superseded, see bootstrap/docs/ops-split.md" plus archiving
+probably beats rewriting:
+
+- **`~/code/Spark-Hermes`**: **public** (its constraints call it that),
+  last commit 2026-09-21. `README.md` lines 3–5 and 22 describe Gandalf
+  as Hermes in an OpenShell sandbox managed by NemoClaw, on vLLM, with
+  Slack. About 129 files mention NemoClaw or OpenShell, including
+  `bringup/50-openshell-policies/` (README and every preset). It
+  misleads anyone who clones it, not just us.
+- **`~/code/Claude-Code-Supervisor`**: last commit 2026-09-16.
+  `CLAUDE.md` lines 9–11 ("All three run on NemoClaw/OpenShell"),
+  `runbook/constraints.md`, `runbook/RESET-BRIEF.md`, and most of
+  `tasks/` and `runbook/`. About 143 files.
+- **`~/code/SparkClaw/PLAN-NemoClaw-Hermes-Gandalf.md`**: the original
+  plan, 2026-06-16.
+
+Probably stale too, though nobody has looked: `~/gandalf-bringup/`
+(NemoClaw sources v0.0.108–v0.0.110) and `~/.openclaw-secrets/` (CeCat
+and LuoJi Slack/Telegram env files from 2026-09). The live tokens are
+in `~/agents/config/`. Confirm nothing reads these before removing them.
+
+Inside this repo:
+
+- **`docs/ops-split.md`** says "The Spark cannot reach GitHub itself",
+  so tags go through the Mac. On 2026-12-21 `git ls-remote https://github.com/...`
+  from the Spark worked. SSH (`origin` is `git@github.com`) was not
+  tested. Find out which is true and fix the line. Section 0's "Only
+  the owner can do" item about `git fetch` assumes the same thing.
+- **`README.md` Status** still says "As of 2026-11-16". It describes two
+  agents, and the live system has five, at `v0.11.5`. This is item 5 of
+  section 0, still open.
