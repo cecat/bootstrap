@@ -1322,6 +1322,38 @@ else
     fail "Hermes answers a completion" "$(tr -d '\r' <<<"$out" | grep -viE 'key|token|secret' | tail -3 | paste -sd' | ' -)"
   fi
 
+  # Can Hermes compress AT ALL? Until 2026-12-22 this build shipped a gateway
+  # that never could, and all 70 checks passed while it did -- the user met it
+  # as an error in conversation instead. Hermes sends no max_tokens on a
+  # summary call, argo-proxy then applies a 4096 default, and thinking tokens
+  # are spent from it: opus returned 4096 reasoning tokens and zero text. Every
+  # attempt cost two model calls and ~56s, produced nothing, and armed a
+  # cooldown while the context kept growing.
+  #
+  # Behaviour, not configuration. Reading the key back would pass against a
+  # gateway that drops it -- which is the whole failure, since
+  # _forwards_max_tokens() silently drops a plain max_tokens on a custom
+  # OpenAI route. So send one request carrying the configured cap and make the
+  # model exceed the default: more than 4096 output tokens, not truncated.
+  cap="$(g 'hermes config get auxiliary.compression.extra_body.max_tokens 2>/dev/null' | tr -dc '0-9')"
+  if [ -z "$cap" ]; then
+    fail "Hermes can produce a summary past the gateway's default cap" \
+         "auxiliary.compression.extra_body.max_tokens is unset -- summaries are capped at the endpoint default and compression can never complete (spec: 'Give the summary an output cap')"
+  else
+    out="$(g "timeout 300 curl -sS -m 280 \"\$(hermes config get model.base_url | tr -d '\r')/chat/completions\" \
+           -H 'Content-Type: application/json' -H \"Authorization: Bearer \$CREDENTIAL\" \
+           -d '{\"model\":\"'\"\$(hermes config get model.default | tr -d '\r')\"'\",\"max_tokens\":$cap,\"messages\":[{\"role\":\"user\",\"content\":\"Write the integers from 1 to 4000, one per line, nothing else.\"}]}' \
+           | jq -r '(.choices[0].finish_reason // \"none\") + \" \" + ((.usage.completion_tokens // 0)|tostring)'")"
+    fin="${out%% *}"; toks="$(printf '%s' "${out##* }" | tr -dc '0-9')"
+    if [ "${toks:-0}" -gt 4096 ] && [ "$fin" != length ]; then
+      pass "Hermes can produce a summary past the gateway's default cap" \
+           "$toks output tokens, finish=$fin (cap $cap reaches the endpoint)"
+    else
+      fail "Hermes can produce a summary past the gateway's default cap" \
+           "got ${toks:-0} tokens, finish=${fin:-none} -- the cap is not reaching the endpoint, so every compression will truncate"
+    fi
+  fi
+
   # The proxy check above reads a config value, and stayed green for a whole
   # build while web_fetch returned nothing. Fetch something instead.
   out="$(g "timeout 180 openclaw agent --model '$ocmodel' --message 'Use web_fetch on https://example.com and reply with exactly: FETCH_OK if you got page text' 2>&1")"

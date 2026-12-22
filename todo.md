@@ -139,7 +139,15 @@ only what is true now and what is still owed.
   The spec sets both keys. Worth reporting to Nous; when it is fixed,
   `providers.custom` can go.
 - **Both wire formats stop at 4,096 output tokens when the client sends
-  no limit** (measured 2026-11-16 on 5.5 Opus). Hermes sends none.
+  no limit** (measured 2026-11-16 on 5.5 Opus). Hermes sent none, and
+  thinking tokens come out of that 4,096 — so Hermes could never
+  compress, on any build this repo has ever produced. Fixed 2026-12-22
+  in the spec (`auxiliary.compression.extra_body.max_tokens: 32000`)
+  with a `verify.sh --models` check behind it.
+  **Still open: does OpenClaw have the same hole?** Nobody has checked
+  whether it sends a limit on its own summarisation calls, and it is
+  the same gateway and the same thinking models. The symptom to look
+  for is a summary that stops at exactly 4,096 output tokens.
 - **Hermes writes a snapshot of its shell environment** under
   `~/.hermes/cache/scratch/`, and that environment holds both agents'
   bot tokens. So Hermes can read OpenClaw's. Same exposure as item 4
