@@ -56,10 +56,30 @@ agent's own same-named skill still wins.
 requests; a checkout there would change files underneath whoever else is
 reading them.
 
-**git only, no `gh`.** `gh` is what opens and merges pull requests, and
-that stays with the Hermes agent, which already has it. These agents read
-shared skills and push to skills they own. Add `gh` here when an OpenClaw
-agent has a real reason for it.
+**This add-on installs git credentials only, not `gh`** — but that is not
+the same as the OpenClaw agents not having `gh`, and the difference
+matters for what revoking a token actually buys you.
+
+The Hermes add-on installs `gh` into `/usr/local/bin`, and every agent in
+the VM is the *same OS user*, so they all share one `~/.config/gh/hosts.yml`.
+`gh` is therefore authenticated with the **Hermes agent's** token for
+everyone. An OpenClaw agent can and does open pull requests with it:
+LuoJi opened PR #11 on the shared repo that way on 2026-12-22.
+
+So the separation this add-on provides is real but partial:
+
+| | separated per agent | shared |
+|---|---|---|
+| `git` clone, pull, push | yes, own token | |
+| `gh` (pull requests) | | yes, the Hermes token |
+
+Revoking the OpenClaw token stops that agent pushing commits; it does not
+stop it opening pull requests. Full separation would need a second OS
+user, which is a bigger change than this add-on, and the sandbox boundary
+here is the VM rather than the line between agents. Commit *attribution*
+is unaffected and works: the agents set their own `user.name`, so
+commits read `LuoJi <LuoJi@agents.invalid>`. Pull requests show as the
+token owner's GitHub account either way.
 
 ## The trap this add-on exists to avoid
 

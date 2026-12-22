@@ -22,10 +22,12 @@
 # pull requests, and a checkout there would change the files underneath
 # whoever else is reading them.
 #
-# git only, no gh. These agents read shared skills and push to skills they
-# own; `gh` is what opens and merges pull requests, and it stays with the
-# Hermes agent that already has it. Add it here when an OpenClaw agent has a
-# real reason to need it.
+# This installs git credentials only, not gh -- which is not the same as
+# the OpenClaw agents lacking gh. The Hermes add-on puts gh in
+# /usr/local/bin, and every agent is the same OS user sharing one
+# ~/.config/gh/hosts.yml, so gh speaks as the *Hermes* token for all of
+# them. Revoking the OpenClaw token stops this agent pushing commits; it
+# does not stop it opening pull requests. See README.md.
 # ---------------------------------------------------------------------------
 set -uo pipefail
 
