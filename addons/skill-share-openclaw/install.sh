@@ -214,6 +214,18 @@ cmd_verify() {
     *)      bad  "the clone sends its own token, not the Hermes agent's" "git offered no credential for github.com; cred file: $(g "ls -l ~/$CRED >/dev/null 2>&1 && echo present || echo missing" | tr -d '\r')" ;;
   esac
 
+  # One clone serves every OpenClaw agent, so its stored identity is shared
+  # state. An agent that runs `git config user.name LuoJi` to sign its own
+  # work silently signs the next agent's work too. The right move for the
+  # agent is `git -c user.name=... commit`, which touches nobody else.
+  who="$(g "git -C ~/$CLONE config --local --get user.name" | tr -d '\r')"
+  case "$who" in
+    OpenClaw) pass "the shared clone's stored identity is still the neutral default" ;;
+    '')       bad  "the shared clone's stored identity is still the neutral default" "unset: commits will take the global or built-in identity" ;;
+    *)        bad  "the shared clone's stored identity is still the neutral default" \
+                   "it is now '$who' -- one agent pinned the shared clone to itself, so every other agent's commits are signed '$who' too. Agents should commit with: git -c user.name=<agent> -c user.email=<agent>@agents.invalid commit" ;;
+  esac
+
   mode="$(g "stat -c %a ~/$CRED" | tr -d '\r')"
   [ "$mode" = 600 ] && pass "credential file is mode 600" || bad "credential file is mode 600" "mode: $mode"
 
