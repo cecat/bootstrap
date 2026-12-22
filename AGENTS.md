@@ -175,11 +175,31 @@ three attempts, not after handing Pi another theory — first. This is the
 cheapest step available and the one most easily skipped, because guessing
 feels like progress and reading feels like delay.
 
-A guess costs a Pi turn (5–15 minutes), a user's patience, and a change to
-the VM you then have to reason about. Reading the manual costs minutes and
-usually ends the question. On 2026-11-06 four consecutive guesses at one
-config token failed; the answer was one sentence in the vendor docs, found
-in two minutes once someone looked.
+**The trigger, so you do not have to judge whether this applies:**
+
+> You are asked to investigate, diagnose, or fix anything — or you are
+> about to form a theory about why something behaves as it does. **Before
+> the first experiment, name the documentation and read it.** Not after one
+> probe. Before.
+
+If you cannot name a source, that is the finding: say "I could not find
+documentation for X" explicitly, rather than proceeding as though none
+exists. A guess costs a Pi turn (5–15 minutes), a user's patience, and a
+change to the VM you then have to reason about. Reading the manual costs
+minutes and usually ends the question.
+
+This rule is violated by competent-looking work, which is why it needs a
+trigger rather than good intentions. On 2026-11-06 four consecutive guesses
+at one config token failed; the answer was one sentence in the vendor docs,
+found in two minutes once someone looked. On 2026-12-18, asked why one model
+rejected a tool another accepted, the supervisor ran eleven curl probes
+before opening the vendor's compatibility guide — which stated in its first
+section exactly which features were in scope. The experiments were well
+designed and the conclusion was wrong in the same way a guess is wrong: it
+asserted a defect where the docs described a boundary.
+
+Experiments are not a substitute for reading. They are what you do *after*
+reading tells you what to measure.
 
 Do it properly:
 
@@ -199,6 +219,49 @@ Do it properly:
 A symptom with no error message is a particularly strong signal to go
 reading: silence usually means a value was accepted and ignored, which is a
 documented behaviour somewhere, not a bug to be guessed at.
+
+### An empty result is a broken tool until proven otherwise
+
+The worst failures here do not raise errors. They return success with
+nothing in it, and every individual instance looks like a plausible "there
+was nothing to find."
+
+**The trigger:**
+
+> A tool returns an empty or near-empty result **twice in a row** — no
+> matches, no results, no output. **Stop. Say so out loud, and check the
+> tool rather than the topic.** Do not reach for the workaround first.
+
+Saying it out loud is the part that matters, and it is one clause: *"web
+search returned nothing again — that is the second time, I am checking the
+endpoint."* A workaround used silently is how a broken tool survives.
+
+**Why this is a trigger and not advice:** `WebSearch` on this host returned
+an empty envelope — the echoed query and nothing else, 143–293 bytes — on
+**74 consecutive calls between 2026-10-08 and 2026-12-15**. Ten weeks. Not
+one session reported it. Each empty result was rationalised locally and
+worked around with `WebFetch`, which does work. The cause was that Argo
+accepts Anthropic's server-side tools and executes none of them: the
+`tool_use` block comes back to the client with `server_tool_use: null`, so
+the call looks fine and nothing runs. `capability-probe.sh` later showed
+`web_fetch` and `code_execution` fail the same silent way on that path.
+
+Ten weeks of conclusions rested on searches that never happened, and the
+user had no way to know. The rule above this one already covered the case —
+"a symptom with no error message" — and it was not applied, because nobody
+classified an empty result as a symptom. Hence the counter.
+
+Re-tested on 2026-12-18, after updating Claude Code from 2.1.153 to 2.1.352
+and moving to a newer model: `WebSearch` is now rejected with an explicit
+400 (`web_search_20250305` is not among the tool types the gateway accepts).
+Still unavailable, but loudly. Which of the changes made it loud was not
+isolated. Search on this host now goes through the Tavily MCP server, and
+`WebSearch` stays in the user-level deny list.
+
+**Prefer loud failure to quiet success.** An endpoint that rejects a
+capability with an explicit error is safer than one that accepts it and
+drops it. When you add a check, prefer one that fails noisily over one that
+returns a value nobody reads.
 
 ## The rules that matter
 
