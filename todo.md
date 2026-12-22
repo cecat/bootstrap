@@ -352,3 +352,29 @@ Inside this repo:
 - **`README.md` Status** still says "As of 2026-11-16". It describes two
   agents, and the live system has five, at `v0.11.5`. This is item 5 of
   section 0, still open.
+
+## 8. Found 2026-12-22 while fixing compression — not fixed
+
+Both turned up in Pi's logs while answering a different question, and
+both are the same shape as the compression bug: something silently
+running on a value nobody chose.
+
+- **668 of LuoJi's stored replies ran on `argo:claude-5-opus`, not the
+  configured `argo:claude-5.5-opus`** — including one at 16:21Z on
+  2026-12-22. Nobody knows why. This is the failure `AGENTS.md` opens
+  with ("both agents were silently built on `argo:gpt-4o`… the suite
+  was green the whole time"), and `verify.sh` cannot catch it: it
+  prints the *configured* model, never the one that answered. A check
+  would have to read what the agent actually ran — its stored replies
+  carry the model name.
+- **LuoJi's context window is set to 128,000; the real window is
+  1,000,000.** Not hypothetical: on 2026-12-04 a compaction failed with
+  *"estimated input 128562 leaves only 0 output tokens within the
+  128000-token context"*. Hermes' equivalents are now declared (see the
+  aux-window note in the spec); OpenClaw's is not.
+
+Also seen, lower priority: 117 compaction failures on 17–18 December
+(`outcome=failed reason=guard_blocked`, ~0.4s each) alongside fetch
+`TypeError`s in 3–5ms against both models — an outage reaching the
+gateway rather than anything in this repo. Compactions resumed 12-19
+and the cause was not found.

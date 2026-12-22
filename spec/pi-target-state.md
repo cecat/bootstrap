@@ -524,6 +524,36 @@ cap, citing an 8000-token request that completed. That request sent
 `max_tokens`; the compression path never does, which is exactly why the
 two observations disagreed for weeks.
 
+**Declare the aux model's context window too.** Set it under *both*
+provider names, escaping the dots in the model id:
+
+    model_overrides.argo-gateway.argo:claude-5\.5-haiku.context_window: 1000000
+    model_overrides.custom.argo:claude-5\.5-haiku.context_window: 1000000
+
+Without this Hermes logs `Using hardcoded context length 200,000 …
+(catalog match on 'claude')` for the aux model and then, on every turn,
+`auto-lowered session threshold to 200000` — so compaction fires at
+200k of a 1M window, twice as often as it should. The two names are the
+same `argo-gateway` → `custom` renaming the `stale_timeout_seconds`
+note describes, and a dotted config path splits `5.5` into levels
+unless the dots are escaped.
+
+**The value must match the model, not be copied.** 1,000,000 is right
+for the Claude models this gateway serves; a smaller aux model needs
+its own number, and Hermes' docs are explicit that a summary model with
+a *smaller* window than the main model makes the API return a
+context-length error, which Hermes swallows — dropping the middle turns
+with no summary at all.
+
+This is the third instance of one cause: Argo-named models are in
+nobody's catalogue, so every component guesses the window and all of
+them guess low. Hermes' main model said 200,000 before the pin, its aux
+model 200,000, and OpenClaw's agent 128,000 — where on 2026-12-04 a
+compaction failed outright with *"estimated input 128562 leaves only 0
+output tokens within the 128000-token context"*. When a new model or
+component is added here, declare its window before trusting anything
+that reads one.
+
 The model override is the other half: compression is mechanical work
 that otherwise runs on the main Opus model, slowly and expensively, for
 no benefit. Confirm `AGENT_AUX_MODEL` with a real completion, not
