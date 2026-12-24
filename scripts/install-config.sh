@@ -97,41 +97,57 @@ That is the model gateway your coding agent uses (argo-proxy, or the SSH
 tunnel to it). Bring it up, then re-run."
   say "host gateway is live; the VM will use $MODEL_URL"
 
-  # Is every model named in agents.env one this gateway will actually route?
+  # Ask every model named in agents.env to identify itself.
   #
-  # /v1/models is not the answer. On 2026-12-24 it advertised 68 models and
-  # the completions endpoint rejected 14 of them with 404 "Unknown model" --
-  # every GPT-6.2, three of the four Gemini 4s -- while also serving several
-  # it never listed. A model chosen from that catalogue fails much later,
-  # inside the VM, as an agent that will not answer.
+  # Nothing cheaper works. /v1/models is a catalogue, not an inventory: on
+  # 2026-12-24 it advertised 68 models while the completions endpoint
+  # rejected 14 of them -- every GPT-6.2, three of the four Gemini 4s --
+  # and served several it never listed.
   #
-  # The authoritative list is the one the gateway prints when asked for a
-  # model that cannot exist. Parsing an error string is fragile, so this
-  # check validates itself: it acts only when the reply parses into a list
-  # that contains the model this build already runs on. Any other outcome
-  # (reworded error, changed format, no credential) says so and moves on
-  # rather than blocking a build over a check that lost its footing.
-  list="$(curl -sS --noproxy '*' --max-time 10 \
-      -H 'Content-Type: application/json' \
-      -H "Authorization: Bearer ${CREDENTIAL:-}" \
-      -d '{"model":"__no_such_model__","messages":[{"role":"user","content":"x"}],"max_tokens":1}' \
-      "$UPSTREAM_BASE_URL/v1/chat/completions" 2>/dev/null \
-    | sed -n 's/.*Configured models: \([^"]*\)".*/\1/p' | tr ',' '\n' | sed 's/^ *//;s/ *$//' | grep . )"
-  if [ "$(printf '%s\n' "$list" | grep -c .)" -lt 10 ]; then
-    printf '\033[33mnote:\033[0m could not read the gateway'"'"'s routed-model list; model names unchecked.\n' >&2
+  # Worse, a name the gateway does not recognise at all is not an error.
+  # It is answered by argo:gpt-5.4-nano, with a 200 and no warning. So a
+  # typo in a model name does not break a build; it quietly gives an agent
+  # a different, much smaller model. That is the failure this repo opens
+  # with -- both agents silently on argo:gpt-4o for weeks -- reproducible
+  # on demand. A check that only looked for errors would pass it.
+  #
+  # So: one tiny completion per distinct model, and the reply must come
+  # back FROM that model. The response names who served it; every word of
+  # the configured id has to appear in that name. gpt-5.4-nano answering
+  # for argo:claude-5.5-opus fails on 'claude'.
+  if [ -z "${CREDENTIAL:-}" ]; then
+    printf '\033[33mnote:\033[0m no credential here; model names unchecked.\n' >&2
   else
-    if ! printf '%s\n' "$list" | grep -qxF "$AGENT_MODEL"; then
-      printf '\033[33mnote:\033[0m the gateway'"'"'s model list did not contain AGENT_MODEL; not trusting it to judge the others.\n' >&2
-    else
-      bad=""
-      for m in $MODELS_IN_USE; do
-        printf '%s\n' "$list" | grep -qxF "$m" || bad="$bad $m"
-      done
-      [ -z "$bad" ] || fail "config/agents.env names models this gateway will not route:$bad
+    bad="$(printf '%s\n' "$MODELS_IN_USE" | CRED="$CREDENTIAL" URL="$UPSTREAM_BASE_URL" python3 -c '
+import json, os, re, sys, urllib.request, urllib.error
+url, cred = os.environ["URL"].rstrip("/") + "/v1/chat/completions", os.environ["CRED"]
+def words(s): return set(w for w in re.split(r"[^A-Za-z0-9]+", s.split(":")[-1].lower()) if w)
+for want in [l.strip() for l in sys.stdin if l.strip()]:
+    req = urllib.request.Request(url, headers={"Content-Type": "application/json",
+        "Authorization": "Bearer " + cred},
+        data=json.dumps({"model": want, "max_tokens": 16,
+                         "messages": [{"role": "user", "content": "hi"}]}).encode())
+    try:
+        with urllib.request.urlopen(req, timeout=45) as r: got = json.load(r).get("model", "")
+    except urllib.error.HTTPError as e:
+        msg = e.read(160).decode("utf8", "replace").replace("\n", " ")
+        print("%s -> HTTP %s %s" % (want, e.code, msg)); continue
+    except Exception as e:
+        print("%s -> %s" % (want, type(e).__name__)); continue
+    if not words(want) <= words(got):
+        print("%s -> served by %s" % (want, got))
+' 2>/dev/null)" || bad="CHECK_FAILED"
+    if [ "$bad" = CHECK_FAILED ]; then
+      printf '\033[33mnote:\033[0m the model check could not run; names unverified.\n' >&2
+    elif [ -n "$bad" ]; then
+      fail "config/agents.env names models this gateway does not serve as asked:
 
-It serves these (from the gateway's own error, not /v1/models):
-$(printf '%s\n' "$list" | paste -sd' ' - | fold -s -w 72 | sed 's/^/  /')"
-      say "all $(printf '%s\n' "$MODELS_IN_USE" | grep -c .) model names are routed by the gateway"
+$(printf '%s\n' "$bad" | sed 's/^/  /')
+
+A model answered by a different one is not an error you will see later --
+it is an agent quietly running something you did not choose."
+    else
+      say "all $(printf '%s\n' "$MODELS_IN_USE" | grep -c .) models answered as themselves"
     fi
   fi
 fi
