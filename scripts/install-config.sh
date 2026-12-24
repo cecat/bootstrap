@@ -66,7 +66,27 @@ esac
 # build so far has used.
 PI_MODEL="$( set -a; . "$CFG/agents.env" 2>/dev/null; set +a; printf %s "${PI_MODEL:-argo:claude-5.5-opus}" )"
 AGENT_MODEL="$( set -a; . "$CFG/agents.env" 2>/dev/null; set +a; printf %s "${AGENT_MODEL:-argo:claude-5.5-opus}" )"
-case "$PI_MODEL$AGENT_MODEL" in *[!A-Za-z0-9.:_/-]*) fail "PI_MODEL or AGENT_MODEL in config/agents.env has characters outside [A-Za-z0-9.:_/-]." ;; esac
+AGENT_AUX_MODEL="$( set -a; . "$CFG/agents.env" 2>/dev/null; set +a; printf %s "${AGENT_AUX_MODEL:-argo:claude-5.5-haiku}" )"
+
+# Per-agent models. AGENT_MODEL is the default and every agent that names
+# none inherits it, so a new agent nobody gave a model to still starts.
+# agents.env is copied into the guest whole, so these need no plumbing to
+# arrive -- Pi reads them there. What they need is checking, here, where a
+# mistake is one line of output instead of a 30-minute Pi run.
+AGENT_MODEL_VARS="HERMES_AGENT_MODEL OPENCLAW_AGENT_MODEL"
+for n in 2 3 4 5 6 7 8 9; do AGENT_MODEL_VARS="$AGENT_MODEL_VARS OPENCLAW_AGENT_${n}_MODEL"; done
+MODELS_IN_USE="$PI_MODEL
+$AGENT_MODEL
+$AGENT_AUX_MODEL"
+for v in $AGENT_MODEL_VARS; do
+  val="$( set -a; . "$CFG/agents.env" 2>/dev/null; set +a; eval "printf %s \"\${$v:-}\"" )"
+  [ -n "$val" ] || continue
+  case "$val" in *[!A-Za-z0-9.:_/-]*) fail "$v in config/agents.env has characters outside [A-Za-z0-9.:_/-]." ;; esac
+  MODELS_IN_USE="$MODELS_IN_USE
+$val"
+done
+MODELS_IN_USE="$(printf '%s\n' "$MODELS_IN_USE" | sort -u)"
+case "$PI_MODEL$AGENT_MODEL$AGENT_AUX_MODEL" in *[!A-Za-z0-9.:_/-]*) fail "PI_MODEL, AGENT_MODEL or AGENT_AUX_MODEL in config/agents.env has characters outside [A-Za-z0-9.:_/-]." ;; esac
 
 # A host-side tunnel must actually be up, or everything downstream fails
 # confusingly. Check before touching the VM.
@@ -76,6 +96,44 @@ if [ -n "$GATEWAY" ]; then
 That is the model gateway your coding agent uses (argo-proxy, or the SSH
 tunnel to it). Bring it up, then re-run."
   say "host gateway is live; the VM will use $MODEL_URL"
+
+  # Is every model named in agents.env one this gateway will actually route?
+  #
+  # /v1/models is not the answer. On 2026-12-24 it advertised 68 models and
+  # the completions endpoint rejected 14 of them with 404 "Unknown model" --
+  # every GPT-6.2, three of the four Gemini 4s -- while also serving several
+  # it never listed. A model chosen from that catalogue fails much later,
+  # inside the VM, as an agent that will not answer.
+  #
+  # The authoritative list is the one the gateway prints when asked for a
+  # model that cannot exist. Parsing an error string is fragile, so this
+  # check validates itself: it acts only when the reply parses into a list
+  # that contains the model this build already runs on. Any other outcome
+  # (reworded error, changed format, no credential) says so and moves on
+  # rather than blocking a build over a check that lost its footing.
+  list="$(curl -sS --noproxy '*' --max-time 10 \
+      -H 'Content-Type: application/json' \
+      -H "Authorization: Bearer ${CREDENTIAL:-}" \
+      -d '{"model":"__no_such_model__","messages":[{"role":"user","content":"x"}],"max_tokens":1}' \
+      "$UPSTREAM_BASE_URL/v1/chat/completions" 2>/dev/null \
+    | sed -n 's/.*Configured models: \([^"]*\)".*/\1/p' | tr ',' '\n' | sed 's/^ *//;s/ *$//' | grep . )"
+  if [ "$(printf '%s\n' "$list" | grep -c .)" -lt 10 ]; then
+    printf '\033[33mnote:\033[0m could not read the gateway'"'"'s routed-model list; model names unchecked.\n' >&2
+  else
+    if ! printf '%s\n' "$list" | grep -qxF "$AGENT_MODEL"; then
+      printf '\033[33mnote:\033[0m the gateway'"'"'s model list did not contain AGENT_MODEL; not trusting it to judge the others.\n' >&2
+    else
+      bad=""
+      for m in $MODELS_IN_USE; do
+        printf '%s\n' "$list" | grep -qxF "$m" || bad="$bad $m"
+      done
+      [ -z "$bad" ] || fail "config/agents.env names models this gateway will not route:$bad
+
+It serves these (from the gateway's own error, not /v1/models):
+$(printf '%s\n' "$list" | paste -sd' ' - | fold -s -w 72 | sed 's/^/  /')"
+      say "all $(printf '%s\n' "$MODELS_IN_USE" | grep -c .) model names are routed by the gateway"
+    fi
+  fi
 fi
 
 # --- 2. Generate what is derivable ----------------------------------------

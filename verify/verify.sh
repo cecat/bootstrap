@@ -150,30 +150,56 @@ esac
 # knowing, and found out only by reading a transcript that smelled wrong.
 # Whatever these report, pass or fail, the name is printed.
 #
-# The model is named once, as AGENT_MODEL in config/agents.env, and both
-# the spec and this check read it from there. It used to live in two
-# files that had to be edited together.
+# Models are named in config/agents.env and nowhere else. AGENT_MODEL is
+# the default and each agent may override it with its own variable, so
+# every agent is checked separately: one global assertion would read green
+# on a build where four agents out of five were right.
 WANT_MODEL="$( set -a; . "$REPO_DIR/config/agents.env" 2>/dev/null; set +a; printf %s "${AGENT_MODEL:-argo:claude-5.5-opus}" )"
 PI_MODEL_ID="$( set -a; . "$REPO_DIR/config/agents.env" 2>/dev/null; set +a; printf %s "${PI_MODEL:-argo:claude-5.5-opus}" )"
+cfgval() { ( set -a; . "$REPO_DIR/config/agents.env" 2>/dev/null; set +a; eval "printf %s \"\${$1:-}\"" ); }
 
+he_want="$(cfgval HERMES_AGENT_MODEL)"; [ -n "$he_want" ] || he_want="$WANT_MODEL"
 he_model="$(g 'hermes config get model.default 2>/dev/null | tr -d "\r" | tail -1' | tr -dc 'a-zA-Z0-9.:_/-')"
 case "$he_model" in
-  "")            skip "Hermes runs $WANT_MODEL" "could not read hermes config get model.default" ;;
-  *"$WANT_MODEL"*) pass "Hermes runs $WANT_MODEL" "$he_model" ;;
-  *)             fail "Hermes runs $WANT_MODEL" "running '$he_model' -- config/agents.env names $WANT_MODEL; an installer default is not a choice" ;;
+  "")            skip "Hermes runs $he_want" "could not read hermes config get model.default" ;;
+  *"$he_want"*)  pass "Hermes runs $he_want" "$he_model" ;;
+  *)             fail "Hermes runs $he_want" "running '$he_model' -- config/agents.env names $he_want; an installer default is not a choice" ;;
 esac
 
-# Read the configured model, not every argo: string in the file --
-# openclaw.json also lists the provider's whole model catalogue, so a grep
-# returns a dozen ids that have nothing to do with what the agent runs.
-# The first draft of this check did exactly that and failed a correct
-# build, which is the mistake this file's own header warns about.
-oc_model="$(g 'jq -r ".agents.defaults.model.primary // empty" $HOME/.openclaw/openclaw.json 2>/dev/null' | tr -d '\r')"
-case "$oc_model" in
-  "")            skip "OpenClaw runs $WANT_MODEL" "no argo: model id found in openclaw.json" ;;
-  *"$WANT_MODEL"*) pass "OpenClaw runs $WANT_MODEL" "$oc_model" ;;
-  *)             fail "OpenClaw runs $WANT_MODEL" "found '$oc_model' -- config/agents.env names $WANT_MODEL" ;;
-esac
+# One row per OpenClaw agent: id, display name, effective model -- its own
+# agents.entries.<id>.model if it has one, else agents.defaults.model.
+# Read the configured value, not every argo: string in the file:
+# openclaw.json also lists the provider's whole catalogue, and the first
+# draft of this check grepped that and failed a correct build, which is
+# the mistake this file's own header warns about.
+oc_tbl="$(g "jq -r '(.agents.defaults.model.primary? // .agents.defaults.model) as \$d | (.agents.entries // {}) | to_entries[] | [.key, (.value.name // .key), ((.value.model.primary? // .value.model) // \$d)] | @tsv' \$HOME/.openclaw/openclaw.json 2>/dev/null" | tr -d '\r')"
+oc_seen=0; oc_bad=""; oc_say=""
+for idx in '' _2 _3 _4 _5 _6 _7 _8 _9; do
+  nm="$(cfgval "OPENCLAW_AGENT${idx}_NAME")"
+  [ -n "$nm" ] || continue
+  oc_seen=$((oc_seen + 1))
+  wm="$(cfgval "OPENCLAW_AGENT${idx}_MODEL")"; [ -n "$wm" ] || wm="$WANT_MODEL"
+  got="$(printf '%s\n' "$oc_tbl" | awk -F'\t' -v n="$nm" 'tolower($1)==tolower(n) || tolower($2)==tolower(n) {print $3; exit}')"
+  # OpenClaw stores the model provider-prefixed -- argo-gateway/argo:x --
+  # while agents.env names the bare id, so accept either form. Not a
+  # substring match: argo:claude-5-opus and argo:claude-5.5-opus differ by
+  # one character and were confused here once already.
+  oc_say="$oc_say $nm=${got##*/}"
+  case "${got:-}" in
+    "")            oc_bad="$oc_bad $nm(no agent by that name)" ;;
+    "$wm"|*/"$wm") : ;;
+    *)             oc_bad="$oc_bad $nm(runs $got, agents.env says $wm)" ;;
+  esac
+done
+if [ -z "$oc_tbl" ]; then
+  skip "each OpenClaw agent runs the model agents.env names it" "could not read agents.entries from openclaw.json"
+elif [ "$oc_seen" -eq 0 ]; then
+  skip "each OpenClaw agent runs the model agents.env names it" "no OPENCLAW_AGENT*_NAME is set"
+elif [ -n "$oc_bad" ]; then
+  fail "each OpenClaw agent runs the model agents.env names it" "$oc_bad"
+else
+  pass "each OpenClaw agent runs the model agents.env names it" "$oc_seen agents:$oc_say"
+fi
 
 # The local fallback model. Both agents had none for a month while
 # agents.env carried blank VLLM_* lines and every run here read green:
@@ -1434,9 +1460,10 @@ printf '          Hermes: %s\n' "${v_he:-unknown}"
 printf '          Pi: %s\n' "${pi_v:-unknown}"
 
 printf '\n  %sModels%s  Hermes: %s\n' "$B" "$Z" "${he_model:-unknown}"
-printf '          OpenClaw: %s\n' "${oc_model:-unknown}"
-printf '          To change one, tell your coding agent which model you want;\n'
-printf '          it sets AGENT_MODEL in config/agents.env and has Pi re-apply it.\n'
+printf '          OpenClaw:%s\n' "${oc_say:- unknown}"
+printf '          Aux, every agent: %s\n' "$(cfgval AGENT_AUX_MODEL)"
+printf '          To change one, tell your coding agent which agent and which model;\n'
+printf '          it sets that agent'"'"'s variable in config/agents.env and has Pi re-apply it.\n'
 if [ "$FAIL" -eq 0 ] && [ "$DO_MODELS" -eq 0 ]; then
   printf '\n  Structure and egress look right, but NO COMPLETION WAS MADE.\n'
   printf '  A gateway can be up and still have a dead model path. Run with\n'

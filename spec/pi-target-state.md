@@ -87,21 +87,34 @@ it. `~/.config/agent-sandbox/model-access.env` gives you `VM_BASE_URL` (use
 this one — `UPSTREAM_BASE_URL` is a host-side address that is nothing from
 here), `CREDENTIAL`, and model names.
 
-**Both agents run the model named in `AGENT_MODEL`**, in
-`~/.config/agent-sandbox/agents.env` — `argo:claude-5.5-opus` unless the
-user chose another, and that same default if the variable is absent. Not
-the installer's default, not whatever an onboarding flag suggests, and
-not a model you saw in an example. The whole point of this build is that
-the agents reach the same models the supervising coding agent uses, so
-configure:
+**Each agent runs its own model**, named in
+`~/.config/agent-sandbox/agents.env`. `AGENT_MODEL` is the default —
+`argo:claude-5.5-opus` unless the user chose another, and that same
+default if the variable is absent. An agent may override it with its own
+variable; blank or absent means inherit:
 
-- OpenClaw: the provider's model id — `--custom-model-id "$AGENT_MODEL"`
-- Hermes: `hermes config set model.default "$AGENT_MODEL"`
+| Agent | Variable | Where it goes |
+|---|---|---|
+| Hermes | `HERMES_AGENT_MODEL` | `hermes config set model.default` |
+| OpenClaw agent 1 | `OPENCLAW_AGENT_MODEL` | `agents.entries.<id>.model` |
+| OpenClaw agent *n* | `OPENCLAW_AGENT_<n>_MODEL` | `agents.entries.<id>.model` |
 
-Read it from the file in `setup.sh` rather than writing the name into
-the script, so that a changed value and a re-run are all it takes.
+Set `agents.defaults.model` to `AGENT_MODEL` as well, so an agent added
+later with no variable of its own still starts on a model that works.
+
+Not the installer's default, not whatever an onboarding flag suggests,
+and not a model you saw in an example. The whole point of this build is
+that the agents reach the same models the supervising coding agent uses.
+
+A per-agent `agents.entries.<id>.model` given as a plain string is
+strict — it takes no fallback. That is intended here; `docs/failover.md`
+covers fallbacks, which are configured separately.
+
+Read these from the file in `setup.sh` rather than writing names into the
+script, so that a changed value and a re-run are all it takes.
 `AGENT_AUX_MODEL` (default `argo:claude-5.5-haiku`) is the cheap model
-for mechanical work, used below wherever this file says so.
+for mechanical work and is **not** per-agent: one value serves every
+agent, used below wherever this file says so.
 
 `model-access.env` carries `MODEL_OPUS`, `MODEL_SONNET` and `MODEL_HAIKU`
 as the host's own aliases (`claudeopus5` and friends). The gateway accepts
@@ -327,10 +340,13 @@ before starting; this is a summary, not a substitute.
   ~/.openclaw/workspace-<id> --non-interactive`, then set its identity to
   the configured name. Guard on the agent existing. Never reuse an
   `agentDir`.
-- Everything this spec sets under `agents.defaults` (models, compaction,
-  memory search, Active Memory) must hold for each agent: check the
-  effective value per agent rather than assuming it is inherited, because
-  an explicit per-agent entry replaces the default.
+- Everything this spec sets under `agents.defaults` (compaction, memory
+  search, Active Memory) must hold for each agent: check the effective
+  value per agent rather than assuming it is inherited, because an
+  explicit per-agent entry replaces the default.
+- The **model** is the deliberate exception: each agent gets the one its
+  own `OPENCLAW_AGENT_<n>_MODEL` names, falling back to `AGENT_MODEL`.
+  Check each agent's effective model individually and report it.
 - **Telegram, one account per agent:** named accounts under
   `channels.telegram.accounts.<accountId>`, each `botToken` an env
   SecretRef to its own variable. The vendor: `TELEGRAM_BOT_TOKEN` resolves
