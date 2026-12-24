@@ -403,5 +403,57 @@ Two things that outlive the fix:
   it on every reply. Needs the config path for the resolved default,
   which nobody has looked up.
 
-Also still open from section 8: LuoJi's context window is 128,000 when
-the real window is 1,000,000.
+Partly addressed on 2026-12-24: `verify.sh` now reads each agent's
+configured model out of `agents.entries.<id>.model`, which *is* the
+default rather than an override. What remains unproven is that a real
+Telegram turn uses it.
+
+Section 8's "LuoJi's context window is 128,000" is **fixed**
+(2026-12-24): every OpenClaw model row in use now declares 1,000,000,
+including `argo:claude-5.5-opus`, which is what an agent added without
+its own variable inherits.
+
+## 9. Found 2026-12-24 while giving each agent its own model
+
+**The gateway answers an unknown model name instead of refusing it.**
+`argo:__no_such_model__`, `argo:claude-0.0-opus` and
+`argo:nonexistent-0` all come back HTTP 200, served by
+`argo:gpt-5.4-nano`, with nothing in the reply saying so. Only a name
+the gateway knows from upstream but has not configured errors
+(`Unknown model: ... Configured models: ...`).
+
+So a typo in a model name does not break a build. It quietly gives an
+agent a much smaller model — this repo's opening failure, both agents
+silently on `argo:gpt-4o`, reproducible in one curl. `install-config.sh`
+now sends each configured model a 16-token completion and requires the
+reply to come back *as that model*. Nothing else catches it.
+
+**`/v1/models` and the routed list disagree in both directions.** The
+catalogue advertised 68 models; 14 were rejected at completion time
+(every GPT-6.2, three of the four Gemini 4s, Fable 5.2), and several
+routed models were never listed. Re-tested with a valid credential, so
+not an auth artefact.
+
+**Gemini still cannot do multi-step tool use here.** `gemini-4-argon`
+fails the turn after a tool result with `Invalid thought signature` —
+the identical error `gemini-3.8-flash` gave on 2026-11-16. Two
+generations, same fault. `o4-mini` is listed, routed, and answers
+`410 deprecated`.
+
+Open, none urgent:
+
+- **`setup.sh` has 83 changed lines that have never executed.** Pi
+  tested them with a stubbed `openclaw config set` only. The real check
+  is `./verify/verify.sh --idempotence`, which re-runs Pi's script
+  against the VM; whether that needs the bootstrap allowlist depends on
+  what a re-run fetches.
+- **Two model rows nobody can account for.** `argo:claude-5-opus` at
+  128,000 is stale but inert, left deliberately. A
+  `llama-cpp/gemma-4-e4b-it-q4_k_m` row at 65,536 appeared from
+  somewhere Pi did not put it. Neither is any agent's primary or
+  fallback, so neither can be landed on silently — but that was true of
+  the `argo:gpt-4o` row too, right up until it wasn't.
+- **The context windows are declared, not measured.** 1,000,000 for all
+  five in-use models. Vendor docs say 1.05M for the three GPT ones;
+  under-declared on purpose, since nothing has measured them through
+  this gateway.
