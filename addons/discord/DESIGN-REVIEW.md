@@ -179,8 +179,11 @@ around.
 ## Status
 
 - Nothing built. No config written. The VM is untouched.
-- `PLAN.md` in this directory documents the **old, restrictive** design
-  and is superseded by this document pending Charlie's decision.
+- `PLAN.md` in this directory is now the **authoritative design**, written
+  after this review and the four agent reviews it summarises. The earlier
+  restrictive plan that this document argued against has been deleted;
+  read `PLAN.md` for what is actually being built, and this file only for
+  why the design looks the way it does.
 - Build order when it starts: Gandalf alone first, confirmed working in
   `#lobby` by a human, then the four OpenClaw agents in one pass, then
   both vendors' doctors.
