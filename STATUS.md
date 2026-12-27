@@ -244,10 +244,36 @@ All four are reasonable and Pi disclosed every one of them itself.
 
 - **Node.js on production.** 24.22.2 lacks the 2026-12-09 security fixes
   and wants 24.24.0+. It is the only genuine vulnerability known on the
-  box, and the only real failure in production's 68/1. Needs root:
-  `install-config.sh --reopen`, upgrade, `finish-build.sh`. During that
-  window the agents can `sudo` while their bots are live. Deliberately
-  deferred.
+  box, and the only real failure in production's 68/1.
+
+  **How it got there, traced 2026-12-27** (`./scripts/diag-node.sh`):
+  `lima/agents.yaml` installs Node **22.x** as root, which is all Pi
+  needs; then `setup.sh:67` runs **OpenClaw's installer**, which needs
+  Node 24+, switches the apt source to `node_24.x` and upgrades. Both
+  VMs show the same two events about eleven minutes apart. **This is not
+  drift — it is a build-date snapshot that never ages.** Production
+  froze at 24.22.2 on 2026-11-09; dev froze at 24.24.0 on 2026-12-26.
+  Same code, seven weeks apart.
+
+  **So the fix needs no repo change and no vendor reinstall.**
+  Production's configured repo already offers 24.24.0 as the candidate:
+  `apt-get install -y nodejs` inside a reopen window lands it exactly
+  where dev already is, with both vendors and a full suite proving that
+  version works.
+
+  The window is the risk, not the upgrade. `install-config.sh --reopen`
+  returns `sudo` to the agent user, and the egress lockdown is
+  uid-scoped with root exempt, so a reopened VM does not confine an
+  agent that becomes root. **Stop both gateways first**, so no one can
+  prompt an agent while the door is open:
+
+  1. stop the gateways (the bots go dark — tell anyone mid-conversation)
+  2. `./scripts/install-config.sh --reopen`
+  3. `apt-get install -y nodejs`, then `./scripts/finish-build.sh`
+  4. restart the gateways, then `./verify/verify.sh --models`
+
+  **Still unaddressed: nothing notices a stale Node.** This one sat for
+  seven weeks because no check asserts a floor. See §8.
 - **`contacts.readonly` scope** is missing from the Google token. Fix is
   `./scripts/addon-google-hermes.sh auth --force`, which prints a consent
   URL only a browser can open. The agent runs it; the human clicks.
@@ -348,7 +374,14 @@ inherited by the next add-on and blamed on it.
    against production.
 3. **Settle the `REF_UNRESOLVED` question with a reboot test** (§6).
 4. ~~Commit and push the add-on.~~ Done: `21dc78e`. **Still to tag.**
-5. **Then production, and only then.** Six Discord applications, five
+5. **Decide whether verify.sh should assert a Node floor.** Nothing does
+   today, which is why a known vulnerability sat unread for seven weeks
+   on the one box that matters. A single check comparing the system
+   Node against a named minimum would have said so on every run. It
+   traces to a real incident, fails loudly, and is cheap to delete. Not
+   built: adding checks is the repo's most over-indulged habit, so this
+   is a decision, not a foregone conclusion.
+6. **Then production, and only then.** Six Discord applications, five
    agents, and `PLAN.md` §8's staged order — Gandalf alone, then one
    OpenClaw canary, then the other three. Dev skipped that and did all
    three in one pass, deliberately: dev agents are throwaway and its
