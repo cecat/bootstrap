@@ -79,9 +79,22 @@ one:
 
 ```sh
 ./verify/verify.sh                 # note the Versions lines first
+# and BASELINE EVERY ADD-ON NOW, before anything changes:
+./scripts/addon-google-hermes.sh verify --live
+./scripts/addon-google-openclaw.sh verify --live
+./scripts/addon-skill-share.sh verify
+./scripts/addon-skill-share-openclaw.sh verify
+
 ./scripts/pi-session.sh say "Update Hermes to the current release with its own updater and report both versions. Do not run setup.sh."
 ./verify/verify.sh --models
 ```
+
+The baseline is the point, not a formality. On 2026-12-26 a Hermes
+update was followed by the add-on verify, as this page used to say, and
+it reported a missing `contacts.readonly` scope — with no way to tell
+whether the update had caused it or it had been missing for weeks. One
+command beforehand would have answered that. A post-upgrade failure you
+cannot attribute costs more than the run it would have taken to prevent.
 
 Then re-run every add-on's `verify`, because an update is exactly what
 breaks them — see below. Run the vendors' doctors on parsed output, never

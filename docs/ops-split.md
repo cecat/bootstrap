@@ -62,7 +62,10 @@ its own directory, never at `config/admin-secret` in this checkout.
 
 1. In `~/code/bootstrap`, build and verify the change against `agents-dev`.
 2. Tag the commit that passed (`v0.10`, …) and push the tag. The Spark
-   cannot reach GitHub itself, so this goes through the Mac.
+   reaches GitHub directly over ssh — `git push origin main` worked from
+   `~/code/bootstrap` on 2026-12-26. This page used to say it could not
+   and that pushes had to go through the Mac; that is no longer true,
+   and nobody recorded when it changed.
 3. In `~/agents`: `git fetch --tags && git checkout <tag>`, run whatever
    installer the change needs, then `./verify/verify.sh`.
 

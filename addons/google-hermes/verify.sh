@@ -102,7 +102,14 @@ exposed="$( { git ls-files -- config/
 if ! g "test -f $HHOME/google_token.json" >/dev/null 2>&1; then
   skip "the refresh token lives in one file only" "no credentials installed in the VM yet"
 else
-  dup="$(g "grep -rlE '1//[A-Za-z0-9_-]{20,}' $HHOME/ \$HOME/.config/agent-sandbox/ \$HOME/.openclaw/ \$HOME/google-skill-push/ 2>/dev/null | grep -vE '/google_token\.json$|/node_modules/|package-lock\.json$|/\.hermes/cache/pnpm/' | tr '\n' ' '")"
+  # Hermes v1.1.1 ships its own source tree, tests included, into
+  # ~/.hermes/hermes-agent/. Two of those tests exist to carry fake
+  # secrets -- test_browser_secret_exfil.py and test_redact_leak_shapes.py
+  # -- so they match this pattern by design. Matched on 2026-12-26, the
+  # third false alarm of the same kind after the integrity hashes and the
+  # pnpm store. The pattern is a shape, not the real value, so a vendor
+  # fixture that looks like a token is indistinguishable from one.
+  dup="$(g "grep -rlE '1//[A-Za-z0-9_-]{20,}' $HHOME/ \$HOME/.config/agent-sandbox/ \$HOME/.openclaw/ \$HOME/google-skill-push/ 2>/dev/null | grep -vE '/google_token\.json$|/node_modules/|package-lock\.json$|/\.hermes/cache/pnpm/|/hermes-agent/tests/' | tr '\n' ' '")"
   [ -z "$(printf '%s' "$dup" | tr -d '[:space:]')" ] \
     && pass "the refresh token lives in one file only" \
     || fail "the refresh token lives in one file only" "also in: $dup"

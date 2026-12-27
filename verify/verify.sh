@@ -386,10 +386,32 @@ esac
 # reasoning tokens is rejected, history stays uncompacted, and safeguard
 # mode warns the user even when notifyUser is false.
 oc_cmod="$(g 'jq -r ".agents.defaults.compaction.model // empty" $HOME/.openclaw/openclaw.json 2>/dev/null' | tr -dc 'a-zA-Z0-9.:_/-')"
+# OpenClaw RETIRED this key. 2026.12.6 has it; by 2026.12.21 the upgrade
+# logs "Removed retired agents.defaults.compaction.model" and the schema
+# rejects it (agents.defaults.compaction is additionalProperties:false).
+# The vendor's position is that "compaction uses the session's own model"
+# and that anything else belongs in a context-engine plugin. So on a
+# current build this check cannot be satisfied at any price, and a
+# permanent red teaches people to stop reading the suite. Ask the
+# installed binary whether the key exists before demanding it.
 case "$oc_cmod" in
   *haiku*|*flash*|*mini*|*nano*|*lite*) pass "OpenClaw compacts on a cheap fast model" "$oc_cmod" ;;
-  "") fail "OpenClaw compacts on a cheap fast model" \
-           "compaction.model is unset, so compaction runs on the session model (Opus)" ;;
+  "")
+    # --strict-json is what makes --dry-run validate at all ("value mode
+    # does not run schema/resolvability checks"), and it then demands the
+    # value be valid JSON -- hence the quoted string. Without both, the
+    # probe cheerfully reports success for a key that no longer exists.
+    # Captured, not piped: a rejected dry run exits 1 by design, and this
+    # file runs under `set -o pipefail`, so `probe | grep -q` returns 1
+    # even when grep matches and the check silently takes the wrong branch.
+    oc_cprobe="$(g "openclaw config set agents.defaults.compaction.model '\"probe\"' --strict-json --dry-run")"
+    if printf '%s' "$oc_cprobe" | grep -qi 'unrecognized key'; then
+      pass "OpenClaw compacts on a cheap fast model" \
+           "not configurable in this OpenClaw -- the key was retired; compaction uses each agent's own model"
+    else
+      fail "OpenClaw compacts on a cheap fast model" \
+           "compaction.model is unset, so compaction runs on the session model (Opus)"
+    fi ;;
   *)  fail "OpenClaw compacts on a cheap fast model" "$oc_cmod" ;;
 esac
 
