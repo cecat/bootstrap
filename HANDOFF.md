@@ -48,13 +48,27 @@ proved nothing.
 | Hermes | v0.23.0 | **v1.1.1** |
 | OpenClaw | 2026.12.6 | **2026.12.21** |
 
-Production verify: **66 passed / 2 failed**. Both failures are known:
-- `OpenClaw compacts on a cheap fast model` — the vendor **removed**
-  `agents.defaults.compaction.model` in 2026.12.21. Cannot be fixed by
-  config. Accepted (Argo is ~$2/M, no rate limits). Needs a
-  version-aware check — see §5.
-- `openclaw doctor` — Node.js 24.22.2 lacks the 2026-12-09 security
-  fixes; it wants 24.24.0+. **Real, unfixed, needs root.**
+Both checkouts also run repo **v0.14.0** (prod promoted by tag; dev on
+`main` at the same commit).
+
+Production verify: **68 passed / 1 failed**. The single failure is
+`openclaw doctor` — Node.js 24.22.2 lacks the 2026-12-09 security
+fixes; it wants 24.24.0+. **Real, unfixed, needs root.** It is the only
+genuine vulnerability known on the box.
+
+Dev verify: 64 passed / 1 failed (`hermes doctor`, Skills Hub notice).
+
+**Proven end to end, not merely configured:** completions on both
+vendors (`verify.sh --models`), a live Google API call, and — by the
+owner, by hand — every one of the five agents answering
+`fetch https://tpc.dev and give me a random sentence` over Telegram
+after its upgrade. That last one exercises inbound Telegram, the
+allowlist, the model via Argo, the web tool through squid, and the
+reply path. Nothing automated covers it.
+
+The vendor **removed** `agents.defaults.compaction.model` in
+2026.12.21, so compaction now runs on each agent's own model. Accepted
+(Argo ~$2/M, no rate limits). `verify.sh` is version-aware about it.
 
 Add-ons on production, all re-verified after the upgrades:
 google-openclaw 24/0, skill-share 11/0, skill-share-openclaw 8/1 (the
@@ -91,7 +105,9 @@ account reaches the right agent.
 
 ClaudeDuet and orin-ts are out of scope.
 
-## 5. Owed: four repo fixes, none made yet
+## 5. Repo fixes — ALL FOUR DONE in v0.14.0
+
+Kept here only so the reasoning survives; nothing below is outstanding.
 
 1. **`verify.sh` refresh-token check** must exclude Hermes' own test
    tree. Hermes v1.1.1 ships `~/.hermes/hermes-agent/tests/`, and
@@ -107,7 +123,7 @@ ClaudeDuet and orin-ts are out of scope.
 4. **`docs/ops-split.md`**: "The Spark cannot reach GitHub itself" is
    false — `git push` from the Spark worked today.
 
-Also a genuine spec bug: **`setup.sh` creates the gateway drop-in
+**STILL OPEN — a genuine spec bug:** `setup.sh` creates the gateway drop-in
 directory group-writable** (plain `mkdir -p`), and OpenClaw's updater
 refuses to run against it (`SERVICE_DEFINITION_UNKNOWN:
 [unsafe-permissions]`). Pi fixed it by hand on production
