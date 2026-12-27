@@ -144,6 +144,18 @@ m="$(g 'stat -c %a "$HOME/.config/agent-sandbox/discord.env" 2>/dev/null')"
 [ "$m" = "600" ] && pass "discord.env in the VM is 0600" || fail "discord.env in the VM is 0600" "mode ${m:-missing}"
 
 # ---------------------------------------------------------------------------
+# Everything from here to the Telegram section describes the OpenClaw side.
+# A STAGED rollout (PLAN.md section 8: Gandalf alone, then one canary, then
+# the rest) has no OpenClaw Discord account at all in its first stage, and
+# every check below would then fail for the one reason that is not a fault.
+# A suite that cries wolf through an entire stage is worse than no suite:
+# the next real failure gets read as more of the same.
+if [ -z "$OC_SLOTS" ]; then
+  skip "OpenClaw Discord checks" \
+       "no OpenClaw agent has a Discord bot in $ENVFILE yet -- expected during a staged rollout, wrong at the end of one"
+else
+
+# ---------------------------------------------------------------------------
 section "OpenClaw: the channel"
 
 [ "$(ocv '.channels.discord.enabled')" = "true" ] \
@@ -342,6 +354,9 @@ for e in $OC_SLOTS; do
          || fail "$aid can call the message tool" "profile $eff omits it -- the agent listens and can never speak" ;;
   esac
 done
+
+
+fi
 
 # ---------------------------------------------------------------------------
 section "Telegram is still there"

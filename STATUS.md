@@ -29,7 +29,7 @@ stale and this file supersedes it. Read it for history, not for state.
 
 | | `~/code/bootstrap` (DEV) | `~/agents` (PROD) |
 |---|---|---|
-| Branch | `main` | tag `v0.13.1` |
+| Branch | `main` | tag `v0.15.1` |
 | `config/instance` | `agents-dev` | `agents` |
 | VM | `agents-dev`, 8 GiB | `agents`, 32 GiB |
 | Agents | `claw1`, `claw2`, `hermes1` | LuoJi, puma, cheetah, tiger, Gandalf |
@@ -41,7 +41,12 @@ never let it land at `config/admin-secret` in the dev checkout —
 `lib-vm.sh` would adopt it.
 
 Both vendors match across dev and prod: Hermes **v1.1.1**, OpenClaw
-**2026.12.21**. Repo **v0.14.0** is the current tag.
+**2026.12.21**, and now Node **24.24.0** on both.
+
+An earlier version of this table said production sat at tag `v0.13.1`.
+It did not: on 2026-12-27 it was on commit `12606be`, ahead of that
+tag. Promotion is supposed to move it tag to tag, so something moved
+it by commit and nobody wrote that down.
 
 `main` is level with `origin/main` at `21dc78e`, which is the Discord
 add-on. Everything is pushed. **Not yet tagged** — `v0.14.0` is still
