@@ -225,6 +225,15 @@ cmd_inventory() {
     printf '\n## Proxy, which a Discord gateway WebSocket has to go through\n'
     g 'jq -r "{proxyUrl: (.proxy.proxyUrl // \"unset\"), perChannelProxies: [(.channels // {}) | to_entries[] | select(.value.proxy != null) | .key]}" ~/.openclaw/openclaw.json 2>&1'
     g 'grep -oE "^(HTTPS?_PROXY|NO_PROXY)=" ~/.hermes/.env 2>/dev/null | tr -d "=" | sort -u'
+    # Why this exists (2026-12-27): the base suite reports only
+    # "unresolved=N", and that bare number blocked a production install
+    # with no way to see which ref it meant. Variable NAMES are not
+    # secret; values are not printed here, and the token-shaped grep
+    # below is the backstop if that ever stops being true.
+    printf '\n## openclaw secrets audit -- which refs do not resolve (names, not values)\n'
+    g 'openclaw secrets audit 2>&1 | head -40'
+
+    printf '\n## END OF INVENTORY\n'
   } > "$out" 2>&1
 
   # Fail loudly rather than leaving a near-empty file that reads as "there
@@ -233,6 +242,15 @@ cmd_inventory() {
   local lines; lines="$(wc -l < "$out" | tr -d ' ')"
   [ "${lines:-0}" -gt 40 ] || fail "the inventory came back nearly empty ($lines lines) -- the probe is
 broken, not the VM. Look at $out before believing anything in it."
+
+  # A line count cannot tell a finished dump from one that died partway.
+  # On 2026-12-27 a run stopped inside the schema section at 274 lines --
+  # four fifths of the content gone, exit status 0, and the guard above
+  # waved it through. The marker is written last, so its absence means the
+  # run did not reach the end.
+  grep -q '^## END OF INVENTORY$' "$out" || fail "the inventory stopped partway ($lines lines, no end
+marker) -- a probe died mid-run. Read the tail of $out to see where, and
+do not read anything missing from it as absent from the VM."
 
   # Last defence: if a probe ever widens and catches a credential, say so
   # rather than leaving it in a file somebody will paste.
