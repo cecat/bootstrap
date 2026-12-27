@@ -416,11 +416,22 @@ if [ "$HERMES_BOT" = "yes" ]; then
     pass "Hermes answers only in the two channels it should" "#log excluded"
   fi
 
-  fr="$(hv DISCORD_FREE_RESPONSE_CHANNELS)"
-  if [ -n "$LOBBY" ] && case ",$fr," in *",$LOBBY,"*) true ;; *) false ;; esac; then
-    pass "Hermes is ambient in #lobby" "free-response channel"
+  # Read config.yaml, NOT the .env. The adapter's config hook copies
+  # config.yaml's value -- '' by default -- into its settings, and the
+  # reader checks settings before the environment, so config.yaml wins
+  # even when empty. Pi found this on production on 2026-12-27: the
+  # spec set only the env var, which would have left #lobby silently
+  # non-ambient, and the earlier version of THIS check read the env and
+  # would have passed anyway. A green check over a dead setting is the
+  # worst outcome available.
+  fry="$(g 'hermes config get discord.free_response_channels 2>/dev/null | tr -d "\r" | tail -1')"
+  fre="$(hv DISCORD_FREE_RESPONSE_CHANNELS)"
+  if [ -n "$LOBBY" ] && case ",$fry," in *",$LOBBY,"*) true ;; *) false ;; esac; then
+    pass "Hermes is ambient in #lobby" "discord.free_response_channels in config.yaml"
+  elif [ -n "$LOBBY" ] && case ",$fre," in *",$LOBBY,"*) true ;; *) false ;; esac; then
+    fail "Hermes is ambient in #lobby" "#lobby is in the .env but NOT in config.yaml's discord.free_response_channels, which is the value the adapter actually reads -- the room will be mention-gated while the env says otherwise"
   else
-    fail "Hermes is ambient in #lobby" "#lobby is not in DISCORD_FREE_RESPONSE_CHANNELS -- it will answer only when mentioned"
+    fail "Hermes is ambient in #lobby" "#lobby is in neither config.yaml nor the .env -- it will answer only when mentioned"
   fi
 
   # auto_thread defaults to TRUE and opens a thread per mention. In a

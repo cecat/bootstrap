@@ -201,7 +201,7 @@ Into `~/.hermes/.env` (via `hermes config set`, which routes them there):
 | `DISCORD_BOT_TOKEN` | the Hermes bot token | |
 | `DISCORD_ALLOWED_USERS` | `DISCORD_ALLOWED_USERS` from the env file | who may address it |
 | `DISCORD_ALLOWED_CHANNELS` | lobby,handoffs | **excludes `#log`** |
-| `DISCORD_FREE_RESPONSE_CHANNELS` | lobby | ambient: answers without a mention |
+| `DISCORD_FREE_RESPONSE_CHANNELS` | lobby | ambient: answers without a mention. **Also set `discord.free_response_channels` in `config.yaml` to the same value** — see below |
 | `DISCORD_NO_THREAD_CHANNELS` | lobby | `auto_thread` defaults to **true** and would open a thread per mention |
 | `DISCORD_ALLOW_BOTS` | `mentions` | peers can reach it; default is `none`, which blocks every peer |
 | `DISCORD_HOME_CHANNEL` | lobby | where it posts on its own |
@@ -213,7 +213,18 @@ And in `config.yaml`:
 discord:
   bots_require_inline_mention: true   # the default; leave it
   thread_require_mention: true        # this is a multi-bot server
+  free_response_channels: "<lobby>"   # NOT optional -- see below
 ```
+
+**`free_response_channels` must be set in BOTH places.** The adapter's
+config hook copies `config.yaml`'s value — `''` by default — into its
+settings, and the reader checks those settings *before* the
+environment. Setting only the env var leaves `#lobby` mention-gated
+while every configured value says it is ambient, and nothing reports an
+error. Found on production on 2026-12-27, after the spec had said
+env-only. Check the effective value with
+`hermes config get discord.free_response_channels`, not by reading the
+`.env`.
 
 `bots_require_inline_mention` is **global, with no per-room form**. Leaving
 it `true` means that in `#lobby` Hermes hears humans ambiently but hears a
