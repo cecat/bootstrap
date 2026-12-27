@@ -859,6 +859,27 @@ fi
 #     (github, 1password, obsidian...). None are wanted in this sandbox.
 OC_DOCTOR_OK='core/doctor/skills-readiness'
 
+# Tolerated by checkId AND message, for findings whose checkId is too
+# broad to excuse wholesale. One per line, "<checkId regex>|||<message
+# regex>". Same rule as above: never grow this without writing why.
+#
+#   workspace-status / older APIs -- 2026-12-27, from the Discord add-on.
+#     The plugin is the vendor's own `discord` 2026.12.21: enabled,
+#     trust trusted-official, the same version string as the core. It is
+#     a compatibility WARNING on a plugin that works -- every Discord
+#     message test passed with this finding present. npm `latest` is
+#     2026.12.22, but the vendor refuses a plugin newer than its host,
+#     so clearing it at source means moving core as well, which would
+#     break the dev/prod version parity set up on 2026-12-26.
+#     Matching the message and not just the checkId matters: the same
+#     check reports errored plugins and unusable skills, and those must
+#     still fail.
+#     DELETE THIS at the next OpenClaw upgrade. Re-run the suite; if the
+#     finding is gone, the exception goes with it. If it is still here
+#     after two upgrades, it is not transitional and deserves a bug
+#     report rather than a line in this list.
+OC_DOCTOR_OK_MSG='core/doctor/workspace-status|||Plugin discord uses older OpenClaw APIs'
+
 oc_doc="$(g 'openclaw doctor --lint --all --deep --json 2>/dev/null')"
 if [ -z "$(printf '%s' "$oc_doc" | tr -d '[:space:]')" ]; then
   skip "openclaw doctor reports nothing actionable" "could not run openclaw doctor"
@@ -868,7 +889,13 @@ import json,sys,re
 try: d=json.load(sys.stdin)
 except Exception: print('PARSE_FAIL'); raise SystemExit
 ok=re.compile(r'''$OC_DOCTOR_OK''')
-bad=[f for f in d.get('findings',[]) if not ok.search(f.get('checkId',''))]
+pairs=[p.split('|||',1) for p in '''$OC_DOCTOR_OK_MSG'''.splitlines() if p.strip()]
+def excused(f):
+    cid=f.get('checkId','') or ''
+    msg=f.get('message','') or ''
+    if ok.search(cid): return True
+    return any(re.search(c,cid) and re.search(m,msg) for c,m in pairs)
+bad=[f for f in d.get('findings',[]) if not excused(f)]
 print('CHECKS=%s' % d.get('checksRun',0))
 for f in bad[:5]: print('%s: %s' % (f.get('checkId'), f.get('message','')[:90]))
 " 2>/dev/null)"

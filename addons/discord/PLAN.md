@@ -21,7 +21,7 @@ This section is the brief; everything below it is the design. (It was written to
 **Decided by Charlie on Dec 26:** the calls in section 4 and items 1 to 3 and 5 of section 9 are agreed. Ambient `#lobby`; mention-directed `#handoffs` with task threads; `#log` not ambient but readable on demand; threads now, channel creation deferred; the delegation rule lives in GROUND-RULES.md in the Skill-Share repo, and every agent loads it. Items 4, 6 and 7 of section 9 are still Charlie's to confirm; don't build anything that depends on them.
 
 **What you have:**
-- The bot tokens, server ID, Charlie's user ID and the channel and application IDs are in `~/code/cec-agents-discord/tokens-secrets.md`. Copy values from it without ever displaying them.
+- The bot tokens, server ID, Charlie's user ID and the channel and application IDs are in a gitignored file outside this repo; ask Charlie for its path. Copy values from it without ever displaying them. (The path used to be written here. It is not a secret, but naming the file that holds live production tokens is a pointer worth not publishing in a repo meant to be cloned.)
 - Message Content and Server Members intents are on for all six bots, Public Bot is off, and all six bots are already in the server.
 - The repo rule: you don't hand-edit the VM. Changes go into a committed spec, Pi applies them inside the VM, and the verify suite checks the result.
 

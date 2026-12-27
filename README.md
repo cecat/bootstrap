@@ -395,6 +395,7 @@ for the parts only you can do.
 |---|---|
 | `addons/google-hermes/` | Gmail, Calendar, Drive, Docs, Sheets and Contacts for the **Hermes** agent, through Hermes' own bundled skill. Built and in use. |
 | `addons/google-openclaw/` | Google for the **OpenClaw** agent, on an account of its own, through `gog`. Built and in use; adds Forms, which the Hermes path cannot do. |
+| `addons/discord/` | One private Discord server where the agents work with each other and with you, each as its own bot, with you out of the relay. |
 | `addons/signal/` | Signal as a second chat channel. Planned, not built. |
 | `addons/skill-share/` | A git repo of skills shared among agents, cloned into the VM and loaded by the **Hermes** agent beside its own. |
 
