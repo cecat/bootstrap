@@ -94,6 +94,17 @@ cmd_inventory() {
     printf '\n## openclaw.json -- agents.entries (id, name, model, toolProfile-ish)\n'
     g 'jq -r "(.agents.entries // {}) | to_entries[] | [.key, (.value.name // \"-\"), ((.value.model.primary? // .value.model) // \"-\"), ((.value.tools // .value.toolProfile // \"-\") | tostring)] | @tsv" ~/.openclaw/openclaw.json 2>&1'
 
+    # Why this block exists (2026-12-27): OpenClaw derives text mention
+    # patterns from identity.name/identity.emoji when mentionPatterns is unset,
+    # so a typed name can wake an agent with no native @mention. Typed names
+    # did NOT work here, and the question "is identity.name set?" was
+    # unanswerable from the rest of this dump. See docs/gotchas.md.
+    printf '\n## openclaw.json -- per-agent identity and groupChat (drives typed-name wake)\n'
+    g 'jq -r "(.agents.entries // {}) | to_entries[] | [.key, ((.value.identity.name // \"UNSET\")), ((.value.identity.emoji // \"UNSET\")), ((.value.groupChat.mentionPatterns // \"UNSET\") | tostring), ((.value.groupChat.unmentionedInbound // \"UNSET\"))] | @tsv" ~/.openclaw/openclaw.json 2>&1'
+
+    printf '\n## openclaw.json -- messages.groupChat.mentionPatterns (global fallback)\n'
+    g 'jq -r "(.messages.groupChat.mentionPatterns // \"UNSET\") | tostring" ~/.openclaw/openclaw.json 2>&1'
+
     printf '\n## openclaw.json -- bindings (top-level, verbatim)\n'
     g 'jq -r ".bindings // \"ABSENT\"" ~/.openclaw/openclaw.json 2>&1'
 

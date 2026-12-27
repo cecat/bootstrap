@@ -103,17 +103,27 @@ may or may not — either is correct behaviour.
 
 ## Part 4 — The one that matters: agent to agent (2 tests)
 
-> **Pick the bot from the autocomplete list. Do not type the name.**
+> **Pick the bot from the autocomplete list — and pick the right entry.**
 >
-> On 2026-12-27 two attempts here were dropped with `reason: no-mention`
-> and no acknowledgement, because the `@claw1` had been typed out. A
-> typed name carries no mention object, and the owner reports it renders
-> *identically* to a real mention — same colour, same characters. In
-> `#lobby` this never shows up, because no mention is required there; in
-> `#handoffs` it fails silently and looks exactly like an agent ignoring
-> you.
+> Two different mistakes drop a message here with `reason: no-mention`,
+> no acknowledgement, and an agent that looks like it is ignoring you.
+> Both were hit on 2026-12-27.
 >
-> If something here gets no reply, check this first, then `trace`.
+> 1. **Typing the name out.** A typed `@claw1` carries no mention object.
+>    The owner reports it renders *identically* to a real mention — same
+>    colour, same characters.
+> 2. **Picking the role instead of the bot.** Inviting a bot makes Discord
+>    create a managed role with the same name, so the popup offers *two*
+>    entries per agent. The role row has no avatar and no `APP` badge; the
+>    bot row has both. Picking the role sends `<@&ROLE_ID>`, which is not a
+>    mention of the bot, and both gateways correctly ignore it.
+>
+> Neither shows up in `#lobby`, where no mention is required. Both fail
+> silently in `#handoffs`.
+>
+> If something here gets no reply, check this first, then `trace`. To see
+> which mistake it was, ask an agent in `#lobby` to show the **raw content**
+> of the message: `<@ID>` is the bot, `<@&ID>` is the role.
 
 This is the whole point. **Relay nothing.** If you find yourself copying
 one agent's words to another, the build has failed at its actual goal.

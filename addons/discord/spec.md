@@ -158,10 +158,34 @@ Then ambient listening, which is two more settings:
 {
   messages: { groupChat: { visibleReplies: "message_tool", historyLimit: 50 } },
   agents: { entries: {
-    "<each OpenClaw agent with a bot>": { groupChat: { unmentionedInbound: "room_event" } },
+    "<each OpenClaw agent with a bot>": { groupChat: {
+      unmentionedInbound: "room_event",
+      // The agent's own id, as a word-bounded pattern. For agent `luoji`:
+      mentionPatterns: ["\\bluoji\\b"],
+    } },
   }},
 }
 ```
+
+`mentionPatterns` is what lets a human **type** a name instead of picking
+from Discord's autocomplete. Discord never turns a typed `@name` into a
+mention — that is permanent and documented in `LIMITATIONS.md` — but
+OpenClaw's mention detection accepts "explicit bot mention, configured
+mention patterns, implicit reply-to-bot", and the pattern is matched in
+the gateway, where Discord's rules do not apply. Without this, the only
+way to address an agent is Discord's picker, which also offers a
+same-named decoy role that silently goes nowhere.
+
+Use the agent's **id**, lower case, word-bounded. Patterns are already
+case-insensitive, so do not add `(?i)`. Set it **per agent** — the
+per-agent value overrides the global one, which is what you want when
+several agents share a room. Do not set the global
+`messages.groupChat.mentionPatterns`.
+
+Note the cost, and do not try to design it away: an agent now also wakes
+when another agent writes its name in prose. In `#handoffs` that is the
+routing you want. `botLoopProtection` is already configured above as the
+backstop.
 
 `unmentionedInbound` is set **per agent**, not globally, because the global
 key would also change Telegram group behaviour. `visibleReplies` has no

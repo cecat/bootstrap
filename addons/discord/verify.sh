@@ -349,6 +349,25 @@ for e in $OC_SLOTS; do
     || fail "$aid treats unmentioned chatter as quiet context" "unmentionedInbound=$ui"
 done
 
+# Why this check exists (2026-12-27): Discord never resolves a typed
+# "@name" into a mention, and its picker offers a same-named decoy role
+# that silently goes nowhere. mentionPatterns is the only route that lets
+# a human address an agent by typing. If it reverts, the room goes back to
+# picker-only -- and that failure is invisible, which is how it cost a day.
+# See LIMITATIONS.md.
+for e in $OC_SLOTS; do
+  aid="${e##*:}"
+  n="$(g "jq -r '[(.agents.entries.\"$aid\".groupChat.mentionPatterns // [])[]] | length' $OCJ" | tr -dc '0-9')"
+  hit="$(g "jq -r '[(.agents.entries.\"$aid\".groupChat.mentionPatterns // [])[] | select(test(\"$aid\";\"i\"))] | length' $OCJ" | tr -dc '0-9')"
+  if [ "${n:-0}" -gt 0 ] && [ "${hit:-0}" -gt 0 ]; then
+    pass "$aid wakes on its typed name" "$n pattern(s), one matching '$aid'"
+  elif [ "${n:-0}" -gt 0 ]; then
+    fail "$aid wakes on its typed name" "$n pattern(s), none matching '$aid'"
+  else
+    fail "$aid wakes on its typed name" "mentionPatterns unset -- picker-only, see LIMITATIONS.md"
+  fi
+done
+
 # An ambient agent on a profile without the message tool listens to
 # everything and can never speak. Nothing fails; the room is just quiet.
 gp="$(ocv '.tools.profile')"

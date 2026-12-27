@@ -7,6 +7,10 @@ between them.
 Optional. The base build neither needs nor knows about it. Telegram keeps
 working exactly as it did.
 
+- **What Discord costs you** is
+  [`LIMITATIONS.md`](LIMITATIONS.md) — four defects, two of them
+  permanent, all of them silent. **Read this before installing.** It is
+  the page that would have saved a day.
 - **The design** is [`PLAN.md`](PLAN.md). Read it before changing
   anything here.
 - **Why the design looks like that** is

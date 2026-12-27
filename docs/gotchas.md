@@ -18,6 +18,51 @@ of **what to build** belongs in the spec.
 
 ---
 
+## Discord's mention popup offers a decoy role for every agent
+
+**(2026-12-27) A dropped `#handoffs` message is far more likely to be the
+wrong autocomplete entry than a broken build.** Inviting a bot makes
+Discord create a *managed role* with the bot's name, so typing `@LuoJi`
+offers two near-identical entries. The role sends `<@&ROLE_ID>`; only the
+bot user sends `<@USER_ID>`. Both gateways correctly ignore the first.
+
+This cost a production stage-2 test. Both handoffs were logged
+`reason: no-mention` and read as LuoJi ignoring its owner; Gandalf, tagged
+correctly in the same message, answered and did the task itself, so the
+handoff under test never ran at all.
+
+**Diagnose it in one message**, without touching config: ask an agent in an
+ambient channel to show the **raw content** of the message. That is how it
+was settled here —
+`<@&1586461530663428116> ask <@1586441836007006301> to fetch …`.
+
+Do not reach for `mentionPatterns`. OpenClaw's `roles` key is a *sender*
+allowlist and cannot make a role mention count as addressing the bot
+(`docs.openclaw.ai/channels/discord/access-control`). Hermes documents the
+same trap from the other side: *"select the bot user from the mention
+popup, not the role with the same name."*
+
+**I could not find vendor documentation** on whether the managed role can
+be permanently renamed or made unmentionable to remove the ambiguity; one
+community report says Discord re-syncs the role name to the app name. Treat
+a rename as an experiment, not a fix.
+
+## Hermes strips the bot's own mention before the model sees the message
+
+**(2026-12-27) Gandalf cannot tell who else was tagged in a message it
+receives.** The inbound text arrives with mention tokens removed, so
+`@LuoJi ask @Gandalf to fetch X` reaches the model as `ask  to fetch X` —
+a blank where a name should be. Gandalf filled the blank with itself and
+did the task.
+
+Reading thread history through its Discord tool *does* return raw mentions,
+so the agent can recover the truth when asked to look. It will not do that
+unprompted.
+
+Consequence for `#handoffs`: a "tell A to ask B" instruction is unreliable
+when B is Hermes and is tagged in the same message, because B is woken by
+its own mention and sees no addressee. Tag only the agent you want to act.
+
 ## Telegram's "error flood" is a cosmetic log, not a broken channel
 
 **(2026-12-04) `errors.log` with tens of thousands of lines is expected
