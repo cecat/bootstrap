@@ -405,6 +405,37 @@ push_env() {
     install -d -m 0700 "$HOME/.config/agent-sandbox"
     install -m 0600 /tmp/discord.env "$HOME/.config/agent-sandbox/discord.env"
     rm -f /tmp/discord.env
+
+    # The units get discord.env as EnvironmentFile=, so the gateways see
+    # these tokens and the bots work. Nothing else did. `openclaw secrets
+    # audit` runs from a plain login shell, which the base build points
+    # at agents.env and model-access.env but not at ours -- so the
+    # Discord ref read as unresolved and verify.sh failed its secrets
+    # assertion on a healthy system.
+    #
+    # Join the same block rather than teaching the check to pre-source:
+    # verify.sh:1005 says sourcing first "hides a missing export, which
+    # is the failure this catches". The design expects every SecretRef to
+    # resolve in a login shell, and agents.env already exports the
+    # gateway token and both Telegram bot tokens there. `set -a` because
+    # a child process needs these exported, not merely set.
+    #
+    # The cost, decided deliberately on 2026-12-27: the Discord bot
+    # tokens become readable by anything running as the agent user, the
+    # agents included. `remove` takes the block back out.
+    p="$HOME/.profile"
+    if ! grep -q "agent-sandbox/discord.env" "$p" 2>/dev/null; then
+      cat >> "$p" <<-"PROFILE"
+
+	# >>> agent-sandbox discord env >>>
+	if [ -r "$HOME/.config/agent-sandbox/discord.env" ]; then
+	  set -a
+	  . "$HOME/.config/agent-sandbox/discord.env"
+	  set +a
+	fi
+	# <<< agent-sandbox discord env <<<
+	PROFILE
+    fi
   ' || fail "could not install the env file in the VM."
 }
 
@@ -616,6 +647,10 @@ cmd_remove() {
     rm -f "$HOME/agent-bootstrap/DISCORD-ADDON.md"
     rm -f "$HOME/.config/systemd/user/openclaw-gateway.service.d/discord.conf"
     sed -i "/^DISCORD_/d" "$HOME/.hermes/.env" 2>/dev/null || true
+    # Take back the .profile block push_env added, so uninstall really
+    # does stop exporting Discord tokens into every shell.
+    sed -i "/^# >>> agent-sandbox discord env >>>$/,/^# <<< agent-sandbox discord env <<<$/d" \
+      "$HOME/.profile" 2>/dev/null || true
     systemctl --user daemon-reload 2>/dev/null || true
     systemctl --user restart openclaw-gateway.service hermes-gateway.service 2>/dev/null || true
   ' || warn "some of the removal failed; check by hand."
