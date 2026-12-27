@@ -233,6 +233,27 @@ cmd_inventory() {
     printf '\n## openclaw secrets audit -- which refs do not resolve (names, not values)\n'
     g 'openclaw secrets audit 2>&1 | head -40'
 
+    # Why this exists (2026-12-27): the audit above resolved every
+    # env-sourced Telegram token (agents.env) and failed on the one
+    # Discord token (discord.env). Both are EnvironmentFile= on the
+    # units, so the GATEWAY sees both -- the bot works. The audit is a
+    # plain CLI process, so whatever loads agents.env for a shell is what
+    # discord.env has to join. This prints that, names only.
+    printf '\n## Which env files a NON-service process picks up (the audit runs as one)\n'
+    g 'for f in ~/.profile ~/.bash_profile ~/.bashrc ~/.zshrc /etc/profile; do
+         [ -f "$f" ] || continue
+         m=$(grep -nE "agent-sandbox|agents\.env|discord\.env" "$f" 2>/dev/null | head -4)
+         [ -n "$m" ] && printf "%s:\n%s\n" "$f" "$m"
+       done
+       echo "-- /etc/profile.d --"
+       grep -lE "agent-sandbox" /etc/profile.d/*.sh 2>/dev/null || echo "(none)"
+       echo "-- systemd user environment.d --"
+       ls -1 ~/.config/environment.d/ 2>/dev/null || echo "(none)"
+       echo "-- does a login shell actually have them? (names only) --"
+       bash -lc "for v in OPENCLAW_TELEGRAM_BOT_TOKEN OPENCLAW_DISCORD_BOT_TOKEN HERMES_DISCORD_BOT_TOKEN; do
+                   if [ -n \"\${!v:-}\" ]; then echo \"\$v=SET\"; else echo \"\$v=EMPTY\"; fi
+                 done" 2>&1'
+
     printf '\n## END OF INVENTORY\n'
   } > "$out" 2>&1
 
