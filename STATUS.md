@@ -43,9 +43,15 @@ never let it land at `config/admin-secret` in the dev checkout —
 Both vendors match across dev and prod: Hermes **v1.1.1**, OpenClaw
 **2026.12.21**. Repo **v0.14.0** is the current tag.
 
-`main` is level with `origin/main` (0 ahead, 0 behind) at `9a6350c`.
-Everything is pushed **except** today's Discord work, which is
-uncommitted in the working tree.
+`main` is level with `origin/main` at `21dc78e`, which is the Discord
+add-on. Everything is pushed. **Not yet tagged** — `v0.14.0` is still
+the newest tag and predates this work.
+
+Commits from this checkout now use `cecat@users.noreply.github.com`
+(repo-local `user.email`, set 2026-12-27). History was deliberately not
+rewritten: the earlier address is already on 235 public commits and in
+GitHub's API, and a rewrite would break clones and invalidate the tags
+for nothing.
 
 ---
 
@@ -341,8 +347,7 @@ inherited by the next add-on and blamed on it.
    `addons/discord/TESTS.md` is the script, and it is the one to re-run
    against production.
 3. **Settle the `REF_UNRESOLVED` question with a reboot test** (§6).
-4. **Commit and push the add-on, and tag it.** Nothing from `config/` ever
-   goes with it; check before you finish.
+4. ~~Commit and push the add-on.~~ Done: `21dc78e`. **Still to tag.**
 5. **Then production, and only then.** Six Discord applications, five
    agents, and `PLAN.md` §8's staged order — Gandalf alone, then one
    OpenClaw canary, then the other three. Dev skipped that and did all
