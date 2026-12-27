@@ -394,16 +394,26 @@ channel allowlist before adding a second way to reach these agents."
   local names ids
   names="$(g 'set -a; . "$HOME/.config/agent-sandbox/agents.env" 2>/dev/null; set +a;
     for v in "$OPENCLAW_AGENT_NAME" "${OPENCLAW_AGENT_2_NAME:-}" "${OPENCLAW_AGENT_3_NAME:-}" "${OPENCLAW_AGENT_4_NAME:-}"; do printf "%s\n" "$v"; done' | tr -d '\r')"
-  ids="$(g 'jq -r "(.agents.entries // {}) | keys[]" ~/.openclaw/openclaw.json 2>/dev/null' | tr -d '\r')"
-  local slot=1 s nm
+  # id<TAB>display-name. An OpenClaw agent id is fixed at onboard and is
+  # lower case; the display identity keeps whatever capitalisation the
+  # owner chose, and agents.env holds the latter. On production that is
+  # "LuoJi" against an id of "luoji". Dev never showed it because claw1
+  # and claw2 are already lower case -- so match on either, without
+  # regard to case, and then use the ID for everything downstream.
+  idmap="$(g 'jq -r "(.agents.entries // {}) | to_entries[] | [.key, (.value.name // .key)] | @tsv" ~/.openclaw/openclaw.json 2>/dev/null' | tr -d '\r')"
+  ids="$(printf '%s\n' "$idmap" | cut -f1)"
+  local slot=1 s nm aid
   for s in OPENCLAW_DISCORD OPENCLAW_AGENT_2_DISCORD OPENCLAW_AGENT_3_DISCORD OPENCLAW_AGENT_4_DISCORD; do
     if [ -n "$(envval "${s}_BOT_TOKEN")" ]; then
       nm="$(printf '%s\n' "$names" | sed -n "${slot}p")"
       [ -n "$nm" ] || fail "$ENVFILE gives slot $slot a bot, but agents.env has no agent in that slot."
-      printf '%s\n' "$ids" | grep -qx "$nm" \
-        || fail "$ENVFILE gives '$nm' (slot $slot) a bot, but openclaw.json has no agent with that id.
+      aid="$(printf '%s\n' "$idmap" | awk -F'\t' -v want="$(printf '%s' "$nm" | tr 'A-Z' 'a-z')" '
+        (tolower($1) == want || tolower($2) == want) { print $1; exit }')"
+      [ -n "$aid" ] || fail "$ENVFILE gives '$nm' (slot $slot) a bot, but no agent in openclaw.json
+has that id or display name.
 Agents in the VM: $(printf '%s' "$ids" | tr '\n' ' ')"
-      ok "slot $slot -> agent '$nm'"
+      if [ "$aid" = "$nm" ]; then ok "slot $slot -> agent '$aid'"
+      else ok "slot $slot -> agent '$aid' (agents.env calls it '$nm')"; fi
     fi
     slot=$((slot+1))
   done

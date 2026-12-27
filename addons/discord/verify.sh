@@ -90,12 +90,22 @@ OCJ='$HOME/.openclaw/openclaw.json'
 # check loops over this rather than re-deriving it.
 AGENT_NAMES="$(g 'set -a; . "$HOME/.config/agent-sandbox/agents.env" 2>/dev/null; set +a;
   for v in "${OPENCLAW_AGENT_NAME:-}" "${OPENCLAW_AGENT_2_NAME:-}" "${OPENCLAW_AGENT_3_NAME:-}" "${OPENCLAW_AGENT_4_NAME:-}"; do printf "%s\n" "$v"; done' | tr -d '\r')"
+# id<TAB>display-name. agents.env holds the DISPLAY name, which keeps the
+# owner's capitalisation; the agent id is fixed at onboard and is lower
+# case. On production that is "LuoJi" against an id of "luoji". Match on
+# either, case-insensitively, and use the id everywhere after -- every
+# jq path below is keyed on the id.
+OC_IDMAP="$(g 'jq -r "(.agents.entries // {}) | to_entries[] | [.key, (.value.name // .key)] | @tsv" ~/.openclaw/openclaw.json 2>/dev/null' | tr -d '\r')"
 OC_SLOTS=""   # "slotPrefix:agentId" per OpenClaw agent that has a bot
 slot=1
 for s in OPENCLAW_DISCORD OPENCLAW_AGENT_2_DISCORD OPENCLAW_AGENT_3_DISCORD OPENCLAW_AGENT_4_DISCORD; do
   if [ -n "$(envval "${s}_BOT_TOKEN")" ]; then
     nm="$(printf '%s\n' "$AGENT_NAMES" | sed -n "${slot}p")"
-    [ -n "$nm" ] && OC_SLOTS="$OC_SLOTS $s:$nm"
+    if [ -n "$nm" ]; then
+      aid="$(printf '%s\n' "$OC_IDMAP" | awk -F'\t' -v want="$(printf '%s' "$nm" | tr 'A-Z' 'a-z')" '
+        (tolower($1) == want || tolower($2) == want) { print $1; exit }')"
+      OC_SLOTS="$OC_SLOTS $s:${aid:-$nm}"
+    fi
   fi
   slot=$((slot+1))
 done
