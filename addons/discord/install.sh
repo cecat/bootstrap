@@ -243,14 +243,14 @@ cmd_inventory() {
   [ "${lines:-0}" -gt 40 ] || fail "the inventory came back nearly empty ($lines lines) -- the probe is
 broken, not the VM. Look at $out before believing anything in it."
 
-  # A line count cannot tell a finished dump from one that died partway.
-  # On 2026-12-27 a run stopped inside the schema section at 274 lines --
-  # four fifths of the content gone, exit status 0, and the guard above
-  # waved it through. The marker is written last, so its absence means the
-  # run did not reach the end.
+  # A line count cannot tell a finished dump from one still being written.
+  # On 2026-12-27 a supervisor read this file while the probe was mid-run,
+  # saw 274 lines, and reported the probe as broken; it was fine and
+  # finished at 1307. The marker is written last, so its presence is the
+  # only honest signal that the dump is complete. Read it, not the size.
   grep -q '^## END OF INVENTORY$' "$out" || fail "the inventory stopped partway ($lines lines, no end
-marker) -- a probe died mid-run. Read the tail of $out to see where, and
-do not read anything missing from it as absent from the VM."
+marker) -- the probe died mid-run, or is still running. Read the tail of
+$out to see which, and do not read anything missing from it as absent."
 
   # Last defence: if a probe ever widens and catches a credential, say so
   # rather than leaving it in a file somebody will paste.
