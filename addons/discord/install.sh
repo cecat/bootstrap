@@ -305,6 +305,14 @@ validate_config() {
     ''|*[!0-9,]*) warn "DISCORD_ALLOWED_USERS must be comma-separated numeric user IDs"; bad=1 ;;
   esac
 
+  # Optional, so blank is fine -- but a malformed value here would be
+  # dropped silently and the bot it names would simply never be heard.
+  v="$(envval DISCORD_EXTRA_BOT_IDS)"
+  case "$v" in
+    '') ;;
+    *[!0-9,]*) warn "DISCORD_EXTRA_BOT_IDS must be comma-separated numeric application IDs"; bad=1 ;;
+  esac
+
   # The three channels must be three different channels. Pointing lobby
   # and log at the same one makes #log ambient, which is the one thing the
   # design is careful not to do.

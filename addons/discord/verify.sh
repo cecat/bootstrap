@@ -259,6 +259,23 @@ if [ -n "$GUILD" ]; then
     && pass "every bot's own ID is in the sender allowlist" "agents can hear each other" \
     || fail "every bot's own ID is in the sender allowlist" "$missing bot(s) missing -- a bot is a sender, so those agents are deaf to their peers"
 
+  # Bots that are not agents of this build, if any were named. Silence
+  # from one of these looks exactly like it choosing not to speak, so an
+  # ID that never made it into the allowlist can go unnoticed for a long
+  # time -- which is the whole reason this is asserted rather than assumed.
+  extra="$(envval DISCORD_EXTRA_BOT_IDS)"
+  if [ -n "$extra" ]; then
+    missing=0; n=0
+    for v in $(printf '%s' "$extra" | tr ',' ' '); do
+      n=$((n+1))
+      g "jq -e --arg v '$v' '((.channels.discord.guilds.\"$GUILD\".users // []) | index(\$v)) != null' $OCJ" >/dev/null 2>&1 \
+        || missing=$((missing+1))
+    done
+    [ "$missing" -eq 0 ] \
+      && pass "non-agent bots named in DISCORD_EXTRA_BOT_IDS are allowed" "$n listed" \
+      || fail "non-agent bots named in DISCORD_EXTRA_BOT_IDS are allowed" "$missing of $n missing -- those bots are inaudible to every agent"
+  fi
+
   for pair in "lobby:$LOBBY" "handoffs:$HANDOFFS"; do
     nm="${pair%%:*}"; cid="${pair##*:}"
     [ -n "$cid" ] || continue

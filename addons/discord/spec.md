@@ -47,6 +47,7 @@ cannot read it, so everything you need is below.
 | `DISCORD_CHANNEL_HANDOFFS_ID` | `#handoffs` — mention-directed |
 | `DISCORD_CHANNEL_LOG_ID` | `#log` — **deliberately not listened to** |
 | `DISCORD_ALLOWED_USERS` | comma-separated human user IDs |
+| `DISCORD_EXTRA_BOT_IDS` | application IDs of bots that are **not** agents of this build, which the agents should still be able to hear. May be blank. Nothing here installs them. |
 | `HERMES_DISCORD_APP_ID` / `_BOT_TOKEN` | the Hermes agent's bot |
 | `OPENCLAW_DISCORD_APP_ID` / `_BOT_TOKEN` | OpenClaw agent 1's bot |
 | `OPENCLAW_AGENT_<N>_DISCORD_APP_ID` / `_BOT_TOKEN` | OpenClaw agent N's bot |
@@ -131,8 +132,10 @@ replace the file.
         "<DISCORD_SERVER_ID>": {
           requireMention: true,
           ignoreOtherMentions: true,
-          // Humans AND every bot application ID. A bot is a sender.
-          users: ["<each allowed user id>", "<each bot app id>"],
+          // Humans, every agent's bot application ID, AND every id in
+          // DISCORD_EXTRA_BOT_IDS. A bot is a sender: an allowlist of
+          // humans denies every agent-to-agent message.
+          users: ["<each allowed user id>", "<each bot app id>", "<each extra bot id>"],
           channels: {
             "<LOBBY_ID>":    { enabled: true, requireMention: false, ignoreOtherMentions: false },
             "<HANDOFFS_ID>": { enabled: true, requireMention: true,  ignoreOtherMentions: true,
