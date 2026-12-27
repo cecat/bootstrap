@@ -55,7 +55,16 @@ skip() { SKIP=$((SKIP+1)); printf '  %sSKIP%s  %s\n' "$Y" "$Z" "$1"; [ $# -gt 1 
 # Run a command in the guest as the agent user. Everything we check runs
 # through a login shell so it sees the same .profile the agents see --
 # PATH, the proxy variables and NODE_USE_ENV_PROXY all live there.
-g()     { limactl shell "$VM" -- bash -lc "$1" 2>&1; }
+# XDG_RUNTIME_DIR is exported explicitly rather than left to the login
+# shell. `bash -lc` normally gets it from pam_systemd, but that needs
+# logind to register the session -- and on 2026-12-26 logind in a fresh
+# agents-dev was wedged (17 minutes of CPU, `loginctl` timing out), so it
+# did not. Every `systemctl --user` call here then returned "Failed to
+# connect to bus: No medium found", and the suite reported both gateways
+# down while they were running and serving. Setting it makes the eight
+# user-unit checks say something about the VM rather than about whether
+# logind happened to answer.
+g()     { limactl shell "$VM" -- bash -lc "export XDG_RUNTIME_DIR=/run/user/\$(id -u); $1" 2>&1; }
 # Root in the guest. Not a bare `sudo`: a finished VM has taken sudo away
 # from the agent user, which is the user this arrives as. lib-vm.sh is
 # sourced at the top, where the instance is resolved.
@@ -101,7 +110,13 @@ else
   fail "agent user resolved" "/etc/agent-sandbox/agent-user is empty -- the sandbox is NOT enforced"
 fi
 
-if [ -n "$au" ] && [ "$(groot "loginctl show-user $au -p Linger --value" | tr -d '\r')" = "yes" ]; then
+# Read the state systemd actually keeps on disk, not loginctl's answer
+# about it. `loginctl show-user -p Linger` hangs when logind is busy or
+# wedged -- seen on 2026-12-26, where it timed out at 15s in a VM whose
+# /var/lib/systemd/linger/<user> was present the whole time. A check that
+# reports "gateways will die when the login session ends" because a
+# daemon was slow sends you hunting a failure that is not there.
+if [ -n "$au" ] && [ "$(g "test -e /var/lib/systemd/linger/$au && echo yes" | tr -d '\r')" = "yes" ]; then
   pass "linger enabled" "user services survive logout and reboot"
 else
   fail "linger enabled" "gateways will die when the login session ends"
