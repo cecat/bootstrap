@@ -269,8 +269,22 @@ All four are reasonable and Pi disclosed every one of them itself.
 
   1. stop the gateways (the bots go dark — tell anyone mid-conversation)
   2. `./scripts/install-config.sh --reopen`
-  3. `apt-get install -y nodejs`, then `./scripts/finish-build.sh`
-  4. restart the gateways, then `./verify/verify.sh --models`
+  3. `apt-get install -y nodejs`
+  4. `./scripts/finish-build.sh` — **it will report failures, and that is
+     expected.** It always runs `verify.sh --models` (no skip flag), and
+     the gateways are deliberately stopped, so every gateway check fails:
+     `active=inactive`, `nothing on 127.0.0.1:18789`, both completions,
+     the embedding probe, and `openclaw doctor`. Read its *egress phase*
+     line instead — `runtime` means the sandbox is shut, which is this
+     step's actual job. Starting the gateways first would fix the noise
+     and reopen the exposure, which is the wrong trade.
+  5. restart the gateways, then `./verify/verify.sh --models`. **This is
+     the authoritative result**, not step 4's.
+
+  **Done 2026-12-27.** Production is on **v24.24.0** and reads **73
+  passed, 0 failed**. Dev and prod match again. On the first run step 4
+  was mislabelled as a stop signal, which cost a confused pause with the
+  sandbox open; hence the wording above.
 
   **What the exposure actually is** (looked up 2026-12-27, not assumed).
   The 2026-12-09 release fixed 17 CVEs, 4 High. None of the four match
