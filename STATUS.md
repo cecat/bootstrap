@@ -272,8 +272,26 @@ All four are reasonable and Pi disclosed every one of them itself.
   3. `apt-get install -y nodejs`, then `./scripts/finish-build.sh`
   4. restart the gateways, then `./verify/verify.sh --models`
 
-  **Still unaddressed: nothing notices a stale Node.** This one sat for
-  seven weeks because no check asserts a floor. See §8.
+  **What the exposure actually is** (looked up 2026-12-27, not assumed).
+  The 2026-12-09 release fixed 17 CVEs, 4 High. None of the four match
+  how this box uses Node: they need an HTTP/2 server using
+  `respondWithFD()`, mTLS with `rejectUnauthorized: false`, TLS to
+  bracketed IPv6 literals, or parsing user-supplied PEM keys. The
+  gateway is loopback HTTP inside the VM and IPv6 is locked.
+
+  The one that *would* have mattered here is **CVE-2026-111497**
+  (critical, 9.2): an out-of-bounds heap write in the bundled Brotli
+  decoder, reachable through compressed `fetch()` streams — which is
+  exactly what agents do all day. It was fixed in **24.22.1**, and
+  production runs 24.22.2, so it already has it.
+
+  So this is worth doing and is not an emergency. An earlier version of
+  this entry called it "the only genuine vulnerability on the box"
+  without checking what it was; that was overstated.
+
+  **And it was never undetected.** `openclaw doctor` reports it and
+  `verify.sh` surfaces it. It went unread because production's suite
+  was not run between the build and 2026-12-26. See §8 item 5.
 - **`contacts.readonly` scope** is missing from the Google token. Fix is
   `./scripts/addon-google-hermes.sh auth --force`, which prints a consent
   URL only a browser can open. The agent runs it; the human clicks.
@@ -374,13 +392,15 @@ inherited by the next add-on and blamed on it.
    against production.
 3. **Settle the `REF_UNRESOLVED` question with a reboot test** (§6).
 4. ~~Commit and push the add-on.~~ Done: `21dc78e`. **Still to tag.**
-5. **Decide whether verify.sh should assert a Node floor.** Nothing does
-   today, which is why a known vulnerability sat unread for seven weeks
-   on the one box that matters. A single check comparing the system
-   Node against a named minimum would have said so on every run. It
-   traces to a real incident, fails loudly, and is cheap to delete. Not
-   built: adding checks is the repo's most over-indulged habit, so this
-   is a decision, not a foregone conclusion.
+5. **Give production's suite a cadence.** The Node finding was never
+   undetected: `openclaw doctor` reports it and `verify.sh` surfaces it
+   as the 68/1. It went unread because nobody ran production's suite
+   between the 2026-11-09 build and 2026-12-26. An earlier draft of
+   this file proposed adding a Node-floor check; that was withdrawn on
+   2026-12-27 as duplicating the vendor's own doctor, which is the
+   habit AGENTS.md warns about. The gap is when the suite runs, not
+   what it checks. Node's current pace is roughly one security release
+   a month, so monthly is the floor worth considering.
 6. **Then production, and only then.** Six Discord applications, five
    agents, and `PLAN.md` §8's staged order — Gandalf alone, then one
    OpenClaw canary, then the other three. Dev skipped that and did all
