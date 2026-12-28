@@ -70,11 +70,20 @@ ocv() { g "jq -r '($1) | if . == null then \"unset\" else tostring end' $OCJ" | 
 ENVFILE="config/discord.env"
 [ -f "$ENVFILE" ] || { echo "$ENVFILE not found -- the add-on is not configured." >&2; exit 1; }
 envval() {
-  awk -v k="$1" '
+  # Must match install.sh's reader exactly, trailing-comment handling
+  # included: a value the installer accepts and this one truncates would
+  # fail a check on a correct system.
+  awk -v k="$1" -v sq="'"'"'" '
     index($0, k "=") == 1 {
       v = substr($0, length(k) + 2)
-      gsub(/^[ \t]+|[ \t\r]+$/, "", v)
-      if (v ~ /^".*"$/ || v ~ /^'"'"'.*'"'"'$/) v = substr(v, 2, length(v) - 2)
+      gsub(/^[ \t]+/, "", v)
+      c = substr(v, 1, 1)
+      if (c == "\"" || c == sq) {
+        rest = substr(v, 2); q = index(rest, c)
+        v = (q > 0) ? substr(rest, 1, q - 1) : rest
+      } else {
+        sub(/[ \t]+#.*$/, "", v)
+      }
       gsub(/^[ \t]+|[ \t\r]+$/, "", v)
       print v; exit
     }' "$ENVFILE" 2>/dev/null

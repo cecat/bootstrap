@@ -47,11 +47,21 @@ ok()   { printf '%s  ok%s  %s\n' "$G" "$Z" "$*"; }
 # and pastes, and one backtick in a mistyped entry would otherwise run as
 # a command on the host. Same reasoning as the Google add-ons.
 envval() {
-  awk -v k="$1" '
+  # A trailing "# agent-name" comment is allowed, because agents.env has
+  # always used them and this file now labels which bot belongs to which
+  # agent. Without this, a label turns every ID non-numeric and the whole
+  # add-on refuses to install (2026-12-28).
+  awk -v k="$1" -v sq="'"'"'" '
     index($0, k "=") == 1 {
       v = substr($0, length(k) + 2)
-      gsub(/^[ \t]+|[ \t\r]+$/, "", v)
-      if (v ~ /^".*"$/ || v ~ /^'"'"'.*'"'"'$/) v = substr(v, 2, length(v) - 2)
+      gsub(/^[ \t]+/, "", v)
+      c = substr(v, 1, 1)
+      if (c == "\"" || c == sq) {
+        rest = substr(v, 2); q = index(rest, c)
+        v = (q > 0) ? substr(rest, 1, q - 1) : rest
+      } else {
+        sub(/[ \t]+#.*$/, "", v)
+      }
       gsub(/^[ \t]+|[ \t\r]+$/, "", v)
       print v; exit
     }' "$ENVFILE" 2>/dev/null
