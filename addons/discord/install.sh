@@ -12,6 +12,7 @@
 #   ./scripts/addon-discord.sh build       drive Pi
 #   ./scripts/addon-discord.sh verify      the evidence
 #   ./scripts/addon-discord.sh off         kill switch: Discord off, Telegram on
+#   ./scripts/addon-discord.sh on          undo the kill switch (NOT `build`)
 #   ./scripts/addon-discord.sh remove      undo it
 #
 # The design is addons/discord/PLAN.md; why it looks like that is
@@ -646,8 +647,15 @@ cmd_off() {
     && ok "channels.discord.enabled = false"
   g 'systemctl --user restart openclaw-gateway.service && sleep 3 && systemctl --user is-active openclaw-gateway.service' \
     | tail -1
-  g 'if grep -q "^DISCORD_BOT_TOKEN=" "$HOME/.hermes/.env" 2>/dev/null; then
-       sed -i "s/^DISCORD_BOT_TOKEN=/#DISCORD_BOT_TOKEN_DISABLED=/" "$HOME/.hermes/.env" && echo "hermes token commented out"
+  # DELETE the line; do not comment it out. Commenting leaves a live
+  # secret under a name nothing reads, and on 2026-12-28 that is exactly
+  # what leaked: Pi redacted on the anchor "DISCORD_BOT_TOKEN=", this
+  # kill switch had rewritten it to "#DISCORD_BOT_TOKEN_DISABLED=", the
+  # filter sailed past it and printed Gandalf's token in full. The value
+  # is not lost -- `on` restores it from discord.env, which is the file
+  # that owns it. Legacy commented copies are cleaned up here too.
+  g 'if grep -qE "^#?DISCORD_BOT_TOKEN(_DISABLED)?=" "$HOME/.hermes/.env" 2>/dev/null; then
+       sed -i -E "/^#?DISCORD_BOT_TOKEN(_DISABLED)?=/d" "$HOME/.hermes/.env" && echo "hermes token line deleted"
      else echo "no Hermes Discord token to remove"; fi'
   g 'systemctl --user restart hermes-gateway.service && sleep 3 && systemctl --user is-active hermes-gateway.service' \
     | tail -1
@@ -657,8 +665,54 @@ cmd_off() {
   Discord is off. Telegram is untouched.
 
   ${B}This is a hand edit inside the VM${Z} -- deliberate, because it is an
-  emergency stop. Re-running ./scripts/addon-discord.sh build puts the
-  config back from the spec, which is also how you undo this.
+  emergency stop.
+
+  Undo it with:  ./scripts/addon-discord.sh on
+
+  ${B}Not with \`build\`.${Z} That used to be the advice here and it was wrong:
+  on 2026-12-28 Pi read the disabled config, judged that someone had
+  pulled a kill switch for a reason it did not know, and refused to run
+  the script -- which was the right call and should stay that way. An
+  emergency stop that any later build silently reverses is not a stop.
+
+EOF
+}
+
+# ===========================================================================
+# The other half of the kill switch. Deliberately separate from `build`:
+# turning five bots back on is a decision, not a side effect of the next
+# routine run.
+cmd_on() {
+  vm_running || fail "instance '$INSTANCE' is not running."
+  step "Turning Discord back on in $INSTANCE"
+
+  g 'openclaw config set channels.discord.enabled true 2>&1 | tail -3' \
+    && ok "channels.discord.enabled = true"
+  g 'systemctl --user restart openclaw-gateway.service && sleep 3 && systemctl --user is-active openclaw-gateway.service' \
+    | tail -1
+
+  # Read the token inside the VM from the file that owns it, so it never
+  # reaches argv, this host's shell history, or a log on either side.
+  g 'set -a; . "$HOME/.config/agent-sandbox/discord.env" 2>/dev/null; set +a
+     sed -i -E "/^#?DISCORD_BOT_TOKEN(_DISABLED)?=/d" "$HOME/.hermes/.env" 2>/dev/null
+     if [ -n "${HERMES_DISCORD_BOT_TOKEN:-}" ]; then
+       printf "DISCORD_BOT_TOKEN=%s\n" "$HERMES_DISCORD_BOT_TOKEN" >> "$HOME/.hermes/.env"
+       echo "hermes token restored from discord.env"
+     else
+       echo "no HERMES_DISCORD_BOT_TOKEN in discord.env -- Hermes stays off"
+     fi'
+  g 'systemctl --user restart hermes-gateway.service && sleep 3 && systemctl --user is-active hermes-gateway.service' \
+    | tail -1
+
+  cat <<EOF
+
+  Discord is back on. Check it, do not assume it:
+
+      ./scripts/addon-discord.sh verify
+
+  If the token was rotated while Discord was off, run \`install\` first so
+  the new value reaches the VM -- this command restores what is already
+  there.
 
 EOF
 }
@@ -768,6 +822,7 @@ case "${1:-}" in
   build)     cmd_build ;;
   verify)    shift; cmd_verify "$@" ;;
   off)       cmd_off ;;
+  on)        cmd_on ;;
   remove)    cmd_remove ;;
   *)
     awk 'NR>2 && /^# -----/{exit} NR>2 && /^# /{sub(/^# ?/,""); print; next} NR>2 && /^#$/{print ""; next} NR>2 && !/^#/{exit}' "${BASH_SOURCE[0]}"
