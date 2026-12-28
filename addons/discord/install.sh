@@ -51,7 +51,7 @@ envval() {
   # always used them and this file now labels which bot belongs to which
   # agent. Without this, a label turns every ID non-numeric and the whole
   # add-on refuses to install (2026-12-28).
-  awk -v k="$1" -v sq="'"'"'" '
+  awk -v k="$1" -v sq="'" '
     index($0, k "=") == 1 {
       v = substr($0, length(k) + 2)
       gsub(/^[ \t]+/, "", v)

@@ -73,7 +73,7 @@ envval() {
   # Must match install.sh's reader exactly, trailing-comment handling
   # included: a value the installer accepts and this one truncates would
   # fail a check on a correct system.
-  awk -v k="$1" -v sq="'"'"'" '
+  awk -v k="$1" -v sq="'" '
     index($0, k "=") == 1 {
       v = substr($0, length(k) + 2)
       gsub(/^[ \t]+/, "", v)
