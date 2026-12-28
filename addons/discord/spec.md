@@ -46,6 +46,7 @@ cannot read it, so everything you need is below.
 | `DISCORD_CHANNEL_LOBBY_ID` | `#lobby` — ambient, everyone listens |
 | `DISCORD_CHANNEL_HANDOFFS_ID` | `#handoffs` — mention-directed |
 | `DISCORD_CHANNEL_LOG_ID` | `#log` — **deliberately not listened to** |
+| `DISCORD_EXTRA_CHANNELS` | further channels as `<id>:<policy>`, comma-separated, policy one of `mention`, `ambient`, `silent`. May be blank. |
 | `DISCORD_ALLOWED_USERS` | comma-separated human user IDs |
 | `DISCORD_EXTRA_BOT_IDS` | application IDs of bots that are **not** agents of this build, which the agents should still be able to hear. May be blank. Nothing here installs them. |
 | `HERMES_DISCORD_APP_ID` / `_BOT_TOKEN` | the Hermes agent's bot |
@@ -151,6 +152,30 @@ replace the file.
   },
 }
 ```
+
+### Channels beyond the three named ones
+
+`DISCORD_EXTRA_CHANNELS` is a comma-separated list of `<id>:<policy>`. It
+may be blank, in which case skip this section. Each entry adds one more
+channel, and the policy says how both vendors treat it. **Read the list
+rather than hard-coding channel names** — the point of this variable is
+that the owner adds rooms without the spec changing.
+
+| policy | OpenClaw `guilds.<guild>.channels.<id>` | Hermes |
+|---|---|---|
+| `mention` | `{ enabled: true, requireMention: true, ignoreOtherMentions: true, requireMentionInBotThreads: false }` | add to `discord.allowed_channels` |
+| `ambient` | `{ enabled: true, requireMention: false, ignoreOtherMentions: false }` | add to `discord.allowed_channels` **and** `discord.free_response_channels` |
+| `silent` | omit the channel entirely | do **not** add it to `allowed_channels` |
+
+`silent` means "write-only": an agent may post there with the message
+tool, and nothing it or anyone else posts starts a reply. That is what
+`#log` already does, and it works by *absence* from both allowlists. Do
+not try to express it with a flag.
+
+A guild channel map is an allowlist, so every channel the agents should
+answer in has to appear — the three named ones and every `mention` or
+`ambient` entry here. A channel that is missing is not "left at the
+guild default"; it is denied, silently.
 
 Then ambient listening, which is two more settings:
 

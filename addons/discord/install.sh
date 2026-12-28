@@ -373,6 +373,40 @@ validate_config() {
     bad=1
   fi
 
+  # Extra channels: "<id>:<policy>", comma separated. Optional. A typo here
+  # would otherwise be dropped silently and the channel would simply never
+  # answer -- the add-on's main failure mode, so it is checked, not trusted.
+  v="$(envval DISCORD_EXTRA_CHANNELS)"
+  if [ -n "$v" ]; then
+    local entry eid epol seen=""
+    local base="$(envval DISCORD_CHANNEL_LOBBY_ID) $(envval DISCORD_CHANNEL_HANDOFFS_ID) $(envval DISCORD_CHANNEL_LOG_ID)"
+    local oldifs="$IFS"; IFS=','
+    for entry in $v; do
+      IFS="$oldifs"
+      entry="$(printf '%s' "$entry" | tr -d '[:space:]')"
+      [ -n "$entry" ] || continue
+      eid="${entry%%:*}"; epol="${entry#*:}"
+      case "$eid" in
+        ''|*[!0-9]*) warn "DISCORD_EXTRA_CHANNELS: '$entry' does not start with a numeric channel ID"; bad=1; IFS=','; continue ;;
+      esac
+      [ "${#eid}" -ge 17 ] || { warn "DISCORD_EXTRA_CHANNELS: '$eid' is too short to be a channel ID"; bad=1; }
+      case "$epol" in
+        mention|ambient|silent) ;;
+        "$entry") warn "DISCORD_EXTRA_CHANNELS: '$entry' has no ':<policy>' -- use mention, ambient or silent"; bad=1 ;;
+        *) warn "DISCORD_EXTRA_CHANNELS: '$epol' is not a policy -- use mention, ambient or silent"; bad=1 ;;
+      esac
+      case " $base " in
+        *" $eid "*) warn "DISCORD_EXTRA_CHANNELS: $eid is already one of the three named channels"; bad=1 ;;
+      esac
+      case " $seen " in
+        *" $eid "*) warn "DISCORD_EXTRA_CHANNELS: $eid is listed twice"; bad=1 ;;
+      esac
+      seen="$seen $eid"
+      IFS=','
+    done
+    IFS="$oldifs"
+  fi
+
   # Every agent slot: an app ID and a token travel together, and no two
   # agents may share a bot. One gateway connection per token -- two agents
   # on one token fight over it and both look healthy while one goes deaf.

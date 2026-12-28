@@ -84,6 +84,7 @@ GUILD="$(envval DISCORD_SERVER_ID)"
 LOBBY="$(envval DISCORD_CHANNEL_LOBBY_ID)"
 HANDOFFS="$(envval DISCORD_CHANNEL_HANDOFFS_ID)"
 LOG="$(envval DISCORD_CHANNEL_LOG_ID)"
+EXTRA="$(envval DISCORD_EXTRA_CHANNELS)"
 OCJ='$HOME/.openclaw/openclaw.json'
 
 # Which agent ids have a bot, in slot order. Resolved once; every later
@@ -493,6 +494,60 @@ if [ "$HERMES_BOT" = "yes" ]; then
     || skip "Hermes requires a mention inside threads" "thread_require_mention=$tp -- in a shared task thread it will answer messages meant for another agent"
 else
   skip "Hermes Discord checks" "no Hermes bot in $ENVFILE"
+fi
+
+# ---------------------------------------------------------------------------
+# Every channel the owner listed must have reached BOTH gateways. This is
+# the one check that makes the add-on's defining failure loud: a guild
+# channel map is an allowlist, so a room that was created but never
+# configured is denied, not defaulted -- the agents sit in it and never
+# answer, and nothing is logged anywhere the owner looks.
+if [ -n "$EXTRA" ]; then
+  section "Extra channels reached both gateways"
+  # Not hv(): that is defined inside the Hermes branch above and does not
+  # exist when there is no Hermes bot. This block must stand on its own.
+  hac="$(g 'set -a; . $HOME/.hermes/.env 2>/dev/null; set +a; printf "%s" "${DISCORD_ALLOWED_CHANNELS:-}"' | tr -d '\r')"
+  hfr="$(g 'hermes config get discord.free_response_channels 2>/dev/null | tr -d "\r" | tail -1')"
+  oldifs="$IFS"; IFS=','
+  for entry in $EXTRA; do
+    IFS="$oldifs"
+    entry="$(printf '%s' "$entry" | tr -d '[:space:]')"
+    [ -n "$entry" ] || { IFS=','; continue; }
+    cid="${entry%%:*}"; pol="${entry#*:}"
+
+    ocn="$(g "jq -r '(.channels.discord.guilds.\"$GUILD\".channels.\"$cid\" // empty) | if . == null then \"\" else (.enabled|tostring) + \"/\" + ((.requireMention // \"unset\")|tostring) end' $OCJ" | tr -d '\r')"
+    inhac="$(case ",$hac," in *",$cid,"*) echo yes ;; *) echo no ;; esac)"
+    infr="$(case ",$hfr," in *",$cid,"*) echo yes ;; *) echo no ;; esac)"
+
+    case "$pol" in
+      silent)
+        # Correct by ABSENCE from both allowlists, so assert the absence.
+        if [ -z "$ocn" ] && [ "$inhac" = "no" ]; then
+          pass "extra channel $cid is silent" "absent from both allowlists, as #log is"
+        else
+          fail "extra channel $cid is silent" "openclaw=${ocn:-absent} hermesAllowed=$inhac -- something listens there"
+        fi ;;
+      mention|ambient)
+        want="false"; [ "$pol" = "mention" ] && want="true"
+        if [ -z "$ocn" ]; then
+          fail "extra channel $cid is $pol" "absent from OpenClaw's guild channel map -- that map is an allowlist, so the agents are DENIED there and will simply never answer"
+        elif [ "$ocn" != "true/$want" ]; then
+          fail "extra channel $cid is $pol" "openclaw enabled/requireMention=$ocn, wanted true/$want"
+        elif [ "$inhac" = "no" ]; then
+          fail "extra channel $cid is $pol" "not in Hermes' DISCORD_ALLOWED_CHANNELS -- Gandalf is silent there"
+        elif [ "$pol" = "ambient" ] && [ "$infr" = "no" ]; then
+          fail "extra channel $cid is ambient" "not in config.yaml discord.free_response_channels -- mention-gated for Hermes whatever the env says"
+        elif [ "$pol" = "mention" ] && [ "$infr" = "yes" ]; then
+          fail "extra channel $cid is mention-gated" "it IS in discord.free_response_channels -- Gandalf will answer every message there"
+        else
+          pass "extra channel $cid is $pol" "both gateways agree"
+        fi ;;
+      *)
+        fail "extra channel $cid has a known policy" "'$pol' is not mention, ambient or silent" ;;
+    esac
+    IFS=','
+  done
+  IFS="$oldifs"
 fi
 
 # ---------------------------------------------------------------------------
