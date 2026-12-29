@@ -47,7 +47,7 @@ printf '%sScheduled work and standing-instruction surfaces: %s%s\n' "$B" "$VM" "
 section "Hermes -- the jobs themselves"
 g 'hermes cron list 2>&1 | head -40'
 
-section "Hermes -- each job's delivery target and last status"
+section "Hermes -- delivery target per job (text list above is authoritative)"
 # `deliver: local` is the answer to "why did nobody hear": output is
 # written under ~/.hermes/cron/output/ and goes nowhere else.
 g 'hermes cron list --json 2>/dev/null \
@@ -92,7 +92,7 @@ g 'for k in system_prompt instructions agent.instructions agent.system_prompt \
      printf "%-28s %s\n" "$k" "${v:-<not a key / unset>}"
    done'
 printf '\nSeeded-once files (NOT ours to maintain -- listed to rule them out):\n'
-g 'ls -l --time-style=short ~/.hermes/SOUL.md ~/.hermes/AGENTS.md 2>&1 | head -4'
+g 'ls -l --time-style=long-iso ~/.hermes/SOUL.md ~/.hermes/AGENTS.md 2>&1 | head -4'
 
 section "Where a standing instruction could live -- OpenClaw"
 g 'openclaw config schema 2>/dev/null \
