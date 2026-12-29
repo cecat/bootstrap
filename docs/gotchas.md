@@ -18,6 +18,58 @@ of **what to build** belongs in the spec.
 
 ---
 
+## A trailing `# label` in an env file is part of the value
+
+**(2026-12-29) Four Discord bots went deaf and the 70-check suite stayed
+green.** `discord.env` is loaded by `openclaw-gateway.service` through
+systemd's `EnvironmentFile=`, which is **not a shell**. `systemd.exec`:
+*"lines starting with ';' or '#' will be ignored"* — **starting with** —
+and *"interior whitespace within the line is preserved verbatim."* So
+
+```
+OPENCLAW_DISCORD_BOT_TOKEN=xxxxx   # LuoJi
+```
+
+hands the gateway `xxxxx   # LuoJi`. Discord answers with gateway close
+code **4004** (authentication failed) and a *terminal* disconnect: the bot
+never retries, and from the room it is indistinguishable from an agent
+choosing not to speak. `openclaw channels status` is where it shows:
+`error:discord gateway fatal: Fatal gateway close code: 4004`.
+
+Hermes was untouched because its Discord token lives in `~/.hermes/.env`,
+and `cmd_on` sources that with the shell, which *does* strip the comment.
+Two consumers, two parsers, one file format — that asymmetry is the trap.
+
+**The part worth learning from is the verification, not the bug.** When
+the labels broke `envval()`, the reader was changed to strip trailing
+comments so the suite would pass. That made every host-side check more
+forgiving than the thing it was checking, so the suite certified a system
+that could not authenticate. A checker must parse a value the way its
+*consumer* does; where they differ, the checker has to be the strict one.
+`validate_config` now refuses an inline comment outright, and both
+`envval()` readers take the value verbatim.
+
+Find the same hazard anywhere else with:
+
+```sh
+grep -nE '^[A-Za-z_][A-Za-z0-9_]*=[^"]*[[:space:]]#' config/*.env
+```
+
+## `mentionPatterns` can be double-escaped and still look right
+
+**(2026-12-29) Every agent had `"\\bluoji\\b"` instead of `"\bluoji\b"`.**
+Two literal backslashes, so the regex matches a backslash followed by
+`b` — it can never fire, and typed-name wake silently does nothing. The
+check that was supposed to catch this asked whether the pattern *string
+contained* the agent id, which is true of both the working and the broken
+form. It now asks whether the pattern **matches a sentence naming the
+agent**, which is a proxy for behaviour rather than appearance.
+
+Read a stored pattern with `jq -r` (raw), not from a JSON dump: a dump
+re-escapes, so a correct `\b` prints as `\\b` and the broken one as
+`\\\\b`, and counting backslashes in the wrong view is how this was
+missed twice.
+
 ## Discord's mention popup offers a decoy role for every agent
 
 **(2026-12-27) A dropped `#handoffs` message is far more likely to be the

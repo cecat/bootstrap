@@ -70,9 +70,13 @@ ocv() { g "jq -r '($1) | if . == null then \"unset\" else tostring end' $OCJ" | 
 ENVFILE="config/discord.env"
 [ -f "$ENVFILE" ] || { echo "$ENVFILE not found -- the add-on is not configured." >&2; exit 1; }
 envval() {
-  # Must match install.sh's reader exactly, trailing-comment handling
-  # included: a value the installer accepts and this one truncates would
-  # fail a check on a correct system.
+  # Must match install.sh's reader exactly, and both must read a value the
+  # way systemd's EnvironmentFile= does -- verbatim, with no inline-comment
+  # stripping. A reader that is more forgiving than the consumer turns this
+  # suite into a liar: on 2026-12-29 both readers stripped a trailing
+  # "# agent-name", every check passed, and all four Discord bots sat dead
+  # on close code 4004 because systemd had handed the gateway the comment
+  # along with the token. install.sh's validate_config now refuses one.
   awk -v k="$1" -v sq="'" '
     index($0, k "=") == 1 {
       v = substr($0, length(k) + 2)
@@ -81,8 +85,6 @@ envval() {
       if (c == "\"" || c == sq) {
         rest = substr(v, 2); q = index(rest, c)
         v = (q > 0) ? substr(rest, 1, q - 1) : rest
-      } else {
-        sub(/[ \t]+#.*$/, "", v)
       }
       gsub(/^[ \t]+|[ \t\r]+$/, "", v)
       print v; exit
@@ -365,16 +367,34 @@ done
 # a human address an agent by typing. If it reverts, the room goes back to
 # picker-only -- and that failure is invisible, which is how it cost a day.
 # See LIMITATIONS.md.
+# Ask whether the pattern MATCHES the name, not whether it contains it.
+# The earlier version asked `test("<id>")` against the pattern string,
+# which is a check on appearance: on 2026-12-29 every agent was configured
+# with a double-escaped "\\bluoji\\b" -- a literal backslash followed by
+# "b", which can never fire -- and all four passed. Matching a sentence is
+# a proxy (OpenClaw evaluates these in JS, grep in ERE), but it is a proxy
+# for the behaviour, and it catches the escaping class of defect outright.
 for e in $OC_SLOTS; do
   aid="${e##*:}"
-  n="$(g "jq -r '[(.agents.entries.\"$aid\".groupChat.mentionPatterns // [])[]] | length' $OCJ" | tr -dc '0-9')"
-  hit="$(g "jq -r '[(.agents.entries.\"$aid\".groupChat.mentionPatterns // [])[] | select(test(\"$aid\";\"i\"))] | length' $OCJ" | tr -dc '0-9')"
-  if [ "${n:-0}" -gt 0 ] && [ "${hit:-0}" -gt 0 ]; then
-    pass "$aid wakes on its typed name" "$n pattern(s), one matching '$aid'"
-  elif [ "${n:-0}" -gt 0 ]; then
-    fail "$aid wakes on its typed name" "$n pattern(s), none matching '$aid'"
-  else
+  pats="$(g "jq -r '(.agents.entries.\"$aid\".groupChat.mentionPatterns // [])[]' $OCJ" | tr -d '\r')"
+  if [ -z "$pats" ]; then
     fail "$aid wakes on its typed name" "mentionPatterns unset -- picker-only, see LIMITATIONS.md"
+    continue
+  fi
+  nmatch=0 ntotal=0
+  while IFS= read -r p; do
+    [ -n "$p" ] || continue
+    ntotal=$((ntotal + 1))
+    printf '%s\n' "please ask $aid to take this" | grep -qE -- "$p" 2>/dev/null \
+      && nmatch=$((nmatch + 1))
+  done <<PATS
+$pats
+PATS
+  if [ "$nmatch" -gt 0 ]; then
+    pass "$aid wakes on its typed name" "$nmatch of $ntotal pattern(s) match a sentence naming '$aid'"
+  else
+    fail "$aid wakes on its typed name" \
+      "$ntotal pattern(s), none match a sentence naming '$aid' -- a double-escaped \\\\b is a literal backslash, not a word boundary (2026-12-29)"
   fi
 done
 
@@ -605,6 +625,46 @@ if [ "$DO_PROBE" = "1" ]; then
 fi
 
 # ---------------------------------------------------------------------------
+# ---------------------------------------------------------------------------
+# The check that 2026-12-29 earned. Everything above this line reads
+# config, and a bot with a rejected token has flawless config -- it is
+# simply logged out. Discord closes its gateway with code 4004 and
+# OpenClaw stops retrying ("terminal-disconnect"), so the only visible
+# symptom is a quiet room, which this suite explicitly says it cannot
+# distinguish from an agent choosing not to speak. It can now, for the
+# logged-out case.
+#
+# Asserted on the FAILURE markers rather than on a healthy wording: the
+# vendor may reword "connected", but "close code" and "terminal-disconnect"
+# are the states we actually care about, and a line we cannot classify is
+# reported rather than assumed good.
+section "Discord is actually connected, not merely configured"
+
+st="$(g 'timeout 90 openclaw channels status --probe 2>&1 | grep -i "^- Discord" || true' | tr -d '\r')"
+if [ -z "$st" ]; then
+  fail "the gateway reports a Discord connection state" \
+    "'openclaw channels status --probe' listed no Discord account at all"
+else
+  while IFS= read -r line; do
+    [ -n "$line" ] || continue
+    acct="$(printf '%s' "$line" | sed -E 's/^- Discord ([^ (]+).*/\1/')"
+    case "$line" in
+      *"close code"*|*terminal-disconnect*|*"gateway fatal"*)
+        fail "Discord account $acct is connected" \
+          "$(printf '%s' "$line" | sed -E 's/^- Discord [^:]*: //' | cut -c1-110)" ;;
+      *disconnected*|*stopped*)
+        fail "Discord account $acct is connected" "reports disconnected/stopped" ;;
+      *connected*)
+        pass "Discord account $acct is connected" ;;
+      *)
+        fail "Discord account $acct is connected" \
+          "unrecognised status: $(printf '%s' "$line" | cut -c1-110)" ;;
+    esac
+  done <<ST
+$st
+ST
+fi
+
 if [ "$DO_BASE" = "1" ]; then
   section "Base build still verifying"
   BASELOG="$(mktemp -t discord-base-verify.XXXXXX)"

@@ -47,10 +47,19 @@ ok()   { printf '%s  ok%s  %s\n' "$G" "$Z" "$*"; }
 # and pastes, and one backtick in a mistyped entry would otherwise run as
 # a command on the host. Same reasoning as the Google add-ons.
 envval() {
-  # A trailing "# agent-name" comment is allowed, because agents.env has
-  # always used them and this file now labels which bot belongs to which
-  # agent. Without this, a label turns every ID non-numeric and the whole
-  # add-on refuses to install (2026-12-28).
+  # Read a value the way systemd's EnvironmentFile= does, because that is
+  # what actually consumes this file (openclaw-gateway.service). systemd
+  # treats "#" as a comment ONLY at the start of a line, and "interior
+  # whitespace within the line is preserved verbatim" (systemd.exec), so a
+  # trailing "# agent-name" label becomes part of the value.
+  #
+  # This reader must therefore NOT strip one. An earlier version did, on
+  # the false premise that agents.env already used inline labels, and the
+  # result on 2026-12-29 was four Discord bots dead with gateway close
+  # code 4004 while a 70-check suite reported all green: every host-side
+  # check read a clean token, and the gateway authenticated with a comment
+  # glued to it. Label a value on its OWN line above it; validate_config
+  # refuses an inline one outright.
   awk -v k="$1" -v sq="'" '
     index($0, k "=") == 1 {
       v = substr($0, length(k) + 2)
@@ -59,8 +68,6 @@ envval() {
       if (c == "\"" || c == sq) {
         rest = substr(v, 2); q = index(rest, c)
         v = (q > 0) ? substr(rest, 1, q - 1) : rest
-      } else {
-        sub(/[ \t]+#.*$/, "", v)
       }
       gsub(/^[ \t]+|[ \t\r]+$/, "", v)
       print v; exit
@@ -350,7 +357,24 @@ EOF
 # later as "the bot is in the server but says nothing", which is the most
 # expensive failure in this add-on to diagnose.
 validate_config() {
-  local bad=0 k v
+  local bad=0 k v inline
+
+  # systemd's EnvironmentFile= is not a shell. "#" starts a comment ONLY at
+  # the beginning of a line; a trailing "# label" stays IN the value. That
+  # turns a bot token into an invalid one, and Discord answers with gateway
+  # close code 4004 and a terminal disconnect -- no error in any log a
+  # check reads, and `verify.sh` green throughout. It cost four bots a
+  # silent afternoon on 2026-12-29. Refuse it here, loudly.
+  #
+  # Key names only below: never print the value of a line in this file.
+  inline="$(grep -E '^[A-Za-z_][A-Za-z0-9_]*=[^"]*[[:space:]]#' "$ENVFILE" 2>/dev/null \
+            | sed -E 's/=.*//' | tr '\n' ' ')"
+  if [ -n "${inline%% }" ] && [ -n "$inline" ]; then
+    warn "inline '# comment' after a value in $ENVFILE: ${inline% }"
+    warn "systemd keeps that comment inside the value -- the gateway would"
+    warn "authenticate with it attached. Put each label on its OWN line above."
+    bad=1
+  fi
 
   for k in DISCORD_SERVER_ID DISCORD_CHANNEL_LOBBY_ID DISCORD_CHANNEL_HANDOFFS_ID \
            DISCORD_CHANNEL_LOG_ID; do
