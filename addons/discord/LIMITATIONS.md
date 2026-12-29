@@ -73,13 +73,23 @@ present; it cannot create one from a name.
 
 ### What you can actually do
 
-- **OpenClaw agents: sidestep it entirely.** Set
-  `agents.entries.<id>.groupChat.mentionPatterns`. OpenClaw's Discord page
-  lists mention detection as "explicit bot mention, configured mention
-  patterns, implicit reply-to-bot" — so a plain typed `luoji`, with no `@`
-  and no picker, wakes the agent. The match happens in OpenClaw's gateway,
-  so Discord's design is irrelevant. **This is the single highest-value
-  configuration change available**, and it is not applied by default.
+- **OpenClaw agents: `mentionPatterns` looks like the answer. We tried it
+  and withdrew it.** On paper it is exact: OpenClaw's Discord page lists
+  mention detection as "explicit bot mention, configured mention patterns,
+  implicit reply-to-bot", and the match happens in OpenClaw's gateway where
+  Discord's design is irrelevant. An earlier draft of this file called it
+  *"the single highest-value configuration change available"*.
+
+  It ran from 2026-12-27 to 2026-12-29 and never matched once. The value
+  was stored double-escaped — `\\bluoji\\b`, a literal backslash followed
+  by `b` rather than a word boundary — and two successive checks passed it,
+  because both asked whether the pattern *contained* the agent's id, which
+  the broken form does. Nobody noticed the feature was dead, because the
+  room looks identical either way.
+
+  It was removed rather than repaired. If you try it, **test it by typing a
+  name in the room and watching**, not by reading config back: that is the
+  only difference between the working and the broken form that you can see.
 - **Hermes agents: nothing.** See defect 3.
 - **Agent-to-agent prose works**, via `GET /guilds/{id}/members/search`
   ("returns... guild member objects whose username or nickname starts with
@@ -172,9 +182,7 @@ treat it as a self-mention.
 **Hermes has this in flight upstream** — issue #67869 and PR #67876 against
 `NousResearch/hermes-agent`, matching only roles whose `tags.bot_id` equals
 the current bot. *(Both verified to exist on 2026-12-27; the PR was open,
-not merged. Do not build on it yet.)* No equivalent was found for OpenClaw
-— but for OpenClaw, defect 1's `mentionPatterns` fix makes the picker
-unnecessary, which is a better answer anyway.
+not merged. Do not build on it yet.)* No equivalent was found for OpenClaw.
 
 ---
 
