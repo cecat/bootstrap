@@ -62,3 +62,9 @@ There is no Pi turn. The add-on does three deterministic things:
   schedule pulls.
 - **`remove`** clears the setting and the credential and keeps the clone,
   which may hold unpushed work.
+- **`GROUND-RULES.md` is not loaded by installing this.** `external_dirs`
+  loads *skills*; that file sits at the repo root. It reaches an agent
+  only when the agent is told to read it — so after install, ask each
+  agent to read `~/skill-share/GROUND-RULES.md` and copy the bullets it
+  names into its own `SOUL.md`. That is also how a rule added to the file
+  later reaches agents that already exist. See `docs/personality.md`.

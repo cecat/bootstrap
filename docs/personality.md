@@ -75,6 +75,34 @@ Be clear about what this is. It is a **convention, not a boundary**, and a
 determined or manipulated agent can ignore it. Enforcing it would need a
 second Unix user in the VM or a second VM; see `todo.md`.
 
+## When you add an agent later
+
+**A seed is written once and never re-applied.** An agent created before a
+rule existed does not have it, and nothing in this repo will notice. So
+when you add an agent — or when you add a rule — the rule arrives the same
+way everything else does: you ask the agent for it.
+
+Two things are worth asking every new agent for, beyond its own character:
+
+- **The shared ground rules.** If either Skill-Share add-on is installed,
+  say: *read `GROUND-RULES.md` in your shared-skills clone and copy the
+  bullets it tells you to into your `SOUL.md`.* That file is the one place
+  the rules for agents working together live, so adding one there reaches
+  every agent that is asked to re-read it — and it carries the outage rule
+  described below.
+- **Reporting a blockage to a person.** An agent that stops when blocked,
+  writes a clean diagnosis and files it where nobody looks has done
+  everything right and still failed. (2026-12-29) Gandalf lost Google
+  access, diagnosed it correctly, recorded it on four scheduled runs, and
+  told no one; the runs were set to `Deliver: local`. The seed in
+  `spec/pi-target-state.md` now carries a "Say it to someone" bullet for
+  agents built after that date.
+
+**Check it landed.** `openclaw doctor` reports how many characters of
+`SOUL.md` were injected, and a new agent reporting the absolute path it
+edited is cheap to ask for and easy to check against that number. The
+decoy-file failure above is the reason.
+
 ## Why not edit the files directly
 
 You can (see below), but it is the worse default, for two reasons that come

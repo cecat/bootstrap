@@ -111,3 +111,10 @@ verdict leaves it.
 
 Ask an OpenClaw agent to use a shared skill, and watch it. A person doing
 that during setup finds the problem while they are paying attention.
+
+**Tell each agent to read the ground rules.** `extraDirs` loads *skills*;
+`GROUND-RULES.md` sits at the repo root and reaches an agent only when the
+agent is told to read it. Ask each one to read
+`~/skill-share-openclaw/GROUND-RULES.md` and copy the bullets it names
+into its own `SOUL.md`. That is also how a rule added to the file later
+reaches agents that already exist. See `docs/personality.md`.
