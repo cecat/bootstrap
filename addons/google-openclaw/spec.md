@@ -115,8 +115,10 @@ Register it in OpenClaw's `mcp.servers` config, running
   `GOOGLE_SERVICES`;
 - `--allow-write` **only** for docs and sheets, which the agent must write;
 - `--allow-gmail-send` **only if** `GOOGLE_ALLOW_SEND` is `yes`. If it is
-  `no`, the agent must be able to create drafts but not send. Default to
-  not granting it;
+  `no`, the installer requests readonly Gmail authorization: neither draft
+  creation nor sending is available. With `yes`, draft-capable authorization
+  can also send; human-review restraint is agent policy, not grant enforcement.
+  Default to not granting it;
 - never `--allow-gmail-delete`.
 
 `gog mcp --list-tools` enumerates and exits — use it to confirm your

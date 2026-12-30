@@ -41,3 +41,35 @@ for Charlie's approval, not altering verifier assertions.
 For protected personality evidence, propose appending only:
 "Rebuild is the owner's decision; it destroys each agent's memory and skills."
 Do not replace the existing named/path incident evidence or execute a rebuild.
+
+## Newly confirmed unfinished draft contract
+
+The README correction does not settle the staged Google/OpenClaw spec:
+`spec.md` still demands drafting with GOOGLE_ALLOW_SEND=no, while the
+installer requests readonly Gmail authorization. `verify.sh` still prints
+"the agent can draft, not send". Propose correcting the spec separately and
+the verifier's explanatory text in its own explicitly owner-approved commit.
+Do not alter assertions or claim this discrepancy is resolved by a README edit.
+
+Missing historical references to check-frozen.sh and spark-handoff.md need
+notes/labels, not invented replacement tools or deletion of dated records.
+Script commentary remains its own approved trim/help-comparison plan unit.
+
+## Checkpoint-7 approval boundary
+
+A separate spec-only commit proposes replacing the impossible readonly/draft
+requirement with the installer-supported no-draft/no-send contract.
+Two executable-file explanatory passages remain unchanged until Charlie
+explicitly approves their scope and separate commits:
+
+- `addons/google-openclaw/install.sh` help currently promises drafts with no.
+- `addons/google-openclaw/verify.sh` currently prints "can draft, not send".
+
+Proposed wording: readonly authorization permits neither drafts nor sending;
+draft-capable authorization can also send. Preserve every branch, assertion,
+exit status and credential operation. Compare help extraction and shell syntax
+statically; do not run installation or verifier to certify a prose correction.
+
+Merged PR #6 already applied the two doctor flags, personality warning and
+OpenClaw update guidance. Earlier proposal sections are historical, not pending
+authorization for those now-merged documentation changes.
