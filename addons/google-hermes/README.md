@@ -6,11 +6,8 @@ it, and is not modified by it. Nothing here runs unless you ask for it.
 It gives the **Hermes agent only** access to one Google account's Gmail,
 Calendar, Drive, Docs, Sheets and Contacts. OpenClaw gets nothing.
 
-> **Build the base system first.** Follow the repo's top-level `README.md`
-> and come back when `./verify/verify.sh` reports no failures. That document
-> is the only instructions for the base build; this one does not repeat them
-> and deliberately does not summarise them. If the base is not finished and
-> verifying, `install` below refuses to run.
+> **Build and accept the base first**, using root README/AGENTS. `install`
+> refuses a missing or failing base build; add-on acceptance is separate.
 
 ## Reading path and acceptance scope
 
@@ -281,20 +278,11 @@ succeeded it is a no-op, so running it first every time is safe.
 missing rather than starting a turn that cannot succeed. Pi works in a
 session of its own (`addon-google-hermes`), not the base build's.
 
-`build` drives Pi through the ordinary `./scripts/pi-session.sh say`, so
-supervise it exactly as `AGENTS.md` describes for the base build.
-
-**It goes quiet for 5–15 minutes while Pi works, and that is not a hang** —
-gaps of a minute between tool calls are normal, and the silence watchdog
-only kills a turn after 600s of *no* output. Watch it from another shell
-with `./scripts/pi-session.sh steps` if you want to.
-
-Supervise Pi exactly as `AGENTS.md` describes for the base build: its
-summary is a claim, `verify.sh` is the evidence, and `pi-session.sh say` is
-how you push back. Pi's deliverable is
-`~/agent-bootstrap/setup-google.sh` — a second, standalone idempotent
-script, never `setup.sh`, so base idempotence stays a measurement of the
-base build.
+Follow root AGENTS for Pi supervision: compare summary claims with steps
+and verification; use `pi-session.sh say` for short corrections. Builds take
+5–15 minutes with quiet gaps; the watchdog is 600s without output.
+Pi delivers `~/agent-bootstrap/setup-google.sh`, standalone and idempotent,
+never base `setup.sh`. Base idempotence remains a base-build measurement.
 
 `verify --live` runs the skill's own `setup.py --check-live`, which makes a
 real Calendar call and writes nothing. Credentials sitting in place prove

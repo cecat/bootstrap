@@ -211,3 +211,14 @@ GROUND-RULES and explicit opt-in. Signal is unbuilt, never-run scaffolding,
 not historical runtime evidence. Gandalf found the Google reading paths
 accurate. All pilot review parts received; corrected-head and record-proposal
 review remain pending. Owner approval still occurs through PR merge.
+
+## Checkpoint 4 — long-guide deduplication
+
+Baseline: verified PR #3 merge `db056269f9a20c8b60a88bafcf255df4bbedb87d`.
+Google/Hermes and Signal duplicated Pi-supervision paragraphs are consolidated
+with root AGENTS as authority, retaining build duration, quiet-gap semantics,
+commands, standalone deliverable paths and precondition refusals. Google/
+OpenClaw rationale is shortened while preserving its comparison table and
+distinct consent/credential mechanisms. No human consent step, scope, service
+environment, credential path, dated incident or removal requirement changed.
+Further substantial shortening and independent static acceptance remain.

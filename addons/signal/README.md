@@ -210,15 +210,10 @@ message at the end — nothing else, and no script. By the time you reach
 ./scripts/addon-signal.sh verify --live --base
 ```
 
-`build` refuses if the spec or the link is missing, rather than starting a
-turn that cannot succeed. It drives Pi through the ordinary
-`./scripts/pi-session.sh say`, so supervise it exactly as `AGENTS.md`
-describes for the base build: the summary is a claim, `verify.sh` is the
-evidence, and `pi-session.sh say` is how you push back.
-
-**It goes quiet for 5–15 minutes while Pi works, and that is not a hang.**
-Gaps of a minute between tool calls are normal. Watch it from another shell
-with `./scripts/pi-session.sh steps`.
+`build` refuses missing spec/link. Follow root AGENTS for Pi supervision:
+compare summary claims with steps and verification; use `pi-session.sh say`
+for short corrections. Allow the documented 5–15-minute build and quiet gaps;
+inspect `pi-session.sh steps` rather than treating silence alone as a hang.
 
 Pi's deliverable is `~/agent-bootstrap/setup-signal.sh` — a second,
 standalone idempotent script, never `setup.sh`, so base idempotence stays a

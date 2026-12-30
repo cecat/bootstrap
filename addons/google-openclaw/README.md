@@ -63,11 +63,8 @@ There are two Google add-ons and they share almost nothing:
 | Consent | on your machine | **inside the VM** |
 | Forms | not supported | **supported** |
 
-The reason is not arbitrary. Hermes ships Google support as a feature of
-Hermes; there is nothing in it for another agent to call. OpenClaw ships no
-Google support at all, and its documented path is `gog`. Two products, two
-mechanisms. Forcing one add-on to serve both would be a switch statement
-from top to bottom.
+These are separate vendor mechanisms, not one credential flow with a
+switch. Keep their installation, consent and recovery contracts distinct.
 
 If you want Google for **Hermes**, you are in the wrong directory — see
 `addons/google-hermes/`.
@@ -338,10 +335,9 @@ reading of it.
 ./scripts/addon-google-openclaw.sh verify --live --base
 ```
 
-`build` refuses if the spec or the authentication is missing rather than
-starting a turn that cannot succeed. Supervise Pi exactly as `AGENTS.md`
-describes: the summary is a claim, `verify.sh` is the evidence, and
-`pi-session.sh say` is how you push back.
+`build` refuses missing spec/authentication. Follow root AGENTS for Pi
+supervision: compare summary claims with steps and verification, and use
+`pi-session.sh say` for short corrections.
 
 Pi's deliverable is `~/agent-bootstrap/setup-openclaw-google.sh` — a third
 standalone idempotent script, never `setup.sh` and never the Hermes
