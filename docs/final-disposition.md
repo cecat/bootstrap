@@ -28,9 +28,10 @@ without deleting dated records or inventing replacement tools.
 
 ## Remaining work and decision boundaries
 
-- Google/Hermes Drive exposed-command versus full-credential deletion authority
-  remains unreconciled; its capability table and deletion warning do not form
-  a single clear contract.
+- Google/Hermes Drive table now explicitly distinguishes documented search/read
+  commands from full credential deletion authority already described below it.
+  This is a documentation clarification, not a changed grant or runtime proof;
+  written preservation review remains required.
 - Complete old-imperative/configuration-requirement → retained-home comparison
   and independent coverage review remain required gates, not optional editorial
   opportunities. Scoped prose reviews do not establish complete preservation.
