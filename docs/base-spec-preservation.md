@@ -114,8 +114,12 @@ This is a coverage map, not consuming-version validation.
 Independent coverage review found no wholesale missing mandatory section.
 The three literal evidence/acceptance losses identified above are restored.
 Full coverage acceptance still cannot pass while inherited contracts disagree:
-Hermes override/default and window/warning semantics; OpenClaw window/schema;
+Hermes window/warning semantics; OpenClaw window/schema;
 strict-model fallback; central secret-store versus vendor credentials; token
 argv exposure; automated private tests versus no-agent-chat; fresh-build token
-skip; background-review exception versus broad task-model wording; seed rename
+skip; seed rename
 versus write-once ownership. Preserve these as open, not implied green results.
+
+Hermes override/default and the background-review/vision task wording now
+match their existing selection/exception rules. Independent source-consistency
+review found no lost obligation; consuming-version/runtime validity remains untested.
