@@ -363,10 +363,10 @@ tell the user to do step 6.
 
 ## This add-on touches both gateways' health
 
-It modifies OpenClaw, but both gateways share a machine, so `verify.sh`
-runs `openclaw doctor --lint --all --deep --json` **and** `hermes doctor`. Keep
-the `--lint --all`: a bare `openclaw doctor` selects 39 of 69 checks and
-has reported `ok:true, findings:[]` while the full run found 33.
+Run `openclaw doctor --lint --all --deep --json` **and** `hermes doctor`:
+both gateways share the machine. Follow [shared doctor evidence](../../docs/addon-supervision.md)
+for parsed output, full flags and the retained historical partial-coverage
+incident. Earlier clean results do not validate an add-on.
 
 ---
 

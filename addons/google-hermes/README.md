@@ -278,31 +278,12 @@ suite to confirm this add-on broke nothing. Then tell the user to do step 5.
 
 ## Adding another add-on
 
-**Re-run the vendor's own doctor for every gateway the add-on touched.**
-An add-on is the moment for it: a doctor that was clean beforehand says
-nothing about afterwards, and these change config, install into an
-agent's interpreter, and patch bundled files. `verify.sh` here runs
-`hermes doctor` for exactly that reason, because this add-on is
-Hermes-only.
-
-An add-on that touches OpenClaw must run `openclaw doctor --lint --all --deep
---json` as well — copy the check from `verify/verify.sh`, and keep the
-`--lint --all`: a bare `openclaw doctor` selects 39 of 69 checks and has
-reported `ok:true, findings:[]` while the full run found 33.
-
-Neither doctor can be judged by its exit code. `hermes doctor` exits 1
-whenever any optional integration is unconfigured, and `openclaw doctor`
-exits 0 even when `ok:false`. Parse the output against an exclusion list
-and print how many findings were filtered, so the list stays honest.
-
-The base suite's exclusions are the ones to copy. Needing a *new*
-exclusion for an add-on is a signal the add-on broke something, not a
-reason to widen the list.
-
-This matters because the gap is silent in both directions: the four
-configuration defects the doctors caught on 2026-11-09 had all shipped
-past a 41-check suite, and every one of them surfaced later as the agent
-behaving oddly rather than as anything failing.
+This add-on touches Hermes: run `hermes doctor`. If another add-on touches
+OpenClaw, also run `openclaw doctor --lint --all --deep --json`. Follow
+[shared doctor evidence](../../docs/addon-supervision.md): parsed output,
+base exclusions and filtered counts, never exit status or a widened list.
+The shared reference retains the 2026-11-09 four-defect/41-check incident
+and historical 39-of-69 versus 33-findings evidence.
 
 ---
 

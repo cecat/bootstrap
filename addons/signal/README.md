@@ -259,18 +259,11 @@ add-on broke nothing. Then tell the user to do step 5.
 
 ## Adding another add-on
 
-**Re-run the vendor's own doctor for every gateway this touched.** Unlike
-the Google add-on, which is Hermes-only, this one can touch **both** — so
-`verify.sh` runs `hermes doctor` *and* `openclaw doctor --lint --all --deep
---json` when OpenClaw is configured. Keep the `--lint --all`: a bare
-`openclaw doctor` selects 39 of 69 checks and has reported
-`ok:true, findings:[]` while the full run found 33.
-
-Neither doctor can be judged by its exit code. `hermes doctor` exits 1
-whenever any optional integration is absent, and `openclaw doctor` exits 0
-even when `ok:false`. Parse the output against the base suite's exclusion
-list and print how many findings were filtered. Needing a *new* exclusion
-is a signal the add-on broke something, not a reason to widen the list.
+Run `hermes doctor` and `openclaw doctor --lint --all --deep --json` when
+OpenClaw is configured. Follow [shared doctor evidence](../../docs/addon-supervision.md):
+parse results, use base exclusions and report filtered counts; do not widen
+exclusions to hide an add-on failure. Historical partial-doctor coverage is
+retained there. This unbuilt guide does not claim those checks have run.
 
 ---
 
