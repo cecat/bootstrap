@@ -222,7 +222,7 @@ case "$WANT_SEND:$args" in
     fail "Gmail send matches what was configured" "GOOGLE_ALLOW_SEND=yes but the server
         is not started with --allow-gmail-send, so the agent cannot send" ;;
   *)
-    pass "Gmail send matches what was configured" "not granted; the agent can draft, not send" ;;
+    pass "Gmail send matches what was configured" "not granted; readonly Gmail authorization permits neither drafts nor sending" ;;
 esac
 
 # Permanent deletion is never wanted here and gog gates it behind an
