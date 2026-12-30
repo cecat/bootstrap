@@ -246,12 +246,14 @@ and stops. That file is yours to edit — fill in:
 | `GOOGLE_ACCOUNT` | the agent's address, from step 1 |
 | `GOOGLE_SERVICES` | which services it may touch — start narrow |
 | `GOOGLE_ALLOW_SEND` | leave at `no` unless you are sure |
+| `GOOGLE_FORM_IDS` | explicit form IDs when using Forms; see Forms reference below |
 
-**On `GOOGLE_ALLOW_SEND`:** with `no` the agent can read mail and write
-drafts for you to approve and send; it cannot put mail in front of a real
-person by itself. Turning it on later is a one-minute re-consent. If this
-agent talks to anyone but you, think about it properly — a wrong message
-cannot be unsent, and the model will be confidently wrong occasionally.
+**On `GOOGLE_ALLOW_SEND`:** keep `no` unless sending is explicitly approved.
+This controls the add-on's authorization/tool exposure, not an account-wide
+containment guarantee: an agent with shell access may use accessible credentials
+through other clients. Do not promise draft creation without checking the
+actual granted Gmail scopes and exposed commands. Changed authorization needs
+re-consent; messages cannot be unsent.
 
 **On Forms:** Google publishes no read-only path that `gog` uses, so asking
 for Forms grants a scope that can **edit** your forms, not merely read
@@ -347,10 +349,6 @@ subprocesses, so these must be inherited, not set once. The vendor's own
 warning is worth remembering: *"A command working in your login shell only
 proves that shell has the password."* Symptom is "no auth," which reads
 like a credential problem and is not.
-
-**`managed` vs `external`.** Nothing here should spawn a second `gog`
-holding the same keyring — it takes a lock and the loser fails with
-*"Config file is in use by another instance."*
 
 **Doctors lie by exit code.** `gog auth doctor` *"exits successfully when
 it emits a diagnostic report, even if that report has failed checks."*

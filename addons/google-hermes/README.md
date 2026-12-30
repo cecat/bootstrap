@@ -336,13 +336,11 @@ the consent step, for two reasons.
 
 It redirects to `http://localhost:1`, where nothing listens — the browser
 is *expected* to fail, and you copy the authorization code out of the URL
-bar by hand. Google deprecated exactly that pattern: "the manual copy/paste
-option, also referred to as an out of band (OOB) redirect method, is no
-longer supported" (February 2022), and their current guidance is that a
-loopback redirect with a real listener "is the recommended mechanism for
-obtaining the authorization code". Ours does that — loopback, a real
-listener, PKCE. Second, the skill's flow needs a ~400-character redirect
-URL carried back by hand from the browser; ours captures the code itself.
+bar by hand. This add-on instead uses a loopback listener with PKCE and
+captures the code itself, avoiding a ~400-character URL handoff. Do not
+classify every failed-loopback/manual-URL flow as deprecated OOB: the
+OpenClaw add-on uses a separate documented mechanism. Google-policy
+comparisons need authoritative verification, not analogy.
 
 It runs **once**, on the host, and contributes nothing to the runtime. The
 skill's own `setup.py --check` and `--check-live` are used unchanged.

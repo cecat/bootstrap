@@ -335,9 +335,10 @@ interception. Interception is what breaks signal-cli.
 
 One failure mode to recognise: if the direct connection fails, Signal's
 library falls back to domain-fronting through
-`reflector-signal.global.ssl.fastly.net`, which the allowlist denies. That
-surfaces as `Link request error: Connection closed!` — a message that looks
-like a Signal outage and is not.
+`reflector-signal.global.ssl.fastly.net`. Under a narrower deployment policy
+that route may be denied and surface as `Link request error: Connection
+closed!`. The base public-HTTPS policy alone does not establish that diagnosis;
+inspect actual proxy evidence before calling it an allowlist failure.
 
 ## Where the account data lives
 

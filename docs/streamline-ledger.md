@@ -249,3 +249,15 @@ this scoped correction pass. Optional Signal hidden-number/UUID caveat added
 from the tracked template. Full documentation reconciliation still does not
 pass: remaining independent-audit questions above are not waived by this
 scoped sign-off. No runtime validation or merge performed.
+
+## Checkpoint 5 — audit reconciliation
+
+Baseline PR #4 merge `e73d7da16e6de0392f08ae8ad7aac63cc5571395`.
+Source-backed prose fixes: human-only snapshot/disk-copy reference, no assumed
+backup guarantee; Google sending/tool exposure distinguished from shell/
+credential containment and unverified draft capability; Forms intake named;
+unsubstantiated Google managed/external warning removed; OOB analogy narrowed;
+Signal domain-fronting diagnosis conditional on actual policy/evidence; update
+pull scoped to approved revision/promotion. Named evidence retained.
+Staged retry/doctor conflicts, personality and Discord TESTS treatment remain
+for explicit review/proposal; no runtime or implementation change.
