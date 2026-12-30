@@ -12,8 +12,8 @@ means editing one line, not moving files.
 ## Scope and companion guide
 
 This installs support for a **separate deployment-specific repository**,
-not bootstrap's ground rules or the owner's live jobs. Skill loading does
-not adopt root-level GROUND-RULES automatically. Keep account/credential
+not the owner's live jobs. Installing this does not load the Skill-Share
+repo's root `GROUND-RULES.md`; see below for how an agent opts in. Keep account/credential
 scope and human skill acceptance explicit; same-uid agents are not isolated.
 See the [companion agent guide](../skill-share-openclaw/README.md). No runtime acceptance is
 claimed by this documentation-only pass.

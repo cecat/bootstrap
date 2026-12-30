@@ -19,7 +19,7 @@ Telegram. Telegram stays exactly as it is.
 
 ## Reading path and acceptance scope
 
-- **Maturity:** experimental/unbuilt historical scaffolding; no runtime
+- **Maturity:** unbuilt, never-run scaffolding (see the banner and PLAN.md); no runtime
   success is claimed by this documentation pass.
 - **Choices:** Note to Self is Hermes-only; dedicated identities require
   appropriate numbers, with separate numbers for two responding agents.

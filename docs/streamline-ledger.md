@@ -203,3 +203,11 @@ explicit per-account stop limits and inventory of removal binding leftovers.
 A contradictory env-template comment is isolated in a separate commit for
 Charlie's approval; no runtime/template values or implementation change.
 The second review part remains pending.
+
+### Gandalf checkpoint-3 pilot review — second corrections
+
+Both Skill-Share introductions now identify the separate repository's root
+GROUND-RULES and explicit opt-in. Signal is unbuilt, never-run scaffolding,
+not historical runtime evidence. Gandalf found the Google reading paths
+accurate. All pilot review parts received; corrected-head and record-proposal
+review remain pending. Owner approval still occurs through PR merge.
