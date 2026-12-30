@@ -36,3 +36,8 @@ finish-build's PyPI-bootstrap-only rationale conflicts with public443 policy;
 record separately, not a functional sequencing change. The generic managed-
 job delete-before-investigation advice remains unresolved: preserve the dated
 row-recovery evidence, but do not treat it as broad destructive authorization.
+
+The removed add-a-check slogans contradicted the standing no-new-verification-
+checks rule in repo-boundaries and AGENTS; their removal is policy reconciliation,
+not a waiver of evidence. The doctor/memory rule "Enabled is not working"
+is restored as an operative supervisor instruction after preservation review.

@@ -474,7 +474,8 @@ delivery is "not requested", so it fails in silence.
 Doctor's whole report on it was `Dreaming: enabled (cadence 0 3 * * *).`
 Zero findings at any severity, even under `--deep`. The docs say why:
 *"The summary does not register plugin runtime code or probe models or
-embeddings."* It reads configuration, not outcomes.
+embeddings."* It reads configuration, not outcomes. **Enabled is not working:**
+a configuration-only doctor can report a feature on while it silently fails.
 
 The run history was in `openclaw automations runs` the whole time, which
 doctor does not consult. `verify.sh` now reads the job's **status**.
