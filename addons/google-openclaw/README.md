@@ -248,12 +248,13 @@ and stops. That file is yours to edit — fill in:
 | `GOOGLE_ALLOW_SEND` | leave at `no` unless you are sure |
 | `GOOGLE_FORM_IDS` | explicit form IDs when using Forms; see Forms reference below |
 
-**On `GOOGLE_ALLOW_SEND`:** keep `no` unless sending is explicitly approved.
-This controls the add-on's authorization/tool exposure, not an account-wide
-containment guarantee: an agent with shell access may use accessible credentials
-through other clients. Do not promise draft creation without checking the
-actual granted Gmail scopes and exposed commands. Changed authorization needs
-re-consent; messages cannot be unsent.
+**On `GOOGLE_ALLOW_SEND`:** with `no`, the installer requests read-only
+Gmail access: the agent cannot create drafts or send mail. With `yes`,
+drafting needs a grant that can also send; Google offers no draft-only
+permission. “Draft for human approval” is restraint in the agent's SOUL,
+not a permission-enforced boundary (decided 2026-11-11). Accessible credentials
+may also be used through shell clients; tool exposure is not containment.
+Changing authorization requires re-consent; messages cannot be unsent.
 
 **On Forms:** Google publishes no read-only path that `gog` uses, so asking
 for Forms grants a scope that can **edit** your forms, not merely read

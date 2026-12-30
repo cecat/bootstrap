@@ -261,3 +261,12 @@ Signal domain-fronting diagnosis conditional on actual policy/evidence; update
 pull scoped to approved revision/promotion. Named evidence retained.
 Staged retry/doctor conflicts, personality and Discord TESTS treatment remain
 for explicit review/proposal; no runtime or implementation change.
+
+### Checkpoint-5 first review corrections
+
+Gandalf reviewed `314385b` against `e73d7da`; recovery, transport-warning
+removal, Forms, conditional domain-fronting and promotion wording checked.
+Gmail statement now matches install.sh: no is readonly (no draft/send); yes
+can draft and send, with human-approval restraint not grant enforcement.
+Reviewer-only Google-policy sentence removed. Second review part/proposal
+coverage and corrected-head review remain pending.

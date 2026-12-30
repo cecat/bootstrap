@@ -339,8 +339,7 @@ is *expected* to fail, and you copy the authorization code out of the URL
 bar by hand. This add-on instead uses a loopback listener with PKCE and
 captures the code itself, avoiding a ~400-character URL handoff. Do not
 classify every failed-loopback/manual-URL flow as deprecated OOB: the
-OpenClaw add-on uses a separate documented mechanism. Google-policy
-comparisons need authoritative verification, not analogy.
+OpenClaw add-on uses a separate documented mechanism.
 
 It runs **once**, on the host, and contributes nothing to the runtime. The
 skill's own `setup.py --check` and `--check-live` are used unchanged.
