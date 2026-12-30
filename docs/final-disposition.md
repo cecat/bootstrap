@@ -17,7 +17,8 @@ No owner-specific long numeric ID candidate was found: the Discord candidate
 is an explicit zero-filled example in a comment, not an installed ID. Secret,
 account, bot-token and repository fields inspected are blank templates; roster
 names are generic. This is static template inspection, not validation of a
-filled-in deployment or proof no possible bleed exists. No template changed.
+filled-in deployment or proof no possible bleed exists. No template changed during this audit; the earlier Discord comment correction
+is part of cumulative work.
 
 ## Historical references
 
@@ -27,6 +28,12 @@ without deleting dated records or inventing replacement tools.
 
 ## Remaining work and decision boundaries
 
+- Google/Hermes Drive exposed-command versus full-credential deletion authority
+  remains unreconciled; its capability table and deletion warning do not form
+  a single clear contract.
+- Complete old-imperative/configuration-requirement → retained-home comparison
+  and independent coverage review remain required gates, not optional editorial
+  opportunities. Scoped prose reviews do not establish complete preservation.
 - Model/window/warning semantics, compaction schema, fallback inheritance,
   argv-safe token validation and fresh-build versus token-skip scope: unresolved
   consuming-version contracts, not safe to settle by shortening prose.
@@ -57,7 +64,9 @@ owner review may choose the next bounded work, but no finding is waived here.
   ops-split or todo. The only executable-file changes across merged work are
   separately approved Google/OpenClaw installer help and verifier explanation;
   their branches/assertions were unchanged. Staged doctor/Gmail requirements
-  and the appended personality warning were separately reviewed and approved.
+  and the appended personality warning have isolated commits and owner merge
+  history. Written review/approval evidence is recorded in the corresponding
+  PR descriptions, not established by source inspection alone.
 
 These are static integrity checks, not exhaustive requirement preservation.
 Fresh-reader discoverability passed with four recorded gaps; full semantic
