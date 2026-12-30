@@ -544,7 +544,11 @@ if [ -n "$EXTRA" ]; then
     [ -n "$entry" ] || { IFS=','; continue; }
     cid="${entry%%:*}"; pol="${entry#*:}"
 
-    ocn="$(g "jq -r '(.channels.discord.guilds.\"$GUILD\".channels.\"$cid\" // empty) | if . == null then \"\" else (.enabled|tostring) + \"/\" + ((.requireMention // \"unset\")|tostring) end' $OCJ" | tr -d '\r')"
+    # `has()`, not `//`: see the ocv() comment at the top of this file.
+    # `false // "unset"` is "unset", so the ambient setting -- the one
+    # correct value -- read as missing and failed a build that was right
+    # (2026-12-30, #research).
+    ocn="$(g "jq -r '(.channels.discord.guilds.\"$GUILD\".channels.\"$cid\" // empty) | if . == null then \"\" else (.enabled|tostring) + \"/\" + (if has(\"requireMention\") then (.requireMention|tostring) else \"unset\" end) end' $OCJ" | tr -d '\r')"
     inhac="$(case ",$hac," in *",$cid,"*) echo yes ;; *) echo no ;; esac)"
     infr="$(case ",$hfr," in *",$cid,"*) echo yes ;; *) echo no ;; esac)"
 
