@@ -3,7 +3,7 @@
 **Author/model:** LuoJi — `argo-gateway/argo:gpt-6.1-sol`
 **Date:** 2026-12-30
 **Execution baseline:** `ffdeb9858356d0d988f3f87d5a1cff8afc418cd3`
-**Status:** Charlie authorized the start on 2026-12-30. Checkpoint 1 is in progress on `streamline-luoji-20261230`; later checkpoints still require owner review.
+**Status:** Checkpoint 1 merged in PR #1 at `8f67677`; Charlie authorized checkpoint 2 on 2026-12-30. Current branch: `streamline-checkpoint-2-luoji-20261230`.
 **Authority:** Deployment-specific planning record, not instructions for a cloner. LuoJi is the sole repository editor until further notice; Gandalf is consultative. Tiger, Cheetah and Puma observe and may offer insights, but do not perform repository work.
 
 ## Boundary correction before execution
@@ -45,6 +45,10 @@ This plan synthesizes all three independent reviews. They agree that the underly
 6. Preserve model selection/inheritance, model-specific context windows, required timeout/output-budget settings, service environment, write-once identity seeds, and loaded-context checks.
 7. Preserve negative boundary tests, real completion evidence, add-on recovery, and human message round-trips. Config/readiness is not end-to-end success.
 8. Do not imply same-uid agents are isolated from one another. Preserve the difference between conventions, credential identity, and enforced containment.
+
+## Owner approval workflow
+
+Each checkpoint uses a separate PR against main. Its description contains a 100–150-word approval summary and at most 3–4 key changes of 30–50 words each. Gandalf reviews; Charlie reads and merges. Start the next checkpoint from verified updated main after owner authorization. Never infer merge authorization from a peer review.
 
 ## Execution sequence
 

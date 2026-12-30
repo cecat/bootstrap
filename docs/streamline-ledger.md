@@ -103,3 +103,22 @@ Identify owner-specific functional IDs/values without reading local credentials.
 - Gandalf reviewed `d1a32280` against the baseline, read-only, and returned corrections on 2026-12-30. Corrections incorporated; corrected-head sign-off pending. Reviewer-reported model: `argo:claude-5.5-opus`.
 - Charlie's first checkpoint approval: pending.
 - Builds, auth, live probes, scheduler operations, production changes, merge: not run.
+
+## Checkpoint 2 — entry-point preservation mapping
+
+Baseline: merged PR #1, `8f67677cd856cb4f81816785b27afc6062b3eda9`.
+Charlie authorized continuation; each checkpoint now uses its own PR description
+for concise owner review and merge. No runtime tests were run.
+
+| Baseline material | Current authority / retained home | Status |
+|---|---|---|
+| README clone/intake/prerequisites/roster | README Start here, Prerequisites and choices | Real clone URL; configurable roster; both Skill-Share guides |
+| README supervisor sequence/exit-2/resume/diagnosis | AGENTS Orient, Exit-2, Diagnosis; README concise links | Consolidated; human secret entry and stop preserved |
+| README sandbox and operational hazards | README Isolation/Recovery; AGENTS Security | No sudo, fixed route, same-uid limits, destructive approvals retained |
+| README verifier claims/status and incidents | README Evidence/Support; docs/readme-baseline-evidence.md | Live/SSE/poll side effects stated; dated results not current validation |
+| AGENTS named incident narratives and exact earlier rationale | docs/agents-baseline-evidence.md | Retained verbatim for initial review; selective condensation requires preservation review |
+| AGENTS roles/model reporting/doctors/provider/personality rules | AGENTS Roles, Diagnosis, Completion/Security | Exact doctor commands, parsed-output rule and human round-trip retained |
+| CLAUDE alias; owner STATUS/ops-split/todo; scripts and verifier | Existing files unchanged | No runtime/config/owner-record edits |
+
+Entry-point drafts await Gandalf's preservation review. The base spec is still
+unchanged at this entry-point review commit; its later mapping remains required.

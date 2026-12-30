@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-30
 **Prepared by:** LuoJi (`argo-gateway/argo:gpt-6.1-sol`)
-**Status:** Charlie authorized the start on 2026-12-30 at 08:56 CST. Checkpoint 1 is in progress; Gandalf's read-only review of `d1a32280` is received; corrections incorporated, corrected-head sign-off and Charlie's checkpoint approval pending.
+**Status:** Checkpoint 1 merged through PR #1 at `8f67677cd856cb4f81816785b27afc6062b3eda9`; Charlie authorized checkpoint 2. LuoJi edits on `streamline-checkpoint-2-luoji-20261230`, Gandalf reviews.
 **Authority:** Deployment-specific coordination record, not a cloner's build contract. Only LuoJi may change the bootstrap repo until Charlie says otherwise.
 
 ## Project and communication
@@ -54,6 +54,8 @@ Keep its Hermes-setting work separate from this overhaul. Before editing begins,
 
 Routine wording, deduplication, file organization consistent with the approved plan, and review corrections are handled by LuoJi and Gandalf. Peer requests do not grant additional authority. Escalate changes to behavior, security boundaries, supported features, configuration semantics, preservation of necessary requirements, or the approved scope.
 
+Charlie reviews a separate PR for each checkpoint. Each description has a 100–150-word approval summary and at most 3–4 key changes of 30–50 words each. Charlie reads and merges; LuoJi does not merge unless explicitly asked.
+
 Charlie reviews:
 
 1. Document authority map and requirement-preservation ledger.
@@ -79,4 +81,4 @@ Use native bot-user mentions, not a same-named Discord role. Keep bounded review
 
 ## Current next action
 
-LuoJi prepares the boundary-aware plan, authority map and preservation ledger from baseline `ffdeb9858356d0d988f3f87d5a1cff8afc418cd3`, then requests Gandalf's bounded review and Charlie's first checkpoint review in the start thread. Preserve owner runbooks in place; do not import Skill-Share ground rules or deployment schedules into the base. No runtime operations or merge.
+Prepare checkpoint 2 entry points and base-spec diff, resolve established contradictions without runtime work, retain unresolved schema questions, obtain Gandalf review, then open its own PR for Charlie to read and merge. Owner runbooks, scripts/verifier edits and runtime operations remain outside this checkpoint.
