@@ -481,3 +481,28 @@ a spec, an add-on README and a Pi turn:
   `silent` — and that `ambient` costs one model turn per agent per
   message, with Hermes answering unconditionally because it has no
   quiet-listening mode.
+
+---
+
+## `setup.sh` cannot currently be re-run cleanly
+
+**Found 2026-12-30 by Pi, with a strict dry run, before running it.** The
+base build script is no longer idempotent against OpenClaw 2026.12.21:
+
+- It writes `agents.defaults.compaction.model` and `.thinkingLevel`,
+  both of which the current schema rejects — `openclaw config set
+  --strict-json --dry-run` fails with `Unrecognized key`. The script
+  writes without `--strict-json`, which skips schema checks, so a run
+  would either abort under `set -e` or install a config that fails
+  validation into a live gateway that also carries Telegram.
+- `configure_hermes` deletes and re-appends four `~/.hermes/.env`
+  credential lines unguarded, so the file's content changes every run.
+- About 30 `hermes config set` calls are unguarded; Hermes stores an
+  explicit set even when it equals the inherited value.
+- Both systemd drop-ins are rewritten and `daemon-reload` run, though
+  their text already matches.
+
+None of this is new breakage and nothing live is wrong — but
+`finish-build.sh` checks idempotence by running this script, so the
+check cannot mean what it claims until the guards are fixed. Fix the
+compaction step first; it is the only one that can damage a config.
