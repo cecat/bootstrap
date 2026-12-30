@@ -88,6 +88,9 @@ and supported source are evidence too. If no documentation is found, say so;
 do not silently replace it with a theory. Read what a setting means before
 changing it. Record unresolved version/schema questions, not invented facts.
 
+Pi's stopping rule inside staged add-on specs is separate from the supervisor
+retry limit below; neither changes the other layer's budget.
+
 Let `pi-session.sh` handle its transient model retries. For other failed
 steps, one documented retry is the limit; a second failure means stop and
 report symptom, exact output, completed work and smallest needed action.

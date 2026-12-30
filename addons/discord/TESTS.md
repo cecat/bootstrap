@@ -5,6 +5,14 @@ prove a message gets from a keyboard to a model and back. These are the
 tests that do, and nothing automates them on purpose — an automated
 version that passes teaches everyone to stop looking.
 
+## Map examples to your configured roster
+
+`claw1`, `claw2` and `hermes1` below mean your first OpenClaw, second
+OpenClaw and Hermes agent. Substitute configured names and their matching
+bots; repeat Telegram acceptance for every configured agent. Keep any
+model-specific example distinct from a required roster/model choice.
+The existing test rows and historical cases below are unchanged.
+
 ## Why this is not a script
 
 It is a fair question and the answer is specific, not a preference.
@@ -24,7 +32,7 @@ end-of-build Telegram test is manual on purpose, because "a person
 messaging a bot during setup finds the problem while they are paying
 attention; an automated check that passes teaches them to stop looking."
 
-Seven short messages, about five minutes. In the handoff tests the agents
+Ten enumerated tests for the example roster, about five minutes. In the handoff tests the agents
 do the work — you type one line and watch.
 
 ---

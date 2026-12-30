@@ -37,9 +37,12 @@ agent user with passwordless `sudo` (`docs/gotchas.md`). Rebuilding
 fixes that and destroys the agents. This does not:
 
 ```sh
-git pull                           # in the checkout the VM was built from
+git pull --ff-only                 # only after choosing the approved revision
 ./scripts/upgrade-vm.sh            # asks first: it stops and starts the VM
 ```
+
+For a tested/deployed split, follow the owner's approved promotion procedure,
+not an unconditional production pull. Inspect local work before updating.
 
 The agents are off Telegram for a few minutes. Nothing under `~/.hermes`
 or `~/.openclaw` is touched; the VM's old definition is kept beside the

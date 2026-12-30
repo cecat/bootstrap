@@ -249,3 +249,32 @@ this scoped correction pass. Optional Signal hidden-number/UUID caveat added
 from the tracked template. Full documentation reconciliation still does not
 pass: remaining independent-audit questions above are not waived by this
 scoped sign-off. No runtime validation or merge performed.
+
+## Checkpoint 5 — audit reconciliation
+
+Baseline PR #4 merge `e73d7da16e6de0392f08ae8ad7aac63cc5571395`.
+Source-backed prose fixes: human-only snapshot/disk-copy reference, no assumed
+backup guarantee; Google sending/tool exposure distinguished from shell/
+credential containment and unverified draft capability; Forms intake named;
+unsubstantiated Google managed/external warning removed; OOB analogy narrowed;
+Signal domain-fronting diagnosis conditional on actual policy/evidence; update
+pull scoped to approved revision/promotion. Named evidence retained.
+Staged retry/doctor conflicts, personality and Discord TESTS treatment remain
+for explicit review/proposal; no runtime or implementation change.
+
+### Checkpoint-5 first review corrections
+
+Gandalf reviewed `314385b` against `e73d7da`; recovery, transport-warning
+removal, Forms, conditional domain-fronting and promotion wording checked.
+Gmail statement now matches install.sh: no is readonly (no draft/send); yes
+can draft and send, with human-approval restraint not grant enforcement.
+Reviewer-only Google-policy sentence removed. Second review part/proposal
+coverage and corrected-head review remain pending.
+
+### Remaining audit clarification
+
+Gandalf distinguishes supervisor/Pi retry layers; AGENTS now states that
+separation. Discord TESTS gains example-roster mapping and corrected count,
+with all existing rows intact. Installed doctor help supports --deep; isolated
+staged-command correction remains proposed, not applied. Protected personality
+warning remains an owner-review proposal. Full reconciliation not claimed.
