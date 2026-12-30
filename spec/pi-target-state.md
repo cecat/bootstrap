@@ -385,7 +385,9 @@ and with `base_url` also set:
 `(config)` versus `(detected)` is the whole test — read that line rather
 than the config value, which reads back 1000000 either way.
 
-Expect one warning on every start, which is correct and not a problem:
+A disagreement warning may appear; it is not proof the pin failed.
+Hermes v0.23.0 warns once per model/pin within a process, not unconditionally
+on every start. The recorded warning was:
 
     model.context_length pins argo:claude-5.5-opus at 1,000,000 tokens
     but the provider advertises 200,000; the pin wins.
@@ -406,13 +408,13 @@ of it.
 
 Keep the pin in this build contract: a value only in `todo.md` is not applied.
 
-`model.context_length` is the highest-priority entry in Hermes'
-resolution chain and always wins over provider metadata. Hermes labels
-it `(pinned)` wherever the window is shown and warns once at startup if
-the pin disagrees with what the provider advertises — here the provider
-advertises nothing, so expect no warning. **The pin is dropped
-automatically when the model, provider or base URL changes**, so
-re-apply it whenever `AGENT_MODEL` changes and confirm it reads back.
+`model.context_length` is the highest-priority explicit pin. Hermes v0.23.0
+uses `(pinned)` on rendered window displays; that is distinct from the dated
+`(config)` warming log above. Its warning helper treats endpoint/disk caches
+and the hardcoded catalog as advertised sources, so missing window metadata
+in `/v1/models` does not imply no warning. Check effective runtime window,
+not warning presence alone. Pin applicability is route-sensitive: re-apply
+and confirm it after selected model, provider or base-URL changes.
 
 It also sets the compaction arithmetic. `threshold` defaults to 0.50 of
 the window and `max_summary_tokens` to `min(window × 0.05, 12000)`, so
