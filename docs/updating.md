@@ -98,7 +98,9 @@ Hermes. For OpenClaw, ask Pi:
 > Read the installed OpenClaw version's update documentation. Preserve its
 > installation method; preview with `openclaw update --dry-run` where supported,
 > then use its supported updater only under the owner's approved scope.
-> Report before/after versions and `openclaw update status`. Do not run
+> Report before/after versions and `openclaw update status`. If the command
+> times out, check `openclaw update status`; do not start a second update.
+> Do not run
 > historical `setup.sh` or replace the install with an unrelated method.
 
 An update may restart/migrate Gateway state; preview is not execution approval.
