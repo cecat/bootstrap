@@ -9,7 +9,8 @@ The spec remains staged in place; scripts/verifier and owner records unchanged.
   prohibition preserved; root exemption and build/runtime sudo paragraphs unchanged.
 - Rule 2: sender restriction preserved; enable-last and Hermes pre-start order
   unchanged, including adapter differences.
-- Rule 3: all forbidden unbounded commands retained; timeout/log method retained.
+- Rule 3: hard prohibition heading restored after review, including killed-turn/
+  lost-work consequence; all forbidden commands and timeout/log method retained.
 - Rules 4–5: saved installers/SHA256 and exact secret paths/modes unchanged.
 - Rules 6–7: exit/output evidence, negative-claim proof, explicit unverified
   status and stop-on-unresolved behavior retained.

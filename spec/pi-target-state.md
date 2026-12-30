@@ -40,9 +40,10 @@ requirement, and report the exact discrepancy and evidence in your summary.
    from the moment the gateway starts, so its `TELEGRAM_ALLOWED_USERS` must
    be set *before* first start.
 
-3. **Use bounded, noninteractive commands.** No `tail -f`, `watch`,
-   `journalctl -f` or prompts: you have no terminal to interrupt them.
-   Read log files; use `timeout` for long commands and inspect output.
+3. **Never run a command that does not exit.** No `tail -f`, `watch`,
+   `journalctl -f` or prompts: nothing can interrupt them, so the turn is
+   killed and its work lost. Read log files; use `timeout` for long commands
+   and inspect output.
 
 4. **Never pipe an installer into a shell.** Download to
    `~/agent-bootstrap/installers/`, record the SHA256, execute the saved file.
