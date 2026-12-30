@@ -211,3 +211,41 @@ GROUND-RULES and explicit opt-in. Signal is unbuilt, never-run scaffolding,
 not historical runtime evidence. Gandalf found the Google reading paths
 accurate. All pilot review parts received; corrected-head and record-proposal
 review remain pending. Owner approval still occurs through PR merge.
+
+## Checkpoint 4 — long-guide deduplication
+
+Baseline: verified PR #3 merge `db056269f9a20c8b60a88bafcf255df4bbedb87d`.
+Google/Hermes and Signal duplicated Pi-supervision paragraphs are consolidated
+with root AGENTS as authority, retaining build duration, quiet-gap semantics,
+commands, standalone deliverable paths and precondition refusals. Google/
+OpenClaw rationale is shortened while preserving its comparison table and
+distinct consent/credential mechanisms. No human consent step, scope, service
+environment, credential path, dated incident or removal requirement changed.
+Further substantial shortening and independent static acceptance remain.
+
+### Checkpoint-4 guide review
+
+Gandalf signed off `53659f3` against `db05626`, with no must-fix findings.
+Two optional reassurances restored: full URL to paste without scp/retyping,
+and existing remote sessions unaffected. Independent static acceptance
+remains pending; this is not owner merge approval or runtime validation.
+
+### Independent static acceptance — partial reconciliation
+
+Read-only audit reviewed `b76eea1`, not the final head. Reading path is usable
+but full reconciliation does not pass. Clear corrections applied: continuous
+OpenClaw Google agent handoff, Signal number/roster intake and alongside-
+Telegram scope, six-command count, named tunnel diagnostic, and no permanent
+refresh-token guarantee. Remaining questions: supervisor/Pi retry limits,
+staged doctor flags, snapshot audience/recovery, MCP sending versus credential
+authority, domain-fronting diagnosis, Google managed/external paragraph and
+OOB rationale, Forms intake, update/personality/Discord TESTS inconsistencies.
+These remain open; no runtime or full documentation acceptance claimed.
+
+### Scoped checkpoint-4 sign-off
+
+Gandalf signed off `be0579a`, finding no required change before merge for
+this scoped correction pass. Optional Signal hidden-number/UUID caveat added
+from the tracked template. Full documentation reconciliation still does not
+pass: remaining independent-audit questions above are not waived by this
+scoped sign-off. No runtime validation or merge performed.

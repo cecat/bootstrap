@@ -4,7 +4,7 @@ An **optional add-on**. The base build does not need it, does not know
 about it, and is not modified by it. Nothing here runs unless you ask for
 it.
 
-It lets you talk to your agents over **Signal** instead of, or as well as,
+It lets you talk to your agents over **Signal** alongside
 Telegram. Telegram stays exactly as it is.
 
 > **NOT YET BUILT.** This directory is a plan and its scaffolding. No part
@@ -117,7 +117,14 @@ Then edit `config/signal.env`:
 | `SIGNAL_AGENT` | `hermes` (recommended to start), `openclaw`, or `both` |
 | `SIGNAL_MODE` | `note-to-self` or `dedicated` |
 | `SIGNAL_HERMES_NUMBER` | in Note-to-Self mode, **your own** number; in dedicated mode, the agent's |
-| `SIGNAL_ALLOWED_USERS` | your own Signal number — who is allowed to talk to the agent |
+| `SIGNAL_OPENCLAW_NUMBER` | the dedicated agent number when selecting `openclaw` or `both` |
+| `SIGNAL_ALLOWED_USERS` | allowed sender numbers, comma-separated E.164; your own number for Note to Self |
+
+Fill the number for each selected agent; `both` needs two distinct dedicated
+numbers. Note to Self is Hermes-only.
+
+A sender with a hidden phone number may arrive as a UUID and not match the
+number allowlist; refusal is deliberate. The verifier reports the recorded form.
 
 All numbers in **E.164**: a leading `+`, country code, no spaces or dashes.
 `+15551234567`, not `(555) 123-4567`.
@@ -210,15 +217,10 @@ message at the end — nothing else, and no script. By the time you reach
 ./scripts/addon-signal.sh verify --live --base
 ```
 
-`build` refuses if the spec or the link is missing, rather than starting a
-turn that cannot succeed. It drives Pi through the ordinary
-`./scripts/pi-session.sh say`, so supervise it exactly as `AGENTS.md`
-describes for the base build: the summary is a claim, `verify.sh` is the
-evidence, and `pi-session.sh say` is how you push back.
-
-**It goes quiet for 5–15 minutes while Pi works, and that is not a hang.**
-Gaps of a minute between tool calls are normal. Watch it from another shell
-with `./scripts/pi-session.sh steps`.
+`build` refuses missing spec/link. Follow root AGENTS for Pi supervision:
+compare summary claims with steps and verification; use `pi-session.sh say`
+for short corrections. Allow the documented 5–15-minute build and quiet gaps;
+inspect `pi-session.sh steps` rather than treating silence alone as a hang.
 
 Pi's deliverable is `~/agent-bootstrap/setup-signal.sh` — a second,
 standalone idempotent script, never `setup.sh`, so base idempotence stays a

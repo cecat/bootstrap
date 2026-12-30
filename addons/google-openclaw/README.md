@@ -63,11 +63,8 @@ There are two Google add-ons and they share almost nothing:
 | Consent | on your machine | **inside the VM** |
 | Forms | not supported | **supported** |
 
-The reason is not arbitrary. Hermes ships Google support as a feature of
-Hermes; there is nothing in it for another agent to call. OpenClaw ships no
-Google support at all, and its documented path is `gog`. Two products, two
-mechanisms. Forcing one add-on to serve both would be a switch statement
-from top to bottom.
+These are separate vendor mechanisms, not one credential flow with a
+switch. Keep their installation, consent and recovery contracts distinct.
 
 If you want Google for **Hermes**, you are in the wrong directory — see
 `addons/google-hermes/`.
@@ -92,12 +89,9 @@ that is a change to the base build, not to an add-on, and it is recorded in
 
 ## Which machine runs what
 
-**Every command in this add-on runs on the machine that hosts the VM.**
-Nothing is run on a laptop. The only thing you do elsewhere is open a URL
-in a browser, and the script says when.
-
-**No SSH tunnel is needed**, which is a real difference from the Hermes
-add-on and worth understanding so you do not go looking for one.
+**Run add-on commands on the VM host; the human opens the consent URL in
+a browser elsewhere. No SSH tunnel is needed.** The table below explains
+why this differs from the Hermes listener flow.
 
 | | Hermes add-on | This add-on |
 |---|---|---|
@@ -301,12 +295,8 @@ This checks the base build is healthy, pushes config into the VM, and
 stages the spec Pi will work from. It takes 3–6 minutes, almost all of it
 re-running the base `verify.sh`, and prints a log path you can `tail -f`.
 
-**It stops at the hand-over rather than running into the build.** Open your
-coding agent in this directory and tell it:
-
-> Install the OpenClaw Google add-on: run
-> `./scripts/addon-google-openclaw.sh build`, then supervise Pi and verify
-> it as `addons/google-openclaw/README.md` describes.
+`install` finishes preparation; the same coding agent continues with `build`,
+Pi supervision and verification below. No second human briefing is needed.
 
 ### 5. Wait
 
@@ -326,7 +316,8 @@ all, with every configuration check green.
 
 # Installing it — for the coding agent
 
-The human has done steps 1–4: `gog` is installed and authenticated in the
+Steps 1–4 are complete: the human supplied account/config/browser actions;
+the coding agent ran preparation and auth. `gog` is authenticated in the
 VM, config is pushed, and the spec is staged at
 `~/agent-bootstrap/OPENCLAW-GOOGLE-ADDON.md`. Your job is the build and the
 reading of it.
@@ -338,10 +329,9 @@ reading of it.
 ./scripts/addon-google-openclaw.sh verify --live --base
 ```
 
-`build` refuses if the spec or the authentication is missing rather than
-starting a turn that cannot succeed. Supervise Pi exactly as `AGENTS.md`
-describes: the summary is a claim, `verify.sh` is the evidence, and
-`pi-session.sh say` is how you push back.
+`build` refuses missing spec/authentication. Follow root AGENTS for Pi
+supervision: compare summary claims with steps and verification, and use
+`pi-session.sh say` for short corrections.
 
 Pi's deliverable is `~/agent-bootstrap/setup-openclaw-google.sh` — a third
 standalone idempotent script, never `setup.sh` and never the Hermes

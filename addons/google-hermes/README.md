@@ -6,11 +6,8 @@ it, and is not modified by it. Nothing here runs unless you ask for it.
 It gives the **Hermes agent only** access to one Google account's Gmail,
 Calendar, Drive, Docs, Sheets and Contacts. OpenClaw gets nothing.
 
-> **Build the base system first.** Follow the repo's top-level `README.md`
-> and come back when `./verify/verify.sh` reports no failures. That document
-> is the only instructions for the base build; this one does not repeat them
-> and deliberately does not summarise them. If the base is not finished and
-> verifying, `install` below refuses to run.
+> **Build and accept the base first**, using root README/AGENTS. `install`
+> refuses a missing or failing base build; add-on acceptance is separate.
 
 ## Reading path and acceptance scope
 
@@ -147,30 +144,18 @@ secret in a conversation is a secret in a transcript you do not control.
 
 ### 3. Consent, in a browser
 
-> **Read this before you start it.** If the machine running the add-on is
-> headless — the usual case — this step is the awkward one, and it is
-> awkward for a reason nothing here can remove: Google will only hand over
-> a token to a logged-in browser, and it insists on delivering it to
-> `127.0.0.1`, which has to mean the machine that asked. Your browser is on
-> your laptop; the thing that asked is the remote host. Bridging that gap
-> is an SSH tunnel, and the ten minutes it takes are a one-off.
->
-> You need **one shell on your laptop** for the tunnel, and a browser.
-> The tunnel backgrounds itself, so that shell is yours again
-> immediately. Your coding agent starts the consent command, which waits
-> ten minutes, and gives you the tunnel line and the URL to paste — no
-> file to open, nothing to scp, nothing to retype.
->
-> **You do this once, ever.** The refresh token it produces does not
-> expire once the consent screen is published, and it survives re-running
-> `install`, rebuilding the add-on, and `remove`. If a later step fails and
-> you have to start over, `auth` sees the existing token and exits without
-> doing any of this again. Only `auth --force` repeats it, and only
-> revoking access at Google makes that necessary.
->
-> Do them in that order. Approving before the tunnel exists fails *after*
-> you have consented, and the grant is spent — you would re-run `auth` and
-> do it again.
+Google requires a signed-in browser and delivers the callback to the
+requesting host's loopback. On a headless remote host, use a laptop shell
+for the SSH tunnel and a browser; the coding agent runs `auth` remotely
+and relays the full URL to paste—nothing to scp or retype. The command
+waits ten minutes; existing remote sessions are neither used nor disturbed.
+
+**Open the tunnel before approving.** Otherwise the callback fails after
+consent and you must repeat `auth`. An existing usable refresh token makes normal
+`auth` a no-op and is retained across install/rebuild/remove; `auth --force`
+repeats consent. Publication avoids the seven-day Testing expiry above,
+not every possible token failure. Revoked or unusable tokens may need consent
+again; do not promise permanent authorization.
 
 You cannot `curl` your way through this: the URL returns Google's sign-in
 *page*, not a token.
@@ -216,9 +201,6 @@ Not `ssh -O exit`: that speaks to a ControlMaster socket, and this tunnel
 is a plain process with no control path. On macOS it answers *"No
 ControlPath specified for -O command"* and the tunnel keeps running.
 
-Any sessions you already had open on the remote host are beside the point —
-they are neither used nor disturbed.
-
 If the machine running `auth` *does* have a browser, ignore all of the
 above: the command opens the page itself and there is no tunnel.
 
@@ -228,7 +210,7 @@ above: the command opens the page itself and there is no tunnel.
 |---|---|
 | `Error 401: invalid_client` — "The OAuth client was not found" | The client ID is wrong — very often a stray space or a partial paste. `auth` now checks the format first and refuses before sending you to a browser. |
 | `Error 400: redirect_uri_mismatch` | The client is not a **Desktop app**. Web application clients do require every redirect URI to be registered; desktop ones accept any loopback port. Check the client type in Credentials, and make a new Desktop client if it is wrong. |
-| Consent succeeds, then "can't reach this site" at 127.0.0.1:8731 | The tunnel is not up, or was opened after the fact. Start terminal A, then re-run `auth`. |
+| Consent succeeds, then "can't reach this site" at 127.0.0.1:8731 | The tunnel is not up, or was opened after the fact. Start the laptop tunnel, then re-run `auth`. |
 | `auth` says the port is in use | Something else holds 8731. Pick another with `GOOGLE_OAUTH_PORT=8732` and use the same number in the `ssh -L` line. Nothing to change in the Cloud Console. |
 
 ### 4. Nothing for you: the agent installs and builds
@@ -249,7 +231,7 @@ it is not optional.
 
 # Installing it — for the coding agent
 
-**You run all five commands.** The user's part is a Google Cloud
+**You run all six commands.** The user's part is a Google Cloud
 Console, a file dropped in `secrets/`, a browser, and a Telegram message
 — nothing else, and no script.
 
@@ -281,20 +263,11 @@ succeeded it is a no-op, so running it first every time is safe.
 missing rather than starting a turn that cannot succeed. Pi works in a
 session of its own (`addon-google-hermes`), not the base build's.
 
-`build` drives Pi through the ordinary `./scripts/pi-session.sh say`, so
-supervise it exactly as `AGENTS.md` describes for the base build.
-
-**It goes quiet for 5–15 minutes while Pi works, and that is not a hang** —
-gaps of a minute between tool calls are normal, and the silence watchdog
-only kills a turn after 600s of *no* output. Watch it from another shell
-with `./scripts/pi-session.sh steps` if you want to.
-
-Supervise Pi exactly as `AGENTS.md` describes for the base build: its
-summary is a claim, `verify.sh` is the evidence, and `pi-session.sh say` is
-how you push back. Pi's deliverable is
-`~/agent-bootstrap/setup-google.sh` — a second, standalone idempotent
-script, never `setup.sh`, so base idempotence stays a measurement of the
-base build.
+Follow root AGENTS for Pi supervision: compare summary claims with steps
+and verification; use `pi-session.sh say` for short corrections. Builds take
+5–15 minutes with quiet gaps; the watchdog is 600s without output.
+Pi delivers `~/agent-bootstrap/setup-google.sh`, standalone and idempotent,
+never base `setup.sh`. Base idempotence remains a base-build measurement.
 
 `verify --live` runs the skill's own `setup.py --check-live`, which makes a
 real Calendar call and writes nothing. Credentials sitting in place prove
