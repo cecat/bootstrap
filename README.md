@@ -28,21 +28,23 @@ Use [tmux](docs/tmux.md) on an SSH host so a dropped connection does not kill it
 
 ## Prerequisites and choices
 
-- **Host:** Linux with usable `/dev/kvm`, or macOS with Lima. Install Lima,
+- **Host:** Linux with usable `/dev/kvm`, or macOS with Lima. Install Lima ≥ 1.0.0,
   `jq`, `openssl`, `curl`, `diff` and `python3`; bootstrap checks prerequisites.
   Default VM resources are 8 GiB RAM and up to 60 GiB disk. See
-  [Linux setup](docs/linux.md) and the dated macOS evidence below.
+  [Linux setup](docs/linux.md) (release binary, QEMU and KVM requirements)
+  and the dated macOS evidence below.
 - **Coding agent:** Claude Code, Codex, Cursor or similar with repository
   access and script permissions. Claude Code reads `.claude/settings.json`;
   trust project settings if prompted, not a blanket permission bypass.
 - **Argo gateway:** keep it and any required tunnel/network connection up.
   It serves `/v1/messages` for Pi, `/v1/chat/completions` for the agents,
   and `/v1/embeddings` for OpenClaw memory. Bootstrap detects model access
-  from its launch environment; launch it through the coding agent. The gateway
+  from its launch environment; launch bootstrap through the coding agent. The gateway
   listens on host loopback: `ANTHROPIC_BASE_URL=http://127.0.0.1:<port>`,
   with the ANL username as the credential. Bootstrap also reads
   `~/.claude/settings*.json` for the key helper. The VM reaches the gateway
   through Lima's host address on that single port, not other host services.
+  If the gateway or tunnel stops, agents go quiet on Telegram with no error.
 - **Roster:** one Hermes, one primary OpenClaw and optional extra OpenClaw
   agents. Choose names, timezone, main model and auxiliary model. Defaults
   and per-agent overrides are in `config/agents.env.example`; blank extra
@@ -118,6 +120,16 @@ results, versions/checksums, idempotence and each human messaging outcome.
 Health/model-list endpoints are not proof of a completion. Do not weaken
 checks or add checks that simply certify what an installer just wrote.
 
+## Using the agents — human operator
+
+Message the bots on Telegram. A human operator may also use `limactl shell agents`,
+then `openclaw chat` or `hermes -z "what can you do?"`; this is not permission
+for the supervising agent to repair the VM by hand. For the human only,
+`limactl stop agents` / `limactl start agents` stop/start the VM; gateways and
+egress policy return on start. The supervising agent remains denied `limactl stop`.
+A laptop sleeping means the agents are not always-on; use a host that stays up.
+Personality changes happen by talking to the agent, not editing a managed repo file.
+
 ## Isolation limits
 
 The VM has no host mounts, no LAN listeners/forwarding, and uid-scoped
@@ -157,7 +169,7 @@ Secrets and owner files in ignored `config/`, `local/` and `archive/` are not
 product material. Tracked STATUS, ops-split and mixed todo are the owner's
 operational records; they remain in place, not fresh-clone validation.
 
-[Baseline README evidence](docs/readme-baseline-evidence.md) preserves specific
+[Baseline evidence](docs/baseline-evidence.md) preserves specific
 named incidents and dated Linux/macOS results from the pre-edit revision.
 [MACOS-RESULT](MACOS-RESULT.md) and [MACOS-TEST](MACOS-TEST.md) are dated evidence
 and a checklist, not proof this revision passes. No new build or runtime tests

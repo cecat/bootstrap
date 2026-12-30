@@ -70,7 +70,6 @@ No runtime builds, scheduler/config changes or merge follow from this index.
 
 ## Retained entry-point evidence
 
-[README baseline evidence](readme-baseline-evidence.md) and
-[supervisor baseline evidence](agents-baseline-evidence.md) retain pre-edit
-named incidents and dated results from `8f67677`. They are not the current
-build instructions, and do not validate this revision.
+[Baseline evidence](baseline-evidence.md) selectively retains pre-edit named
+incidents and dated results from `8f67677`, with immutable source links.
+It is not current build instructions and does not validate this revision.

@@ -159,7 +159,7 @@ Only Argo via the host gateway is implemented; no VM-side translation.
 New providers need detection, installation, templates, SecretRefs and audits,
 not merely a new model name. Do not alter Pi's own provider incidentally.
 
-[Baseline supervisor evidence](docs/agents-baseline-evidence.md) retains the
+[Baseline evidence](docs/baseline-evidence.md) retains the
 specific named incidents and original rationale, outside mandatory reading.
 Owner STATUS/ops-split/todo and separate Skill-Share ground rules stay in their
 existing homes. Review records do not confer authority for runtime operations.

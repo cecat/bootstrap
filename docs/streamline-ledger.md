@@ -115,8 +115,8 @@ for concise owner review and merge. No runtime tests were run.
 | README clone/intake/prerequisites/roster | README Start here, Prerequisites and choices | Real clone URL; configurable roster; both Skill-Share guides |
 | README supervisor sequence/exit-2/resume/diagnosis | AGENTS Orient, Exit-2, Diagnosis; README concise links | Consolidated; human secret entry and stop preserved |
 | README sandbox and operational hazards | README Isolation/Recovery; AGENTS Security | No sudo, fixed route, same-uid limits, destructive approvals retained |
-| README verifier claims/status and incidents | README Evidence/Support; docs/readme-baseline-evidence.md | Live/SSE/poll side effects stated; dated results not current validation |
-| AGENTS named incident narratives and exact earlier rationale | docs/agents-baseline-evidence.md | Retained verbatim for initial review; selective condensation requires preservation review |
+| README verifier claims/status and incidents | README Evidence/Support; docs/baseline-evidence.md | Live/SSE/poll side effects stated; dated results not current validation |
+| AGENTS named incident narratives and exact earlier rationale | docs/baseline-evidence.md | Selective named/dated evidence retained; selective condensation requires preservation review |
 | AGENTS roles/model reporting/doctors/provider/personality rules | AGENTS Roles, Diagnosis, Completion/Security | Exact doctor commands, parsed-output rule and human round-trip retained |
 | CLAUDE alias; owner STATUS/ops-split/todo; scripts and verifier | Existing files unchanged | No runtime/config/owner-record edits |
 
@@ -153,3 +153,12 @@ Reviewed `744dfef` against `8f67677`, read-only. Restored no-transcription
 handoff, model source/re-application, finish-build no-repeat rule, explicit
 rebuild/snapshot prohibition and exact host gateway detection/route mechanics.
 Remaining review parts and final-head sign-off pending.
+
+### Gandalf entry-point review — second corrections
+
+Restored explicit gateway/tunnel silence symptom, Lima minimum and Linux
+release/QEMU prerequisites, and a short human-operator usage section with
+the supervisor stop/VM-repair denial intact. Replaced two full instruction
+snapshots with selective `docs/baseline-evidence.md`, retaining dates, named
+incidents, historical tallies and immutable baseline source links.
+The third review part and final-head sign-off remain pending.
