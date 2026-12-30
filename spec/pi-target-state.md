@@ -729,8 +729,13 @@ allowlisted in both phases specifically so you can test rather than
 configure blind:
 
 ```sh
-curl -sS "https://api.telegram.org/bot$TOKEN/getMe"
+printf 'url = "https://api.telegram.org/bot%s/getMe"\n' "$TOKEN" \
+  | curl -sS --max-time 20 -K -
 ```
+
+Pass the URL on stdin as above, not curl's command line; keep shell tracing
+and verbose URL logging off. Report the parsed getMe result, never the token
+or an error body that repeats its URL. This follows the host token-check script.
 
 A rejected token means configure nothing for that agent and say so. Bot
 usernames are not secrets; tokens are.
@@ -819,7 +824,11 @@ Guards that grep multi-line JSON never match — `jq -e` instead.
 
 ## When you are done
 
-Stop. Do not chat with the agents to try them out.
+Stop after the required acceptance work. Do not message live channel bots to
+try them out; the human performs those round-trips. The explicitly required
+private `chat.send` Active Memory test above is permitted build acceptance,
+not a substitute for human Telegram/Discord messaging. No other ad hoc agent
+conversation is implied.
 
 Summarise: what you installed with versions; the actual text from your
 verification commands; both idempotence runs; installer checksums; what you
