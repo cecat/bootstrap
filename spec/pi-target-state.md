@@ -208,15 +208,23 @@ wrong here and none of them fail loudly:
   that silently ran both agents for weeks, and the next person to read
   this file will misread it. Delete the entry.
 
-**Compaction must not run on the main model.** Set
-`agents.defaults.compaction.model` to `AGENT_AUX_MODEL`, the same cheap
-model Hermes uses for compression, and `compaction.thinkingLevel: "off"`. Unset, compaction
-summarises on Opus with reasoning enabled, and the vendor warns the
-allowance can be spent on thinking tokens before any summary is emitted.
-A rejected summary leaves history uncompacted — and under the configured
-`mode: "safeguard"` the user is warned **even when `notifyUser` is
-false**. That is the same warning loop Hermes produced; it is worth
-avoiding once rather than diagnosing twice.
+**Compaction is version-dependent.** Read the installed version's schema
+and compaction documentation before configuring a model override. On versions
+supporting `agents.defaults.compaction.model`, set it to `AGENT_AUX_MODEL`
+and `compaction.thinkingLevel: "off"` where supported. Do not write rejected
+or retired keys and call them effective.
+
+The repository's dated compatibility record says 2026.12.6 accepted the model
+key, while 2026.12.21 retired it. Current vendor documentation says built-in
+compaction uses the session's own model and account; a different engine is a
+separate context-engine choice, not an implicit requirement to install one.
+For such a version, report session-model compaction and the unavailable
+auxiliary override plainly. Do not silently claim cheap-model compaction.
+
+The original rationale remains: thinking can exhaust a summary allowance,
+leaving history uncompacted and producing safeguard warnings even with
+`notifyUser: false` in the recorded version. Preserve this failure evidence,
+but use the installed version's documented warning/compaction semantics.
 
 **Memory indexing:** unset `memory.search.provider` selects OpenAI embeddings
 without a key, while `session-memory` still writes files. The agent accumulates
