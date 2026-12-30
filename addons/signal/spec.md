@@ -188,7 +188,7 @@ Report the actual output of each:
 - for each configured agent, the allowlist read back from its config, with
   the numbers **redacted**: report the count and whether it matches the
   configured one, not the values;
-- `hermes doctor`, and `openclaw doctor --lint --all --json` if OpenClaw was
+- `hermes doctor`, and `openclaw doctor --lint --all --deep --json` if OpenClaw was
   touched. Judge both on parsed output, never exit code: `hermes doctor`
   exits 1 whenever any optional integration is absent, and `openclaw doctor`
   exits 0 even when `ok:false`.

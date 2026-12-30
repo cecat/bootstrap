@@ -278,3 +278,22 @@ separation. Discord TESTS gains example-roster mapping and corrected count,
 with all existing rows intact. Installed doctor help supports --deep; isolated
 staged-command correction remains proposed, not applied. Protected personality
 warning remains an owner-review proposal. Full reconciliation not claimed.
+
+## Checkpoint 6 — isolated contract proposals
+
+Baseline: PR #5 merge `3e59189640d635a59a79915d9d1c121b1046ea9f`.
+Separate spec-only commit adds supported --deep to two doctor commands,
+without checker changes. Separate protected-personality commit appends only
+an owner-decision/destruction warning; named/path evidence untouched.
+Updating gains an OpenClaw-specific documented supervisor request, preserving
+install method, preview/approval distinction, recovery and version reporting.
+No update/doctor/build/runtime operation performed. These narrow edits require
+Charlie approving the next PR; full overhaul acceptance remains unclaimed.
+
+### Checkpoint-6 review and evidence limits
+
+Gandalf signed off `885d4cf` against `3e59189` in writing. Optional timeout
+safeguard added: check update status rather than start a duplicate update.
+The --deep support check used the serving host installation's doctor help,
+not the VM; no VM doctor or update was run. Flag availability in the VM
+remains runtime evidence to obtain under separate authorization.

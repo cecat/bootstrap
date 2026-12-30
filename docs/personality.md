@@ -136,3 +136,6 @@ limactl shell agents -- nano ~/.hermes/SOUL.md
 
 For anything worse than a bad paragraph, rebuild. The agents are cheap to
 recreate and a snapshot is not a reliable undo — see `docs/snapshots.md`.
+
+**Rebuild is the owner's decision; it destroys each agent's memory and skills.**
+The preceding recovery advice is not permission to rebuild without that decision.

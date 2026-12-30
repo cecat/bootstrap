@@ -175,7 +175,7 @@ Report the actual output of each:
 - `openclaw mcp doctor <name> --probe`;
 - the EnvironmentFile exists at 0600 (mode only, never contents);
 - `openclaw automations status`;
-- `openclaw doctor --lint --all --json` — **and `hermes doctor` too.**
+- `openclaw doctor --lint --all --deep --json` — **and `hermes doctor` too.**
   You touched OpenClaw, but both gateways share a machine and this repo
   requires the vendor's doctor for every gateway after an add-on. Judge
   both on parsed output, never exit code: `hermes doctor` exits 1 whenever
