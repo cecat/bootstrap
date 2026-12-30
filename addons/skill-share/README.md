@@ -9,6 +9,15 @@ agent can improve any skill there. Which agent *runs* a skill is set by
 the repo itself (in its `ASSIGNMENTS.md`), so moving a job between agents
 means editing one line, not moving files.
 
+## Scope and companion guide
+
+This installs support for a **separate deployment-specific repository**,
+not bootstrap's ground rules or the owner's live jobs. Skill loading does
+not adopt root-level GROUND-RULES automatically. Keep account/credential
+scope and human skill acceptance explicit; same-uid agents are not isolated.
+See the [companion agent guide](../skill-share-openclaw/README.md). No runtime acceptance is
+claimed by this documentation-only pass.
+
 ## What the user does
 
 1. Make the repo on GitHub, private is fine.

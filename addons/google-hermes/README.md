@@ -12,6 +12,20 @@ Calendar, Drive, Docs, Sheets and Contacts. OpenClaw gets nothing.
 > and deliberately does not summarise them. If the base is not finished and
 > verifying, `install` below refuses to run.
 
+## Reading path and acceptance scope
+
+- **Prerequisites/choices:** accepted base build; Hermes-only Google identity
+  and credentials, separate from the OpenClaw add-on.
+- **Human tasks:** OAuth client, private JSON placement, browser consent and
+  final bot test in Start here; the coding agent runs commands.
+- **Agent sequence:** Installing it — for the coding agent; preserve service
+  environment and credential preflight before scheduled Google work.
+- **Acceptance/recovery:** human read test, After a Hermes update, Where the
+  credentials live, Undoing it. Credential scope is not the same as exposed
+  command authority; no sending/deletion policy is inferred by this index.
+- **Evidence:** existing design/results are dated; this prose pass runs no
+  new auth, Google reads or runtime verification.
+
 ## Start here
 
 Open your coding agent in this directory and tell it:

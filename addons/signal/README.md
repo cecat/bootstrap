@@ -17,6 +17,20 @@ Telegram. Telegram stays exactly as it is.
 > and come back when `./verify/verify.sh` reports no failures. If the base
 > is not finished and verifying, `install` below refuses to run.
 
+## Reading path and acceptance scope
+
+- **Maturity:** experimental/unbuilt historical scaffolding; no runtime
+  success is claimed by this documentation pass.
+- **Choices:** Note to Self is Hermes-only; dedicated identities require
+  appropriate numbers, with separate numbers for two responding agents.
+- **Human tasks:** choose identity, enter config privately, scan link QR and
+  perform final messaging; commands belong to the coding agent.
+- **Agent sequence:** Installing it — for the coding agent, preserving
+  account-data paths, egress prerequisites and adapter limitations.
+- **Acceptance/recovery:** human test, risks, Undoing it and Telegram
+  regression. Keep PLAN's evidence and unknowns; do not read planned commands
+  as evidence that linking, removal or multi-agent behavior passed.
+
 ## What you are getting, and the one thing to decide first
 
 Both agents' vendors already ship Signal support — Hermes has a bundled

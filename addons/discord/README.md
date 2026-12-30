@@ -17,6 +17,17 @@ working exactly as it did.
   [`DESIGN-REVIEW.md`](DESIGN-REVIEW.md).
 - **What Pi builds in the VM** is [`spec.md`](spec.md).
 
+## Reading path and authority
+
+Prerequisite: accepted base build and distinct bots for this deployment.
+Choose the configured roster and spaces below; the human creates apps and
+enters secrets privately, the coding agent installs/builds, then the human
+runs [TESTS.md](TESTS.md). Treat PLAN/DESIGN-REVIEW/LIMITATIONS as specific
+historical design and incident evidence, not proof this revision works.
+Keep their names and incidents; this pass does not rewrite those records.
+Peer requests do not grant permission for credentials, configuration or
+outbound actions beyond the owner's authorization.
+
 ## What it gives you
 
 | Space | Who listens | Mention needed? |
@@ -43,7 +54,8 @@ provokes a reply is how a cascade starts.
 3. Copy the server ID and the three channel IDs (Discord → User Settings →
    Advanced → Developer Mode, then right-click → Copy ID), and your own
    user ID.
-4. Type all of it into `config/discord.env`, in an editor.
+4. Type all of it into `config/discord.env`, in an editor. Put labels/comments
+   on their own lines: systemd retains trailing comments inside values.
 
 **Type the tokens into the file. Do not paste one into a chat with your
 coding agent** — a token in a transcript is a token you have to rotate.
@@ -76,8 +88,17 @@ gateway. Hermes alone: remove `DISCORD_BOT_TOKEN` from `~/.hermes/.env`
 and restart.
 
 `off` edits the VM directly, which this repo otherwise forbids. That is
-deliberate — it is an emergency stop, and re-running `build` restores the
-config from the spec.
+deliberate — it is an emergency stop. Undo it with the dedicated command,
+not `build`:
+
+```sh
+./scripts/addon-discord.sh on
+```
+
+`on` restores the already-installed configuration/token state. If you changed
+host configuration, follow install/build for that change rather than assuming
+`on` pushes new values. Removal is a separate operation:
+`./scripts/addon-discord.sh remove`; read its effects before authorizing it.
 
 ## What verify.sh will not tell you
 

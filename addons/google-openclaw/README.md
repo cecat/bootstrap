@@ -18,6 +18,20 @@ Calendar, Drive, Docs, Sheets and **Forms**, on an account of its own.
 > and come back when `./verify/verify.sh` reports no failures. If the base
 > is not finished and verifying, `install` below refuses to run.
 
+## Reading path and acceptance scope
+
+- **Prerequisites/choices:** accepted base build; OpenClaw's separate Google
+  account, OAuth scopes and keyring, not a shared Hermes credential flow.
+- **Human tasks:** account/client, private config, browser consent and final
+  bot test in The steps; the coding agent runs installation commands.
+- **Agent sequence:** Installing it — for the coding agent; retain both
+  gateways' doctor obligations and exact environment/credential placement.
+- **Acceptance/recovery:** What to watch for, keyring limitations and Undoing
+  it. Historical removal is unexercised; draft/send promises require checking
+  credential authority and exposed tools, not assuming either from a label.
+- **Evidence:** the built/verify account below is historical, not current
+  revision acceptance; this prose pass runs no auth or live Google calls.
+
 ## Start here
 
 Open your coding agent in this directory and tell it:
