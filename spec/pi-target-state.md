@@ -847,6 +847,18 @@ location: `verify.sh` decides whether to check the allowlist at all by
 looking there, so credentials elsewhere mean a live bot and a skipped
 safety check.
 
+**Five Hermes settings the owner has asked for.** The first two go in
+`~/.hermes/.env`; the rest are `hermes config set <key> <value>`, not a
+hand edit of `config.yaml`.
+
+| Key | Value | Why |
+|---|---|---|
+| `TELEGRAM_HOME_CHANNEL` | the `TELEGRAM_ALLOWED_USER_ID` value | a DM chat id is the user id. Without it every new session asks for `/sethome` and a bare `telegram` cron target may not resolve |
+| `TELEGRAM_HOME_CHANNEL_NAME` | `"owner DM"` | a label, nothing more |
+| `display.tool_progress` | `off` | otherwise the agent posts every shell command it runs into the chat channel, which is noise to the owner and to the other agents |
+| `display.memory_notifications` | `off` | suppresses the post-turn "Self-improvement review" line. The review still runs and still writes. Per-platform overrides of *this* key are documented but ignored upstream (issue #149680), so set the global one |
+| `memory.write_approval` | `false` | the vendor default. Left on, every background review stages a batch the owner has to clear with `/memory pending`, several times a day, and they never expire |
+
 For OpenClaw, migrate the bot token to a SecretRef like the others, then
 **enable the channel as the final step**, once the allowlist is read back
 from the file and everything else verifies. Do not message either bot to
