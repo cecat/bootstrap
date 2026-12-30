@@ -1,20 +1,18 @@
 # Gotchas
 
-**Audience: the coding agent supervising a build.** Not Pi. Pi reads
-`spec/pi-target-state.md`, which describes the target state and nothing
-else — every line added there makes Pi's context bigger and its job harder.
-Things that went wrong once live here instead.
+**Audience: the build supervisor, not Pi.** Pi receives the self-contained
+`spec/pi-target-state.md`; keep operational incident detail here, not in its
+mandatory build prompt. General supervision rules belong to root AGENTS.
 
-**Deletion rule.** Every entry is dated. **If a gotcha survives two clean
-builds without mattering, delete it.** This file is allowed to shrink and is
-expected to. The old repo had no deletion criterion, so nothing was ever
-removed and the spec grew to 749 lines of accumulated apology. Do not
-restart that ratchet.
+**Every entry is dated.**
 
-Before adding an entry, ask: *is this a transient a supervisor should just
-absorb?* Retry it, push back on Pi, work around it live. Only a repeatable
-misunderstanding of the target earns a line here, and only a misunderstanding
-of **what to build** belongs in the spec.
+**Deletion rule: if a dated gotcha survives two clean builds without
+mattering, delete it.** No such evidence was produced by this documentation
+pass, so no retirement is inferred. Preserve specific names and dates;
+entries expire, they are not anonymized.
+
+Add only repeatable misunderstandings, not transient failures the supervisor
+can absorb. Requirements about what to build belong in the staged spec.
 
 ---
 
@@ -213,10 +211,7 @@ A skip is not a pass, and this suite says so itself — but a skip that
 appears on *every* run stops being read. If a check has never once
 passed, find out why before believing the section it sits in.
 
-The general lesson is the one already in this file, one layer down: the
-suite verified that the allowed path worked and that *a* denied path was
-denied, never that the exception was as narrow as the sentence
-describing it.
+A denied path passing does not prove the exception is as narrow as documented.
 
 **The two phases are not the same thing with two names any more.** An
 earlier note here said the bootstrap and runtime allowlists differ in
@@ -284,7 +279,7 @@ The spec says `NODE_USE_ENV_PROXY=1` "is not optional: Node ignores the
 proxy variables without it", and a clean rebuild shipped without it
 anyway. Prose had already failed; the thing that fixed it was `verify.sh`
 naming the missing variable so the next supervisor could act in one short
-prompt. When a defect recurs, add the check, not another paragraph.
+prompt.
 
 **But verify Pi before assuming it is wrong.** (2026-10-26) Three times in
 one session a `verify.sh` check was wrong and Pi was right. Twice more on
@@ -373,9 +368,8 @@ being guessed at.
 
 **A failure with no error message means go and read.** Hermes accepted
 every wrong toolset name silently, because an unmatched name is ignored
-rather than rejected. Silence like that is almost always a documented
-behaviour, not a bug — and no amount of trying adjacent spellings will
-surface it.
+rather than rejected. Silence is usually documented behavior, not a bug;
+read vendor docs rather than trying adjacent spellings.
 
 (The `mcp-<server>` detail above is now historical — the Google add-on
 moved off MCP on 2026-11-08 and sets no `platform_toolsets` at all. The
@@ -396,9 +390,7 @@ never that they were configured deliberately*. Compression, timezone and
 skill auto-load were all sitting at a default nobody had read, and every
 one of them surfaced as bad agent behaviour — a wrong-day calendar entry,
 chat spam every few hours, the agent reaching for an unrelated tool —
-while every automated check stayed green. A completion succeeding proves
-the plumbing works. It says nothing about whether the settings around it
-were chosen.
+while every automated check stayed green.
 
 The standard to hold: **every setting is either deliberately set, or its
 default has been read and deemed reasonable.** A default someone examined
@@ -485,9 +477,8 @@ delivery is "not requested", so it fails in silence.
 Doctor's whole report on it was `Dreaming: enabled (cadence 0 3 * * *).`
 Zero findings at any severity, even under `--deep`. The docs say why:
 *"The summary does not register plugin runtime code or probe models or
-embeddings."* It reads configuration, not outcomes. **Enabled is not
-working** — the same distinction as "a running service is not a
-connected adapter", one layer up.
+embeddings."* It reads configuration, not outcomes. **Enabled is not working:**
+a configuration-only doctor can report a feature on while it silently fails.
 
 The run history was in `openclaw automations runs` the whole time, which
 doctor does not consult. `verify.sh` now reads the job's **status**.
@@ -554,10 +545,8 @@ turn and ran the sweep. That also killed the standing theory that
 tool-using cron job (`src/cron/tools-allow.ts`), and all four controls
 carried it.
 
-The habit worth copying, and it is the same one that worked when the
-Google MCP server was wrongly blamed: **build the failing thing up from
-a working one, one property at a time.** Five short Pi turns beat
-several hours of reading plausible source.
+**Build the failing thing up from a working one, one property at a time.**
+Five short Pi turns isolated the stored-row fault.
 
 **When a managed job misbehaves, delete it before investigating it.**
 Anything a plugin auto-manages is cheap to destroy — `memory-core`
@@ -602,11 +591,6 @@ the Spark, a `limactl shell` round trip is 60ms, Pi turns in `logs/` run
 4–6 minutes for a small task.
 
 ## Writing checks
-
-**When you find a defect, the fix is a check that fails on it** — not prose
-in the spec. But check the tool's *actual* model first: several `verify.sh`
-checks have been wrong because they asserted what output looks like rather
-than what the system does.
 
 **Do not grep multi-line JSON with a single-line pattern.** A guard like
 `grep -q '"botToken".*"source":"env"'` never matches pretty-printed JSON, so
