@@ -1,3 +1,9 @@
+> **Historical-reference note — 2026-12-30:** this dated harness names
+> `scripts/check-frozen.sh` and `docs/spark-handoff.md`, neither present in
+> the current tracked tree. Do not execute an invented replacement or treat
+> those references as current prerequisites. Use root README/AGENTS and
+> `docs/linux.md` for current guidance; the original evidence below is retained.
+
 # macOS build test — instructions for a coding agent
 
 You are testing a port, not following a recipe. Read this whole file first.
