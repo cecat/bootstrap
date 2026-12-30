@@ -222,3 +222,10 @@ OpenClaw rationale is shortened while preserving its comparison table and
 distinct consent/credential mechanisms. No human consent step, scope, service
 environment, credential path, dated incident or removal requirement changed.
 Further substantial shortening and independent static acceptance remain.
+
+### Checkpoint-4 guide review
+
+Gandalf signed off `53659f3` against `db05626`, with no must-fix findings.
+Two optional reassurances restored: full URL to paste without scp/retyping,
+and existing remote sessions unaffected. Independent static acceptance
+remains pending; this is not owner merge approval or runtime validation.

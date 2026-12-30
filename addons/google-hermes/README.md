@@ -147,7 +147,8 @@ secret in a conversation is a secret in a transcript you do not control.
 Google requires a signed-in browser and delivers the callback to the
 requesting host's loopback. On a headless remote host, use a laptop shell
 for the SSH tunnel and a browser; the coding agent runs `auth` remotely
-and relays its URL. The command waits ten minutes.
+and relays the full URL to paste—nothing to scp or retype. The command
+waits ten minutes; existing remote sessions are neither used nor disturbed.
 
 **Open the tunnel before approving.** Otherwise the callback fails after
 consent and you must repeat `auth`. An existing refresh token makes normal
