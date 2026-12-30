@@ -1,0 +1,88 @@
+# Streamlining preservation ledger — checkpoint 1
+
+**Deployment-specific review material, not a second build specification.**
+Baseline: `ffdeb9858356d0d988f3f87d5a1cff8afc418cd3`; 2026-12-30.
+Sole editor: LuoJi. Gandalf consultative; Charlie approves checkpoints.
+No runtime checks were run. Entries below identify preservation obligations,
+not claims that the running system satisfies them.
+
+## Requirement-to-authority map
+
+| Obligation | Existing authority | Proposed home / treatment | Evidence for this pass |
+|---|---|---|---|
+| No host mounts; public web permitted; IPv4/IPv6 private-network denial; narrow model route | AGENTS, README sandbox section, base spec Rules, lima/agents.yaml | Brief README summary; detailed requirements remain in spec/VM definition | Compare requirements and existing negative tests; do not run VM tests |
+| Finished agents lack sudo; root exemption, admin-secret recovery and legacy adoption preserved | AGENTS rules, base spec Rules, install-config/finish-build scripts, updating | Keep command-adjacent recovery warnings and generic operations | Static source comparison; no reopening runtime |
+| Restrict senders before exposure; per-account bindings, outbound identities, no pairing for strangers | Base spec Telegram/More OpenClaw/Hermes; Discord spec and TESTS | Base/add-on contracts plus human messaging acceptance | Preserve ordering and account ownership; human test remains separately authorized |
+| Secrets absent from transcripts, argv/logs/tracked local config; SecretRefs, 0600 files | AGENTS, base spec Rules/OpenClaw/Telegram, scripts | Short supervisor rule and exact build contract | Inspect tracked source only; never read local config values |
+| Repo/spec is deliverable; distinguish build, resume, update, recovery | AGENTS, bootstrap, pi-session, finish-build, updating | AGENTS workflow; existing updating page | Static entry-point and phase comparison; no installer execution |
+| Per-agent model inheritance and deliberate aux model | Base spec Model access/More OpenClaw/Hermes | Retain names of env variables and exact per-agent semantics in spec | Requirement comparison; real completions remain runtime evidence |
+| Model-specific context window, route pin, output/time budgets | Base spec OpenClaw/Hermes | Settings contract plus applicable version rationale, not arbitrary-model 1M copying | Preserve exact keys/values; unresolved contradictions listed below |
+| Service environment, proxy and loaded identity paths; write-once seeds | Base spec Systemd/Personality; personality doc | Spec retains delivery/guards; personality retains path explanation | Verify staging and alias statically; loaded-context evidence is not retested |
+| Negative tests, completion evidence, add-on recovery, human round-trips | Existing verifier, AGENTS, add-on README/spec/TESTS | Keep current evidence distinctions; no new checks or weakened assertions | Static requirements review only, not a green runtime tally |
+| Same-uid conventions are not enforced agent isolation | Base spec Personality, README sandbox, personality | Explicit concise isolation limits near architecture/identity guidance | Retain distinction between credentials, conventions and containment |
+| Three homes; separate Skill-Share; owner records preserved | repo-boundaries | Authority map and plan; no importing deployment jobs/ground rules into base | File classification, owner approval before moves/deletion |
+| Historical names are evidence, real template IDs/dependencies are bleed | repo-boundaries, gotchas, add-on design/limitations records | Preserve named evidence; audit templates for functional values | Tracked template/source review, without exposing owner config |
+
+## Exact contracts to preserve during later prose edits
+
+- `AGENT_MODEL`, per-agent model overrides (blank means inherit), `AGENT_AUX_MODEL`,
+  `AGENT_TIMEZONE`, configured roster and distinct Telegram tokens/allowlisted user.
+- Provider identities and `/v1` base URL semantics; OpenAI versus Anthropic paths;
+  a completion, not health/models output, proves upstream model availability.
+- OpenClaw onboarding guard, env SecretRefs, token naming, auth-profile cleanup,
+  config permissions, heap recommendation and effective per-agent settings.
+- Hermes provider/credential precedence, route-aware context pin; compression
+  timeout keys (300/300/600), explicit `extra_body.max_tokens: 32000`, model-specific
+  main/aux windows, escaped model IDs and `argo-gateway`/`custom` compatibility.
+- Hermes title/approval/vision providers, approval timeout 60, main-model background
+  review, nudge interval 2, ended-session pruning 90 days, stale timeouts 90,
+  missed-slot policy, unauthorized-DM policy and idle compaction 1800.
+- OpenClaw embeddings/Active Memory, model window/output settings, compaction
+  aux-model requirement, service proxy and channel-root/account binding semantics.
+  Do not resolve schema/version contradictions by removing requirements silently.
+- Pi's own `argo` provider remains untouched; installers are downloaded/checksummed,
+  not piped into a shell; setup stays an idempotent deliverable subject to known
+  current idempotence caveats in todo.
+- Write-once personality seeds use resolved vendor paths, content guards and loaded
+  context evidence; neither tracked agent identities nor a sync script is introduced.
+- Exit-2 private human handoffs; no destructive rebuild/reboot approval implied by
+  documentation work; exact model names and failures in final runtime reports.
+
+This is a compact checkpoint inventory. Before each later file rewrite, expand
+its old imperatives into an old → new location comparison, including requirements
+not enumerated here. No requirement is waived because it is absent from this summary.
+
+## Delivery and baseline facts checked
+
+- `scripts/pi-session.sh` stages `spec/pi-target-state.md` as Pi's `AGENTS.md`
+  on build and when supplying revised instructions. Host docs are not staged
+  automatically; preserve in-place spec delivery during the initial prose pass.
+- AGENTS Git mode is `100644`; CLAUDE mode is `120000` with target `AGENTS.md`.
+- Fresh pull was already current; working tree was clean before the branch.
+- Tracked scheduled-work references exist in STATUS, Google/Discord docs and
+  `scripts/diag-jobs.sh`. That is not an inventory of installed jobs, and no
+  scheduler, other agent tree or local credentials were inspected.
+
+## Open reconciliation questions (not verified defects)
+
+1. Hermes context pin warning expectations conflict within the spec. Resolve from
+   supported-version documentation/source before shortening.
+2. OpenClaw compaction-model, memory and other version-specific keys require
+   reconciliation with the relevant verifier and vendor schema; no live config edits.
+3. Verify-mode side effects and idempotence caveats must be described honestly;
+   documentation approval does not authorize executing or changing their assertions.
+4. Separate Google credential authority from exposed commands and draft/send promises.
+5. Distinguish fresh-clone workflow from this owner's tested-tag promotion policy.
+6. Classify owner schedules and mixed records before proposing their destination.
+   Charlie decides relocation/deletion; no assumed local path or migration.
+7. Preserve named Discord design/limitation evidence while correcting current
+   instruction conflicts. Current human TESTS are not history to discard.
+
+## Checkpoint acceptance
+
+- Proposed authority map and corrected plan agree with repo-boundaries.
+- Owner operational records, runtime logic, templates and verifier assertions unchanged.
+- Relative links and Git diff whitespace checked locally.
+- Gandalf's substantive preservation review: pending.
+- Charlie's first checkpoint approval: pending.
+- Builds, auth, live probes, scheduler operations, production changes, merge: not run.
