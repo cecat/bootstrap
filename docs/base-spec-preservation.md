@@ -47,3 +47,13 @@ write-once/content guard and injected-count evidence untouched. Hermes and
 OpenClaw decoy paths, full-read restriction, four absolute substitutions,
 swapped trees and 0600/same-uid noncontainment explanation retained.
 Telegram/fallback and their unresolved validation questions unchanged.
+
+## Hermes compression evidence pass
+
+Threshold removal command/readback and legacy 60000 are retained, with
+window-based formula and rejected 4096 threshold theory. Output block retains
+Hermes source omission rationale, Argo default4096, all 2026-12-22 measurements
+(4096 reasoning/zero output, two calls56s, cooldown60/300/900,640k session,
+522 messages,21115/4392 tokens,16000 failure,32000/90s success, observed10000
+ceiling), exact fallback symptom, extra_body/_forwards_max_tokens mechanism,
+Opus5.5 HTTP400 and contrary8000 explicit-cap distinction. Config blocks unchanged.

@@ -440,57 +440,37 @@ never a length limit.
 widen it. `context_timeout_seconds` is the outer inactivity budget and
 must also increase. Ordinary upstream stale timeouts remain 90s.
 
-**Remove `compression.threshold_tokens` if it is set** — `hermes config
-unset compression.threshold_tokens`, then confirm it reads empty. An
-existing VM has 60000 in it from an earlier build, so this is a real
-removal and not just an omission. Earlier builds set 60000
-on the theory that summaries had to fit in a 4096-token output cap. That
-theory is wrong and the setting made things worse: `max_summary_tokens`
-is derived from the *context window*
-(`min(context_length × 0.05, 12000)`), not from the threshold, so
-lowering the threshold never shrank a summary — it only made compaction
-fire more often, and each attempt still hit the same timeout.
+**Remove `compression.threshold_tokens`:** run
+`hermes config unset compression.threshold_tokens` and confirm empty.
+Existing installs have 60000 from the mistaken 4096-output-cap theory;
+this requires removal, not omission. Summary size derives from the window
+(`min(context_length × 0.05, 12000)`), not the threshold. Lowering it only
+made compression fire more often without shortening summaries/timeouts.
 
 **Give the summary an output cap, or compression cannot work at all.**
 Set:
 
     auxiliary.compression.extra_body.max_tokens: 32000
 
-Without it this build ships a Hermes gateway that can never compress.
-Hermes deliberately sends **no** `max_tokens` on the summary call — its
-source says *"NO max_tokens: Anthropic/NIM wires forward it and a hard
-cap truncates summaries (thinking models burn it on reasoning)"* — on
-the assumption that omitting it means no limit. Here it means the
-opposite: argo-proxy applies a default **4096** when the client sends
-none, and thinking tokens are spent from that same 4096.
+Hermes omits summary `max_tokens`: its source says "NO max_tokens:
+Anthropic/NIM wires forward it and a hard cap truncates summaries
+(thinking models burn it on reasoning)". Argo-proxy instead defaults an
+omitted cap to **4096**, including reasoning; omission is not unlimited.
 
-Measured 2026-12-22, Hermes' own request shape (OpenAI path, streamed,
-no `max_tokens`): opus spent **4096 of 4096 on reasoning and returned
-zero characters**; haiku was cut off mid-summary. The agent then logs
-*"Summary model returned empty content … falling back to main model"*,
-and opus fails the same way — so each attempt burns two model calls and
-about 56s to produce nothing, then arms a cooldown (60s → 300s → 900s)
-during which the context grows unchecked. One session reached 640,000
-tokens this way.
+**Measured 2026-12-22, OpenAI streamed request without max_tokens:**
+- Opus spent 4096/4096 on reasoning, returned zero characters; Haiku truncated.
+- "Summary model returned empty content … falling back to main model"
+  caused two calls/~56s per failure, cooldown 60s → 300s → 900s, and one
+  session reached 640,000 tokens unchecked.
+- On a 522-message session, aux needed 21,115 output tokens (4,392 reasoning).
+  16000 truncated/fell back; **32000 completed alone in 90s**.
+- Hermes' observed `max_summary_tokens` ceiling (10,000 here) did not bind:
+  no request cap was sent and the summary used twice that budget.
 
-**32000, not less.** Measured the same day on a 522-message session:
-the aux model needed **21,115** output tokens (4,392 of them reasoning)
-to finish one summary. At 16000 it truncated and fell back to the main
-model; at 32000 it completed alone in 90s, no fallback. Hermes' own
-`max_summary_tokens` ceiling (10,000 here) does not bind, because it
-sends no `max_tokens` — the summary came back at twice it.
-
-`extra_body` is merged into the request body, which is the point:
-`_forwards_max_tokens()` does not forward a plain `max_tokens` on a
-custom OpenAI route, so setting it any other way is silently dropped.
-
-**Do not "fix" this by disabling thinking.** Anthropic's documentation
-is explicit that Opus 5.5 rejects disabled thinking with a 400.
-
-An earlier version of this file said this endpoint never imposed a 4096
-cap, citing an 8000-token request that completed. That request sent
-`max_tokens`; the compression path never does, which is exactly why the
-two observations disagreed for weeks.
+Use `extra_body`: it merges into the request, while `_forwards_max_tokens()`
+drops plain `max_tokens` on a custom OpenAI route. Do not disable thinking:
+Opus 5.5 rejects it with HTTP 400. The earlier contrary 8000-token experiment
+explicitly sent `max_tokens`, unlike compression; retain that distinction.
 
 **Declare the aux model's context window too.** Set it under *both*
 provider names, escaping the dots in the model id:
