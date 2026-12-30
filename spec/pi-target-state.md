@@ -8,10 +8,9 @@ that brings a fresh VM to this state. The script is the product, not the
 running system. Put every change in the script and run the script; do not
 configure anything by typing ad hoc commands.
 
-Figure out the details yourself. Where this file does not say how, read the
-tool's own documentation and decide. If something here contradicts what the
-installed version actually does, trust the software and say so in your
-summary.
+Read the tool's documentation for unspecified details. If the installed
+version contradicts this contract, report the exact discrepancy and evidence;
+do not silently drop a requirement or claim an unverified setting works.
 
 ---
 
@@ -102,9 +101,7 @@ variable; blank or absent means inherit:
 Set `agents.defaults.model` to `AGENT_MODEL` as well, so an agent added
 later with no variable of its own still starts on a model that works.
 
-Not the installer's default, not whatever an onboarding flag suggests,
-and not a model you saw in an example. The whole point of this build is
-that the agents reach the same models the supervising coding agent uses.
+Use the selected model, not an installer/onboarding/example default.
 
 A per-agent `agents.entries.<id>.model` given as a plain string is
 strict — it takes no fallback. That is intended here; `docs/failover.md`
@@ -160,12 +157,8 @@ Set each agent's timezone to the IANA name in `AGENT_TIMEZONE` (from
 `~/.config/agent-sandbox/agents.env`). For Hermes that is the `timezone`
 key; find OpenClaw's equivalent in its own configuration and set that too.
 
-This is not cosmetic. It decides what "2pm today" resolves to, when a 6am
-cron job fires, and the time Hermes stamps into the agent's prompt. Left
-unset, both agents inherit whatever zone the VM host happens to carry —
-right by luck on the machine this was built on, silently wrong on a clone
-elsewhere. Wrong by a whole zone is not an error anywhere; it is a meeting
-booked on the wrong day.
+Timezone controls relative dates, scheduled work and prompt timestamps.
+Do not rely on an inherited host zone: it may be silently wrong on a clone.
 
 **A caution that belongs with it:** Hermes builds the system prompt,
 including its "Current time" line, **once per session** and reuses it for

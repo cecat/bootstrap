@@ -122,3 +122,13 @@ for concise owner review and merge. No runtime tests were run.
 
 Entry-point drafts await Gandalf's preservation review. The base spec is still
 unchanged at this entry-point review commit; its later mapping remains required.
+
+### Initial base-spec prose mapping
+
+- Intro: unspecified details still require vendor documentation; discrepancies
+  now explicitly require reporting rather than silently waiving requirements.
+- Model access: selected-model rule remains, including inheritance, defaults,
+  exact variable table, provider route, base URL, credentials and completion evidence.
+- Clock: exact timezone keys and once-per-session stale-clock caution remain;
+  redundant explanation shortened without removing named/dated evidence.
+- No model/schema setting or runtime check changed in this initial prose pass.
