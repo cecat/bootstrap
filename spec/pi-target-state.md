@@ -122,11 +122,11 @@ Shell requests use `--noproxy '*'` for the uid-allowed fixed host:port;
 other traffic uses environment proxy `127.0.0.1:3128`. Service routing is
 specified separately below.
 
-**Client base URLs end `/v1`:** set `$VM_BASE_URL/v1` for Hermes
-`providers.argo-gateway.base_url` and OpenClaw `baseUrl`, not bare
-`http://HOST:PORT`. Clients append the trailing API segment. Measured
-2026-11-09: bare host completions returned `HTTP 405: Method Not Allowed`
-(`/chat/completions`), while `/v1/chat/completions` returned 200.
+**Client base URLs end `/v1`:** `VM_BASE_URL` is bare `http://HOST:PORT`;
+set `$VM_BASE_URL/v1` for Hermes `providers.argo-gateway.base_url` and
+OpenClaw `baseUrl`. Clients append the trailing API segment. Measured
+2026-11-09: every bare-host completion returned `HTTP 405: Method Not Allowed`
+at `/chat/completions`; `curl "$VM_BASE_URL/v1/chat/completions"` returned 200.
 The model-list precondition does not prove this route works.
 
 The API key is an ANL username, read from `CREDENTIAL`. A wrong one does not
@@ -181,17 +181,13 @@ with a token gateway and a daemon, running as a systemd **user** service.
   conflict.
 - `openclaw.json` stays mode 600. A `jq ... > tmp && mv` rewrite resets
   it to the umask, and doctor flags the result.
-- **Size the gateway's heap to the VM.** `gateway install` writes
-  `--max-old-space-size` into the unit's `ExecStart` once, from the RAM it
-  saw then, and never recalculates it; reinstalls keep the old number on
-  purpose. `openclaw gateway status` prints the "installer
-  recommendation" for the current RAM. If `ExecStart` is below it, set it
-  to that value in the unit itself (a `NODE_OPTIONS` drop-in loses to the
-  argv flag), `daemon-reload`, restart once, and show the new flag in
-  `/proc/<pid>/cmdline`. Found 2026-12-15: a VM grown from 8 to 32 GiB
-  kept the 3959 MiB cap chosen at 8, with 8192 recommended. The owner
-  chose the recommendation, not more: the cap is a ceiling, and the VM
-  has no swap.
+- **Size the gateway heap to the VM.** `gateway install` writes
+  `--max-old-space-size` to unit `ExecStart` once; reinstalls keep it.
+  Compare with `openclaw gateway status`'s current installer recommendation.
+  If lower, set that value in the unit (`NODE_OPTIONS` loses to argv),
+  `daemon-reload`, restart once, and show `/proc/<pid>/cmdline`.
+  Found 2026-12-15: growing 8→32 GiB kept 3959 MiB, versus recommended 8192.
+  Owner chose the recommendation, not more: it is a ceiling; VM has no swap.
 
 **Undo what the onboarding wizard guessed.** Three of its defaults are
 wrong here and none of them fail loudly:
@@ -552,24 +548,18 @@ two warnings each time.
 Vendor evidence: unpruned `state.db` reached multi-GB within weeks on
 Gateway/cron installs. Otherwise the bot may ask about disk pruning on Telegram.
 
-**Pin an explicit stale timeout — under two names.** Set
-`providers.argo-gateway.stale_timeout_seconds: 90` **and**
-`providers.custom.stale_timeout_seconds: 90`. Hermes v0.23 resolves a
-named provider to the runtime name `custom` and looks the timeout up
-under that, so the documented key alone is read by nothing. The `custom`
-block holds only this value; it does not define a provider. Prove it
-with the lookup, not the config: resolve the runtime provider and ask
-the timeout function what it returns for that name.
+**Pin upstream stale timeout under both names:**
+`providers.argo-gateway.stale_timeout_seconds: 90` and
+`providers.custom.stale_timeout_seconds: 90`. Hermes v0.23 resolves the
+configured provider to runtime `custom`; that block contains only this timeout,
+not a provider definition. Prove runtime provider/function lookup, not config.
 
-Hermes auto-detects localhost and **LAN** endpoints and relaxes its
-streaming timeouts: socket read 120s → 1800s, stale-stream detection
-180s → 900s, and non-streaming stale detection off entirely. `VM_BASE_URL`
-is a `192.168.x.x` address, so all of that applies to us — silently,
-with nothing in the config saying so. The relaxation is meant for a slow
-local GPU; ours is a translation shim in front of a remote service. Left
-alone, an upstream that accepts the connection and then goes quiet hangs
-a Telegram turn for up to thirty minutes instead of failing in ninety
-seconds. An explicit value is honoured even on a local endpoint.
+Localhost/LAN auto-detection relaxes socket read 120s→1800s, stale-stream
+180s→900s, and disables non-streaming stale detection. `VM_BASE_URL`'s
+`192.168.x.x` route triggers this silently. It is a translation shim for
+remote service, not a slow local GPU: otherwise a quiet upstream can hang
+Telegram thirty minutes rather than fail in ninety seconds. Explicit timeout
+is honoured even for local endpoints; compression budgets remain separate.
 
 **Disable missed-slot replay:** `cron.catch_up_missed: false` prevents
 one stale run per missed schedule after suspend/reboot/restart, delivered
@@ -756,11 +746,12 @@ test it — the user does that.
 **Set OpenClaw command ownership:**
 `commands.ownerAllowFrom: ["telegram:<TELEGRAM_ALLOWED_USER_ID>"]`.
 `allowFrom` controls ordinary access, not owner status; configured allowlists
-do not bootstrap ownership as pairing does. Non-owner writes to USER/MEMORY
-are quarantined from context on 2026.12.x (`core/doctor/memory-provenance`).
+do not bootstrap ownership as pairing does. Without it, every Telegram turn
+is non-owner; writes to `USER.md`/`MEMORY.md` are quarantined from context
+on 2026.12.x (`core/doctor/memory-provenance`).
 
-Found 2026-12-09: LuoJi's Telegram-written `USER.md` disappeared from
-context after updating to 2026.12.6. Setting ownership or editing through
+Found 2026-12-09: LuoJi's `USER.md`, written on Telegram a month earlier,
+silently disappeared from context after updating to 2026.12.6. Setting ownership or editing through
 an agent does not release already-quarantined content: "a tracked write
 on top of unchanged `untrusted` content keeps the file `untrusted`".
 Only an untracked change (shell/editor/git/Control UI) releases it; on an

@@ -76,3 +76,14 @@ retains ownerAllowFrom versus ordinary allowFrom, provenance/quarantine
 semantics, LuoJi 2026-12-09/2026.12.6 incident, exact untrusted-write rule,
 untracked recovery alternatives and owner-review-first requirement.
 No model/window/fallback/schema question resolved by these prose cuts.
+
+## Second-pass review and further consolidation
+
+Read-only helper reviewed c836b14 against7a9e19b. Restored VM_BASE_URL
+bare-host definition, showing curl command/every-completion scope, exact
+USER.md/MEMORY.md names, every-turn non-owner consequence, month-earlier
+and silent incident details. Heap consolidation retains installer persistence,
+status recommendation, unit/argv precedence, reload/restart/proc evidence,
+2026-12-15 8→32GiB/3959/8192 and owner ceiling/no-swap. Stale-timeout
+consolidation retains both90 keys, v0.23/custom-only block, runtime lookup,
+120→1800/180→900/off defaults,192.168 applicability and30min/90s consequence.
