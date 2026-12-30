@@ -9,7 +9,8 @@ observed progress record, not a declaration that STREAMLINE is complete.
   is 797 → 349 lines, a reduction of 448 lines (about 56%).
 - Base spec: 940 → 922; only initial rationale cuts, not a substantial rewrite.
 - Google/Hermes: 505 → 489; Google/OpenClaw: 460 → 463; Signal: 434 → 451.
-  Navigation and correctness improved, but overall add-on prose did not shrink.
+  Discord README: 112 → 137; TESTS: 169 → 177. Navigation/correctness
+  improved, but overall add-on prose did not shrink.
 - Across the 23 changed files, relative file links and Git whitespace pass.
 - No bootstrap, scripts, verifier or Lima/runtime logic changed.
 - Owner STATUS, ops-split and todo remain intact. Protected personality gets
@@ -44,8 +45,18 @@ isolated staged doctor command consistency and owner recovery warning.
 - Template bleed audit beyond the corrected Discord comment/earlier ID fix.
 - Applicable gotchas review under its own expiry rule; no clean-build expiry
   evidence was produced in this prose pass, so none is inferred.
+- Fresh-reader test: separately verify prerequisites, human tasks, commands
+  and danger points using README and its current links, as step 9 requests.
+- Google/Hermes Drive exposed-command versus credential deletion authority
+  remains explicitly open; a reading-path warning is not disposition.
 - Final independent coverage acceptance and explicit disposition of all findings.
 
 No retirement or owner-file relocation was approved or performed. Script/comment
 work remains outside the applied changes; runtime acceptance requires separate
 owner authorization. Independent merged-documentation audit is in progress.
+
+## Next-work order
+
+Resolve/propose the staged Google/OpenClaw draft contradiction first; then
+condense the base spec with its imperative ledger; then normalize the larger
+Google/Signal guides. Reviewer-confirmed static counts do not settle contracts.
