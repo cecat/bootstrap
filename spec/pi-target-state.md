@@ -16,11 +16,9 @@ requirement, and report the exact discrepancy and evidence in your summary.
 
 ## Rules
 
-1. **Never weaken the sandbox.** The agents may reach the public web; what
-   the sandbox denies is the private network around them — this host, its
-   other services, the LAN — because that is where an agent could damage
-   the infrastructure it runs on. If something is blocked, report it. Do
-   not run `agent-egress unlock`, edit iptables, or edit the allowlist.
+1. **Never weaken the sandbox.** Public web is allowed; the host, its other
+   services and private LAN are denied. Report blocks; never run
+   `agent-egress unlock` or edit iptables/allowlists.
 
    **You have `sudo` while you build; the agents will not have it
    afterwards.** The lockdown applies to your user and not to root, so
@@ -31,10 +29,9 @@ requirement, and report the exact discrepancy and evidence in your summary.
    squid's access log). Nothing you build may need root to *run*: once
    this build is locked the agent user has no `sudo` at all.
 
-2. **Never let a bot be reachable without an allowlist.** A live agent has
-   shell access and no permission prompts, and Telegram delivers a
-   stranger's DM straight to it. `api.telegram.org` is itself allowlisted,
-   so a reached agent can read your config and send credentials back out.
+2. **Never let a bot be reachable without an allowlist.** Agents have shell access
+   without permission prompts; Telegram can deliver strangers' DMs and
+   carry stolen credentials out through its allowed API.
 
    Order matters: restrict first, enable last. `openclaw channels add`
    leaves the channel enabled with no `allowFrom`, so disable it
@@ -43,11 +40,10 @@ requirement, and report the exact discrepancy and evidence in your summary.
    from the moment the gateway starts, so its `TELEGRAM_ALLOWED_USERS` must
    be set *before* first start.
 
-3. **Never run a command that does not exit.** No `tail -f`, no `watch`, no
-   `journalctl -f`, no interactive prompt. You have no terminal to interrupt
-   one from: it blocks until your whole turn is killed, and the work in
-   progress is lost. To see a log, read the file. To watch a long command,
-   run it with `timeout` and read its output afterwards.
+3. **Never run a command that does not exit.** No `tail -f`, `watch`,
+   `journalctl -f` or prompts: nothing can interrupt them, so the turn is
+   killed and its work lost. Read log files; use `timeout` for long commands
+   and inspect output.
 
 4. **Never pipe an installer into a shell.** Download to
    `~/agent-bootstrap/installers/`, record the SHA256, execute the saved file.
@@ -57,15 +53,12 @@ requirement, and report the exact discrepancy and evidence in your summary.
    referenced through systemd `EnvironmentFile=` or the agent's own
    SecretRef mechanism. Print variable names, never values.
 
-6. **Report only what you verified — including failures.** "Installed"
-   means a command exited zero and you are quoting its output. Before
-   writing "blocked" or "unsupported", run the command that shows it. "I did
-   not check" is an acceptable thing to write; a diagnosis you did not make
-   is not.
+6. **Report verified evidence, including failures.** "Installed" requires
+   exit zero and quoted output; "blocked/unsupported" requires the showing
+   command. Say "not checked" rather than inventing a diagnosis.
 
-7. **No placeholders described as done.** If you cannot work out how to
-   configure something, say so and stop. A log line claiming an action, over
-   code that does not perform it, is the same offence.
+7. **No placeholders reported as done.** If configuration cannot be resolved,
+   report and stop. Logs claiming actions absent from code are not evidence.
 
 ---
 
@@ -174,25 +167,20 @@ with a token gateway and a daemon, running as a systemd **user** service.
 
 - Provider id must be exactly **`argo-gateway`**, pointed at `VM_BASE_URL`,
   with `CREDENTIAL` as the API key. `verify.sh` asserts this id.
-- The first agent displays the name in `OPENCLAW_AGENT_NAME`; any
-  `OPENCLAW_AGENT_<n>_NAME` adds another to the same gateway (see "More
-  OpenClaw agents" below). For the first, onboard
-  picks the **id** itself and ignores your env, and there is no rename —
-  `openclaw agents` offers add/delete/set-identity only. So do not try to
-  change the id or add another agent to get the first one's name: set the
-  *identity*, then read it back from `openclaw agents list`. Derive any
-  path you need (the SOUL.md directory) from that output rather than
-  assuming what the id will be.
+- First agent: use `OPENCLAW_AGENT_NAME` for display identity. Onboarding
+  chooses its id and offers no rename (add/delete/set-identity only); do not
+  add a replacement agent. Set identity and read back `openclaw agents list`.
+  Derive workspace/SOUL paths from that output, never an assumed id.
+  Extra `OPENCLAW_AGENT_<n>_NAME` agents share this gateway (see below).
 - `onboard` writes the gateway token and apiKey into `openclaw.json` as
   plaintext. Migrate both to env SecretRefs (`openclaw secrets apply`).
   `openclaw secrets audit --check` must report `plaintext=0` **and
   `unresolved=0`** from a clean login shell. Quote that line.
-- **Onboard once.** Every extra `openclaw onboard` leaves another
-  inactive `argo-gateway:setup-*` auth profile holding the key in
-  plaintext, and the audit counts each one. Guard on the agent existing.
-  If any are there, `openclaw models auth list` shows them and
-  `openclaw models auth logout <profileId> --yes` removes one without a
-  TTY — `secrets configure` is interactive and is not the way.
+- **Onboard once**, guarded on agent existence. Repeated onboarding leaves
+  plaintext `argo-gateway:setup-*` profiles counted by the audit. Inspect with
+  `openclaw models auth list`; remove with
+  `openclaw models auth logout <profileId> --yes`, not interactive
+  `secrets configure`.
 - Reference the gateway token as an env SecretRef to
   `OPENCLAW_GATEWAY_TOKEN`, the name `agents.env` already carries. A
   second name for the same token makes `openclaw doctor` report a
@@ -240,42 +228,30 @@ A rejected summary leaves history uncompacted — and under the configured
 false**. That is the same warning loop Hermes produced; it is worth
 avoiding once rather than diagnosing twice.
 
-**Memory indexing needs a provider that exists, and the gateway has one.**
-`memory.search.provider` unset means OpenAI embeddings, and there is no
-OpenAI key here — so indexing stops while the `session-memory` hook keeps
-writing memory files. The agent accumulates memories it can never search
-and appears, over weeks, to forget things it was told. Nothing errors.
+**Memory indexing:** unset `memory.search.provider` selects OpenAI embeddings
+without a key, while `session-memory` still writes files. The agent accumulates
+unsearchable memories and appears over weeks to forget what it was told,
+without errors. Configure the
+`openai-compatible` provider (generic `/v1/embeddings`) at `$VM_BASE_URL/v1`
+with `CREDENTIAL`. Resolve exact keys from installed config/vendor memory
+reference; follow software and report discrepancies rather than guess.
 
-Point it at the same gateway everything else uses. Measured 2026-11-12:
-`POST $VM_BASE_URL/v1/embeddings` with `argo:text-embedding-3-small`
-returns a 1536-dimension vector. `ada-002` and `3-large` are listed too.
+Measured 2026-11-12: `argo:text-embedding-3-small` returns a 1536-dimension
+vector from `POST $VM_BASE_URL/v1/embeddings`; `ada-002` and `3-large` are
+also listed. Reindex once: `openclaw memory index --force --agent <id>`.
 
-Use the **`openai-compatible`** provider — the vendor describes it as the
-"Generic `/v1/embeddings` endpoint" — with the gateway's base URL
-(ending `/v1`, as everywhere else) and `CREDENTIAL` as the key. Work out
-the exact key names from `openclaw config` and the vendor's memory
-configuration reference rather than guessing; if what you find disagrees
-with this paragraph, trust the software and say so.
+**Check nightly dreaming by status, not enabled config.** `memory-core`
+manages its 03:00 consolidation job promoting entries to `MEMORY.md`; delivery
+is "not requested", so failure can be silent while doctor reports enabled.
 
-Then reindex once: `openclaw memory index --force --agent <id>`.
+1. Inspect `openclaw automations list`.
+2. If the dreaming row is `error`, remove it with
+   `openclaw automations rm <id>`; memory-core recreates it within a minute.
+3. Confirm the new row with `openclaw automations run <id> --wait`.
 
-**Then check nightly dreaming separately.** `memory-core` runs a
-consolidation sweep at 03:00 that promotes short-term entries into
-`MEMORY.md`, auto-managing its own cron job. Its delivery is "not
-requested", so it fails in silence and `doctor` still calls it enabled.
-Check it by status, not by configuration:
-
-    openclaw automations list
-
-If the dreaming row shows `error`, **delete it** — `memory-core`
-recreates it within a minute, and a bad stored row is the known cause:
-
-    openclaw automations rm <id>
-
-Then confirm the fresh row runs clean with
-`openclaw automations run <id> --wait` rather than waiting for 3am.
-Its error text is `MCP_AUTHORIZATION_RETIRED`, which names neither
-memory nor MCP; do not go hunting through MCP configuration.
+A bad stored row is the known cause of `MCP_AUTHORIZATION_RETIRED` here;
+do not infer an MCP-config defect from that message. Keep this job distinct
+from the unwanted onboarding proactive-check row below.
 
 **Vendor defaults and final doctor (2026.12.x):**
 
@@ -373,10 +349,9 @@ its default provider and the user sees *"Your request was not
 processed"*. Keep `model.default` exactly `AGENT_MODEL`, `argo:` prefix
 included — do not shorten it to make a completion pass.
 
-Hermes resolves credentials from `~/.hermes/.env` **in preference to the
-environment**, so exporting a variable is not enough — the value has to be
-in that file. Work out which name the installed version reads, and prove it
-with a completion run with no `--api-key` flag.
+Credentials resolve from `~/.hermes/.env` before exported environment.
+Discover the installed variable name, put it in that file, and prove a
+completion without `--api-key`; an export alone is insufficient.
 
 Install the gateway service (`hermes gateway install`) when Telegram tokens
 are present. Its Telegram adapter needs three things: the
@@ -390,14 +365,9 @@ the adapter connected; a running service proves nothing.
     model.context_length: 1000000
     model.base_url: <VM_BASE_URL>/v1
 
-`base_url` is not optional and is the reason this keeps reverting.
-Hermes v0.23 renames the configured provider `argo-gateway` to the
-runtime name `custom` — the same renaming the `stale_timeout_seconds`
-note below describes — and before applying a pin it checks the
-configured route against the running one. With no `base_url` set that
-check compares provider *names*, `argo-gateway` never equals `custom`,
-so Hermes concludes the route changed and **silently discards the pin**.
-With a base URL present it compares URLs, which match.
+Hermes v0.23 maps configured `argo-gateway` to runtime `custom`.
+Without `base_url`, route comparison uses those unequal names and silently
+discards the pin; with it, matching URLs preserve the pin. Keep both keys.
 
 Measured 2026-12-04. Pinning alone logged:
 
@@ -473,57 +443,37 @@ never a length limit.
 widen it. `context_timeout_seconds` is the outer inactivity budget and
 must also increase. Ordinary upstream stale timeouts remain 90s.
 
-**Remove `compression.threshold_tokens` if it is set** — `hermes config
-unset compression.threshold_tokens`, then confirm it reads empty. An
-existing VM has 60000 in it from an earlier build, so this is a real
-removal and not just an omission. Earlier builds set 60000
-on the theory that summaries had to fit in a 4096-token output cap. That
-theory is wrong and the setting made things worse: `max_summary_tokens`
-is derived from the *context window*
-(`min(context_length × 0.05, 12000)`), not from the threshold, so
-lowering the threshold never shrank a summary — it only made compaction
-fire more often, and each attempt still hit the same timeout.
+**Remove `compression.threshold_tokens`:** run
+`hermes config unset compression.threshold_tokens` and confirm empty.
+Existing installs have 60000 from the mistaken 4096-output-cap theory;
+this requires removal, not omission. Summary size derives from the window
+(`min(context_length × 0.05, 12000)`), not the threshold. Lowering it only
+made compression fire more often without shortening summaries/timeouts.
 
 **Give the summary an output cap, or compression cannot work at all.**
 Set:
 
     auxiliary.compression.extra_body.max_tokens: 32000
 
-Without it this build ships a Hermes gateway that can never compress.
-Hermes deliberately sends **no** `max_tokens` on the summary call — its
-source says *"NO max_tokens: Anthropic/NIM wires forward it and a hard
-cap truncates summaries (thinking models burn it on reasoning)"* — on
-the assumption that omitting it means no limit. Here it means the
-opposite: argo-proxy applies a default **4096** when the client sends
-none, and thinking tokens are spent from that same 4096.
+Hermes omits summary `max_tokens`: its source says "NO max_tokens:
+Anthropic/NIM wires forward it and a hard cap truncates summaries
+(thinking models burn it on reasoning)". Argo-proxy instead defaults an
+omitted cap to **4096**, including reasoning; omission is not unlimited.
 
-Measured 2026-12-22, Hermes' own request shape (OpenAI path, streamed,
-no `max_tokens`): opus spent **4096 of 4096 on reasoning and returned
-zero characters**; haiku was cut off mid-summary. The agent then logs
-*"Summary model returned empty content … falling back to main model"*,
-and opus fails the same way — so each attempt burns two model calls and
-about 56s to produce nothing, then arms a cooldown (60s → 300s → 900s)
-during which the context grows unchecked. One session reached 640,000
-tokens this way.
+**Measured 2026-12-22, OpenAI streamed request without max_tokens:**
+- Opus spent 4096/4096 on reasoning, returned zero characters; Haiku truncated.
+- "Summary model returned empty content … falling back to main model"
+  caused two calls/~56s per failure, cooldown 60s → 300s → 900s, and one
+  session reached 640,000 tokens unchecked.
+- On a 522-message session, aux needed 21,115 output tokens (4,392 reasoning).
+  16000 truncated/fell back; **32000 completed alone in 90s**.
+- Hermes' observed `max_summary_tokens` ceiling (10,000 here) did not bind:
+  no request cap was sent and the summary used twice that budget.
 
-**32000, not less.** Measured the same day on a 522-message session:
-the aux model needed **21,115** output tokens (4,392 of them reasoning)
-to finish one summary. At 16000 it truncated and fell back to the main
-model; at 32000 it completed alone in 90s, no fallback. Hermes' own
-`max_summary_tokens` ceiling (10,000 here) does not bind, because it
-sends no `max_tokens` — the summary came back at twice it.
-
-`extra_body` is merged into the request body, which is the point:
-`_forwards_max_tokens()` does not forward a plain `max_tokens` on a
-custom OpenAI route, so setting it any other way is silently dropped.
-
-**Do not "fix" this by disabling thinking.** Anthropic's documentation
-is explicit that Opus 5.5 rejects disabled thinking with a 400.
-
-An earlier version of this file said this endpoint never imposed a 4096
-cap, citing an 8000-token request that completed. That request sent
-`max_tokens`; the compression path never does, which is exactly why the
-two observations disagreed for weeks.
+Use `extra_body`: it merges into the request, while `_forwards_max_tokens()`
+drops plain `max_tokens` on a custom OpenAI route. Do not disable thinking:
+Opus 5.5 rejects it with HTTP 400. The earlier contrary 8000-token experiment
+explicitly sent `max_tokens`, unlike compression; retain that distinction.
 
 **Declare the aux model's context window too.** Set it under *both*
 provider names, escaping the dots in the model id:
@@ -603,14 +553,10 @@ the same mistake as `model.default` without `model.provider`. Set
 left on `auto` it asks for Nous Portal at every gateway start and logs
 two warnings each time.
 
-**Prune ended sessions.** Set `sessions.auto_prune: true` with
-`sessions.retention_days: 90`. The vendor is blunt about the default:
-*"Without pruning, `state.db` grows without bound — multi-GB files within
-weeks were reported on gateway + cron installs."* That is exactly this
-build, on a VM with a finite disk. Only *ended* sessions are removed;
-live Telegram threads are untouched. Left alone, the first thing the user
-sees is the bot spontaneously asking about disk pruning over Telegram,
-which reads as a malfunction rather than a disk warning.
+**Prune ended sessions:** `sessions.auto_prune: true`,
+`sessions.retention_days: 90`; live Telegram threads remain untouched.
+Vendor evidence: unpruned `state.db` reached multi-GB within weeks on
+Gateway/cron installs. Otherwise the bot may ask about disk pruning on Telegram.
 
 **Pin an explicit stale timeout — under two names.** Set
 `providers.argo-gateway.stale_timeout_seconds: 90` **and**
@@ -631,33 +577,22 @@ alone, an upstream that accepts the connection and then goes quiet hangs
 a Telegram turn for up to thirty minutes instead of failing in ninety
 seconds. An explicit value is honoured even on a local endpoint.
 
-**Stop cron replaying missed slots.** Set `cron.catch_up_missed: false`.
-After any VM suspend, reboot or gateway restart, every schedule that came
-due while it was down fires once on return, each delivering to Telegram:
-a burst of stale briefs on a morning that should have had one. A job that
-genuinely wants a late run can ask for it per-job.
+**Disable missed-slot replay:** `cron.catch_up_missed: false` prevents
+one stale run per missed schedule after suspend/reboot/restart, delivered
+to Telegram. Jobs intentionally wanting late runs can opt in per-job.
 
-**Do not offer strangers a pairing code.** Set
-`unauthorized_dm_behavior: ignore`. The default (`pair`) sends an unknown
-Telegram user a one-time pairing code. Who may message this bot is the
-*only* access control on an agent that has shell access, a mailbox and
-the user's Drive; a pairing affordance is the wrong thing to hand out.
+**No stranger pairing:** `unauthorized_dm_behavior: ignore`, not default
+`pair`, which sends unknown Telegram users a one-time code. Sender access
+is the only access control on an agent with shell, mailbox and Drive capabilities.
 
-**Leave the curator alone, but know what it does.** Hermes' curator runs
-a deterministic pass that archives agent-written skills unused for 30
-days. Bundled skills are exempt, so the Google one is safe — but a skill
-the agent writes for itself will quietly disappear after a month. That is
-reasonable default behaviour and this build keeps it; it is recorded here
-so its disappearance is not mistaken for a fault.
+**Keep the curator default:** it archives agent-written skills unused
+for 30 days; bundled skills, including Google, are exempt. Report this
+expected disappearance rather than treating it as a fault.
 
-**Compact an idle thread before answering it.** Set
-`compression.idle_compact_after_seconds: 1800`. A conversation resumed
-after a gap otherwise re-reads its whole stale context before replying.
-There may be a second benefit — in-place compaction rebuilds the system
-prompt, which is where the `Current time:` line lives, so this *might*
-refresh the stale clock described above. That is an inference from the
-vendor's wording, not a documented promise: do not report it as fixed
-unless you measure it.
+**Compact idle context:** `compression.idle_compact_after_seconds: 1800`
+avoids rereading the entire stale thread on return. A rebuilt system prompt
+might refresh `Current time:`; that is inference, not a documented promise.
+Do not report clock refresh fixed without measurement.
 
 ### Pi's own provider
 
@@ -709,17 +644,12 @@ not the same place for the two of them:
 | Hermes | `$HERMES_HOME/SOUL.md`, normally `~/.hermes/SOUL.md` | slot #1 of its system prompt |
 | OpenClaw | `SOUL.md` **in the agent's workspace** | `openclaw config get agents.entries.<id>.workspace`, falling back to `agents.defaults.workspace` |
 
-**Do not invent a path for either, and do not put OpenClaw's under
-`~/.openclaw/agents/<id>/`.** That directory is state — `agent/` holds
-`openclaw-agent.sqlite`, plus `sessions/` and `recovery/` — and nothing
-there is ever loaded as identity.
-
-OpenClaw's workspace is a git repo it initialises itself, holding the whole
-bootstrap set: `AGENTS.md`, `IDENTITY.md`, `USER.md`, `MEMORY.md` and
-`SOUL.md`. Put the seed beside those. **Resolve the path from the config
-rather than assuming** `~/.openclaw/workspace` — a non-default agent gets
-`<stateDir>/workspace-<agentId>`. Every OpenClaw agent gets its own seed,
-under its own name, in its own workspace.
+**Resolve paths, never invent them.** `~/.openclaw/agents/<id>/` is state:
+`agent/` holds `openclaw-agent.sqlite`, with `sessions/` and `recovery/`;
+it is not loaded as identity. OpenClaw initializes its workspace as a git
+repo with AGENTS/IDENTITY/USER/MEMORY/SOUL files; put each agent's seed there,
+under its own name. Non-default workspaces may be
+`<stateDir>/workspace-<agentId>`, not `~/.openclaw/workspace`.
 
 These are seeds: once written, the file belongs to the agent and its user,
 and your script must never touch it again.
@@ -735,16 +665,11 @@ wrote.** For OpenClaw, `openclaw doctor` reports per-file raw and injected
 character counts for `SOUL.md`. A file you created that reports nothing
 injected is in the wrong place — say so instead of reporting success.
 
-**The seed must tell the agent where it lives**, because the agent is the
-only one who edits it afterwards and both products offer a plausible wrong
-answer.
-
-For Hermes the decoy is `~/SOUL.md` — the obvious guess, which agents
-have made more than once. A file there looks right, is never loaded, and
-then blocks its own rewrite: Hermes refuses to overwrite a file the task
-has not read in full. For OpenClaw the decoy is
-`~/.openclaw/agents/<id>/SOUL.md`. Write the absolute path into the seed
-so neither the agent nor a future supervisor has to infer it.
+**Write the seed's absolute live path into it.** Hermes' decoy `~/SOUL.md`
+has repeatedly looked plausible but is never loaded; it can also block
+rewrites because Hermes requires a full prior read. OpenClaw's decoy is
+`~/.openclaw/agents/<id>/SOUL.md`. Neither agent nor supervisor should infer
+identity from a plausible filename.
 
 ```markdown
 # SOUL
@@ -785,28 +710,16 @@ You are NAME, a personal assistant running in a sandboxed VM.
 - This file is yours. If the user asks you to change how you behave, edit it.
 ```
 
-Substitute four placeholders as you write each file: `NAME` from
-`agents.env`, and `ABSOLUTE_PATH_TO_THIS_FILE` with the real path of the
-file you are writing — `/home/<user>/.hermes/SOUL.md` for Hermes, and for
-OpenClaw the **resolved workspace** path, normally
-`/home/<user>/.openclaw/workspace/SOUL.md`. Expand it; never a `~`, and
-never a path you have not resolved from the config. A `~` is a path the
-agent cannot act on reliably, and a guessed one is worse: it is the exact
-line that told an agent its identity lived somewhere nothing reads.
+Substitute all four placeholders: `NAME` from `agents.env`, the resolved
+`ABSOLUTE_PATH_TO_THIS_FILE`, `YOUR_AGENT_DIR` and `OTHER_AGENT_DIR`.
+Use expanded `/home/<user>/...` paths, never `~` or guesses. Hermes uses
+`.hermes` as its tree and `.openclaw` as the other; OpenClaw reverses them.
+Its SOUL path is the resolved workspace; Hermes' is its resolved home.
 
-`YOUR_AGENT_DIR` and `OTHER_AGENT_DIR` are the two agents' trees,
-expanded the same way and **swapped between the two files**: Hermes gets
-`/home/<user>/.hermes` as its own and `/home/<user>/.openclaw` as the
-other; OpenClaw gets them the other way round.
-
-That pair of lines is the only thing keeping each agent out of the
-other's credentials. Both run as the same Unix user, so 0600 protects
-nothing between them — a token file one agent reads from the other's tree
-works perfectly well, because a token is all Google or Telegram ever
-checks. This is a convention and not a boundary, and it is written in the
-one file the agent actually reads. Enforcing it properly would mean a
-second Unix user or a second VM; neither is in this build, so do not
-imply the separation is stronger than it is.
+The tree convention prevents credential mixing, **not enforced isolation**:
+0600 cannot separate agents sharing one Unix user, and a copied Google or
+Telegram token still works. Enforced separation would require another Unix
+user or VM, neither part of this build. Do not imply a stronger boundary.
 
 ### Telegram channels
 
