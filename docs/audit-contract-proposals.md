@@ -26,3 +26,18 @@ are made by this document. These questions prevent claiming full reconciliation.
 These are reviewable follow-ups, not evidence of runtime defects or waived
 requirements. No scheduler, credentials, other agent tree or runtime state
 was inspected. Charlie approves consequential behavior/contract changes.
+
+## Review-supported narrow proposals
+
+Gandalf advises the supervisor and Pi retry rules are separate layers; an
+AGENTS clarification and Discord example-roster mapping now make that
+explicit without rewriting staged stopping rules or test rows.
+
+The serving installation's `openclaw doctor --help` confirms `--deep`
+("Scan system services for extra gateway installs"). No doctor run occurred.
+Propose adding it to the two staged commands in an isolated spec-only commit
+for Charlie's approval, not altering verifier assertions.
+
+For protected personality evidence, propose appending only:
+"Rebuild is the owner's decision; it destroys each agent's memory and skills."
+Do not replace the existing named/path incident evidence or execute a rebuild.

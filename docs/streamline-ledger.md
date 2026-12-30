@@ -270,3 +270,11 @@ Gmail statement now matches install.sh: no is readonly (no draft/send); yes
 can draft and send, with human-approval restraint not grant enforcement.
 Reviewer-only Google-policy sentence removed. Second review part/proposal
 coverage and corrected-head review remain pending.
+
+### Remaining audit clarification
+
+Gandalf distinguishes supervisor/Pi retry layers; AGENTS now states that
+separation. Discord TESTS gains example-roster mapping and corrected count,
+with all existing rows intact. Installed doctor help supports --deep; isolated
+staged-command correction remains proposed, not applied. Protected personality
+warning remains an owner-review proposal. Full reconciliation not claimed.
