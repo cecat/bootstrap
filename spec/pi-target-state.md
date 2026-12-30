@@ -812,8 +812,12 @@ Leave the primary model alone.
 - **OpenClaw:** a provider for the vLLM endpoint (the docs have a vLLM
   provider page; read it, and declare the model's real context window,
   131072, rather than letting it guess), then add that model to
-  `agents.defaults.model.fallbacks` (`openclaw models fallbacks add`).
-  Prove the provider answers one completion.
+  `agents.defaults.model.fallbacks` (`openclaw models fallbacks add`) for
+  agents using the shared default. Explicit per-agent primary selections do
+  not inherit that chain: preserve each selected primary in its model object
+  and set that object's own `fallbacks` when fallback is requested. Confirm
+  effective selection/chain for every agent from the installed-version docs.
+  Prove the provider answers one completion; that alone does not prove a switch.
 
 The fallback model's context is 131k against the primary's 1M. Say what
 each agent does when a session larger than that fails over, from the
