@@ -149,6 +149,17 @@ failure here looks like a network fault.
 **Verified means a completion.** `/health`, `doctor` and `/v1/models` all
 answer 200 against a dead upstream.
 
+## Unresolved compatibility questions
+
+The supervisor must reconcile supported-version evidence before declaring
+these contracts validated: Hermes per-agent model override versus the
+`AGENT_MODEL` wording below; model-specific windows versus unconditional
+1M examples; pin warning / `(config)` / `(pinned)` expectations; OpenClaw
+compaction-model schema; strict per-agent models versus default fallbacks;
+and token validation without exposing tokens in process arguments.
+Preserve the selected-model inheritance contract and actual-runtime evidence.
+Do not silently waive a setting, fabricate success or change a checker to agree.
+
 ## What to build
 
 ### Both agents: the clock
@@ -277,8 +288,7 @@ Then confirm the fresh row runs clean with
 Its error text is `MCP_AUTHORIZATION_RETIRED`, which names neither
 memory nor MCP; do not go hunting through MCP configuration.
 
-**Two vendor defaults that `openclaw doctor` (2026.12.x) flags**, both
-fixed the way the vendor's own text says:
+**Vendor defaults and final doctor (2026.12.x):**
 
 - `openclaw config set browser.extensionRelay.allowLegacyAuth false`.
   The default is `true` "for one migration window" for old Chrome
@@ -431,10 +441,7 @@ rejected by the *upstream* with `prompt is too long: 1240096 tokens >
 1000000 maximum`. The ceiling is 1,000,000 and the model uses the whole
 of it.
 
-This has been rediscovered three or four times because it was recorded
-as an open question in `todo.md` rather than as a setting here. A value
-only in `todo.md` is not applied by anything; the next build guesses
-again. That is what this paragraph is for.
+Keep the pin in this build contract: a value only in `todo.md` is not applied.
 
 `model.context_length` is the highest-priority entry in Hermes'
 resolution chain and always wins over provider metadata. Hermes labels
@@ -463,23 +470,19 @@ finishes. 143 chunks all arrived at 12.2s; on a larger summary, 243
 chunks all at 17.1s. A real streaming endpoint sends the first token in
 under a second. Nothing reaches Hermes until the whole summary is done.
 
-Hermes streams every compression call and watches for a *substantive*
-event to re-arm a progress window. Against a buffering proxy there are
-no events — only silence, then everything. When a long summary takes
-longer than the window, Hermes cancels the stream mid-flight and reports
-what it has as `finish_reason=length`. The user gets "the summary was
-truncated: generation hit the output token cap" when no cap was hit and
-nothing was truncated: the connection was cut.
+Hermes re-arms compression progress on substantive streaming events.
+A buffering proxy supplies none until completion, so the progress timeout
+can cut the connection and misleadingly report `finish_reason=length` /
+"the summary was truncated: generation hit the output token cap".
 
 The telemetry is unmistakable once read. Every failed attempt on this
 deployment took the same ~52 seconds — 52553, 52463, 52690, 52278 ms —
 while the successes finished in 14s. Identical durations are a timeout,
 never a length limit.
 
-Defaults, and why each key is needed: `no_progress_timeout` is 60s when
-unset and is the actual gap that bites — *raising `timeout` alone does
-not widen it*. `context_timeout_seconds` is the host's outer inactivity
-budget and silently cuts anything larger, so it has to move too.
+`no_progress_timeout` defaults to 60s; raising `timeout` alone does not
+widen it. `context_timeout_seconds` is the outer inactivity budget and
+must also increase. Ordinary upstream stale timeouts remain 90s.
 
 **Remove `compression.threshold_tokens` if it is set** — `hermes config
 unset compression.threshold_tokens`, then confirm it reads empty. An
@@ -563,11 +566,9 @@ output tokens within the 128000-token context"*. When a new model or
 component is added here, declare its window before trusting anything
 that reads one.
 
-The model override is the other half: compression is mechanical work
-that otherwise runs on the main Opus model, slowly and expensively, for
-no benefit. Confirm `AGENT_AUX_MODEL` with a real completion, not
-`/v1/models`; if it does not complete, say so and stop rather than
-substituting another.
+Compression is mechanical work: use `AGENT_AUX_MODEL`, verified by a
+real completion rather than `/v1/models`. If it fails, report and stop;
+do not silently substitute another model.
 
 Note what this does **not** change: `providers.*.stale_timeout_seconds`
 stays at 90. That value bounds a silent *upstream* and exists to stop a
@@ -583,9 +584,8 @@ was not the only mechanical task defaulting to Opus:
                                            shell command
     auxiliary.approval.timeout: 60         30s is tight through a proxy
 
-None of these fail visibly. They are slow and expensive, and the approval
-classifier timing out silently falls through on a path that exists to
-gate shell commands.
+These defaults fail quietly; an approval-classifier timeout can fall through
+on the path intended to gate shell commands.
 
 **The memory review is not one of them. Leave it on the main model.**
 `auxiliary.background_review` is the fork that saves a memory or a skill

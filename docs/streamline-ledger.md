@@ -132,3 +132,17 @@ unchanged at this entry-point review commit; its later mapping remains required.
 - Clock: exact timezone keys and once-per-session stale-clock caution remain;
   redundant explanation shortened without removing named/dated evidence.
 - No model/schema setting or runtime check changed in this initial prose pass.
+
+### Additional preservation review findings
+
+Read-only helper completed a whole-spec mapping. Remaining compatibility
+questions are explicit in the spec and this ledger: Hermes selected-model
+overrides, model-specific windows, contradictory warning labels, OpenClaw
+compaction schema, strict-model fallback semantics, token-in-argv validation,
+Telegram preflight versus Pi's skip behavior, multi-agent seed wording and
+shell-versus-service proxy routing. They are not verified defects.
+
+Hermes prose reductions preserve every exact setting, named/dated evidence
+and compression/upstream timeout distinction. OpenClaw's stale count header
+is corrected without changing any bullet or behavior. The spec remains
+self-contained and staging scripts are unchanged.
