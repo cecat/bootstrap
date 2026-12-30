@@ -9,8 +9,8 @@ running system. Put every change in the script and run the script; do not
 configure anything by typing ad hoc commands.
 
 Read the tool's documentation for unspecified details. If the installed
-version contradicts this contract, report the exact discrepancy and evidence;
-do not silently drop a requirement or claim an unverified setting works.
+version contradicts this file, follow the software, keep every other
+requirement, and report the exact discrepancy and evidence in your summary.
 
 ---
 
@@ -148,17 +148,6 @@ failure here looks like a network fault.
 
 **Verified means a completion.** `/health`, `doctor` and `/v1/models` all
 answer 200 against a dead upstream.
-
-## Unresolved compatibility questions
-
-The supervisor must reconcile supported-version evidence before declaring
-these contracts validated: Hermes per-agent model override versus the
-`AGENT_MODEL` wording below; model-specific windows versus unconditional
-1M examples; pin warning / `(config)` / `(pinned)` expectations; OpenClaw
-compaction-model schema; strict per-agent models versus default fallbacks;
-and token validation without exposing tokens in process arguments.
-Preserve the selected-model inheritance contract and actual-runtime evidence.
-Do not silently waive a setting, fabricate success or change a checker to agree.
 
 ## What to build
 

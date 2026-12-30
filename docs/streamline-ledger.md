@@ -136,7 +136,7 @@ unchanged at this entry-point review commit; its later mapping remains required.
 ### Additional preservation review findings
 
 Read-only helper completed a whole-spec mapping. Remaining compatibility
-questions are explicit in the spec and this ledger: Hermes selected-model
+questions remain in this supervisor ledger, not Pi's staged contract: Hermes selected-model
 overrides, model-specific windows, contradictory warning labels, OpenClaw
 compaction schema, strict-model fallback semantics, token-in-argv validation,
 Telegram preflight versus Pi's skip behavior, multi-agent seed wording and
@@ -162,3 +162,24 @@ the supervisor stop/VM-repair denial intact. Replaced two full instruction
 snapshots with selective `docs/baseline-evidence.md`, retaining dates, named
 incidents, historical tallies and immutable baseline source links.
 The third review part and final-head sign-off remain pending.
+
+### Final preservation review — 2026-12-30
+
+Gandalf reviewed `a6b6728` and signed off README, AGENTS and selective
+evidence; all earlier entry-point findings are fixed. He compared spec
+setting names/numbers and reported none dropped. His two required spec
+corrections are applied: restore follow-software/report-conflict behavior
+and remove supervisor-only questions from Pi's staged file. Further spec
+reduction is deferred, as accepted for this checkpoint. No runtime tests run.
+
+## Unresolved compatibility questions
+
+The supervisor must reconcile supported-version evidence before declaring
+these contracts validated: Hermes per-agent model override versus the
+`AGENT_MODEL` wording below; model-specific windows versus unconditional
+1M examples; pin warning / `(config)` / `(pinned)` expectations; OpenClaw
+compaction-model schema; strict per-agent models versus default fallbacks;
+and token validation without exposing tokens in process arguments.
+Preserve the selected-model inheritance contract and actual-runtime evidence.
+Do not silently waive a setting, fabricate success or change a checker to agree.
+
