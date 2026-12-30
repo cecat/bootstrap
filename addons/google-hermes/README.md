@@ -277,39 +277,23 @@ and historical 39-of-69 versus 33-findings evidence.
 
 ## What this installs
 
-Nothing, in the sense that matters: the Google integration is **Hermes' own
-bundled `google-workspace` skill**, which ships with Hermes and is seeded
-into every profile. This add-on is the wiring around it — host-side
-consent, getting the credentials into the VM, the two settings the sandbox
-needs, and the checks.
+Hermes already ships and seeds `google-workspace` into every profile.
+This add-on supplies host consent, credential placement, sandbox settings
+and checks, not a parallel runtime integration.
 
-That is a deliberate change of direction. Until 2026-11-08 this add-on
-installed a third-party MCP server (`workspace-mcp`) instead, pinned to one
-version, in a venv of its own. It worked, but it was a parallel stack: the
-agent never found it by name, the vendor's own path kept improving without
-us, and the first scheduled cron job failed because the agent reached for
-the bundled skill — the obvious thing — and found no credentials where that
-skill looks for them.
+Until 2026-11-08 it used pinned third-party `workspace-mcp` in a separate
+venv. The agent did not discover that stack; its first scheduled cron job
+selected the bundled skill and found no credentials. The bundled path is
+what Hermes documents, `hermes skills list` shows and the agent finds
+unprompted; upstream maintains the integration.
 
-The bundled skill is what Hermes documents, what `hermes skills list`
-shows, and what the agent reaches for unprompted. Using it means upstream
-maintains the Google plumbing and we maintain almost nothing.
-
-### What we still own, and why
-
-**One host-side consent script**, `auth/google-oauth.py`. The skill ships
-its own (`setup.py --auth-url` / `--auth-code`), and we do not use it for
-the consent step, for two reasons.
-
-It redirects to `http://localhost:1`, where nothing listens — the browser
-is *expected* to fail, and you copy the authorization code out of the URL
-bar by hand. This add-on instead uses a loopback listener with PKCE and
-captures the code itself, avoiding a ~400-character URL handoff. Do not
-classify every failed-loopback/manual-URL flow as deprecated OOB: the
-OpenClaw add-on uses a separate documented mechanism.
-
-It runs **once**, on the host, and contributes nothing to the runtime. The
-skill's own `setup.py --check` and `--check-live` are used unchanged.
+We retain host `auth/google-oauth.py` for consent. The skill's
+`setup.py --auth-url` / `--auth-code` redirects to `http://localhost:1`
+without a listener, requiring a code copied from the failed URL. Our PKCE
+loopback listener captures it, avoiding a ~400-character handoff, and adds
+nothing to runtime. This is not a claim all failed-loopback/manual-URL
+flows are deprecated OOB; OpenClaw uses a separate documented mechanism.
+The skill's `setup.py --check` and `--check-live` remain unchanged.
 
 ## What the agent can do
 

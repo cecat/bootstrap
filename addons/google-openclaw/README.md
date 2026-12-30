@@ -37,63 +37,28 @@ you three times, for the three things no script can do:
 Everything else — pushing config, Pi building, and the reading of what Pi
 claims against what the checks measure — is the agent's.
 
-## This is not the Hermes add-on with a switch
+## Separate identity and consent mechanism
 
-There are two Google add-ons and they share almost nothing:
-
-| | `google-hermes` | `google-openclaw` (this one) |
+| | Hermes add-on | OpenClaw add-on |
 |---|---|---|
-| Serves | the Hermes agent | the OpenClaw agent |
-| Mechanism | Hermes' own **bundled skill** | **`gog`**, a CLI from the OpenClaw project |
-| Credentials | files under `~/.hermes/` | an encrypted keyring |
-| Consent | on your machine | **inside the VM** |
-| Forms | not supported | **supported** |
+| Integration | bundled skill | vendor `gog` CLI/MCP |
+| Credentials | files under `~/.hermes/` | encrypted keyring |
+| Consent | host Python listener at `127.0.0.1:8731` | `gog` inside VM, no listener |
+| Browser return | SSH tunnel to listener | failed-loopback URL returned through files |
+| Forms | unsupported | supported |
 
-These are separate vendor mechanisms, not one credential flow with a
-switch. Keep their installation, consent and recovery contracts distinct.
+Keep these installation, consent and recovery flows separate. For Hermes,
+use `addons/google-hermes/`. Run commands on the VM host; the human opens
+the URL in a browser elsewhere. Here `gog` reserves a loopback port but
+nothing listens: the browser redirect fails intentionally, and two long
+strings move through `config/` files. **No SSH tunnel is needed or useful.**
 
-If you want Google for **Hermes**, you are in the wrong directory — see
-`addons/google-hermes/`.
-
-## What a separate account does and does not buy you
-
-Use a **dedicated Google account** for the agent. Two real benefits: the
-agent's files stay out of your personal Drive, and mail it sends comes from
-the agent rather than from you.
-
-**It does not isolate the two agents from each other.** Both run as the
-same user inside one VM, so each can read the other's credentials off the
-filesystem. OpenClaw's own documentation is blunt about this: an agent that
-can run shell commands *"can still run external clients or read host files
-that are visible to the execution user."*
-
-What separate accounts give you is a separate identity, separate quotas, a
-clean audit trail, and the ability to revoke one without touching the
-other. Real containment would need a second Unix user or a second VM —
-that is a change to the base build, not to an add-on, and it is recorded in
-`todo.md`.
-
-## Which machine runs what
-
-**Run add-on commands on the VM host; the human opens the consent URL in
-a browser elsewhere. No SSH tunnel is needed.** The table below explains
-why this differs from the Hermes listener flow.
-
-| | Hermes add-on | This add-on |
-|---|---|---|
-| Where consent runs | on the **host**, in a Python script | **inside the VM**, in `gog` |
-| What waits for the browser | a real listener on `127.0.0.1:8731` | nothing listens at all |
-| Tunnel needed? | **yes** — your browser must reach that listener | **no** |
-| How the code gets back | the listener catches it | you copy the failed URL into a file |
-
-The Hermes flow opens a genuine loopback server to catch Google's
-redirect, so a browser on your laptop has to reach a port on the host —
-hence `ssh -L`. `gog` instead reserves a loopback port number, lets the
-redirect fail, and reads the authorisation code out of the URL you paste
-back. Nothing listens, so there is nothing to tunnel to.
-
-The cost of that simplicity is the copy-paste step: two long strings move
-through files in `config/` rather than over a socket.
+Use a dedicated account for separate Drive files, sender identity, quotas,
+audit trail and independent revocation. It is **not containment**: agents
+share one VM user and can read each other's credentials. OpenClaw warns
+shell-capable agents "can still run external clients or read host files
+that are visible to the execution user." Enforced separation needs a
+second user or VM, a base-build change recorded in `todo.md`.
 
 ## The steps
 

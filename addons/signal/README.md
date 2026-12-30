@@ -17,59 +17,28 @@ Telegram. Telegram stays exactly as it is.
 > and come back when `./verify/verify.sh` reports no failures. If the base
 > is not finished and verifying, `install` below refuses to run.
 
-## What you are getting, and the one thing to decide first
+## Choose the identity
 
-Both agents' vendors already ship Signal support — Hermes has a bundled
-Signal platform adapter, OpenClaw has an official Signal channel plugin.
-Both drive the same thing underneath: **signal-cli**, which joins your
-Signal account as a linked device, the way Signal Desktop does. This
-add-on installs signal-cli, links it, and wires the adapters to it.
+Hermes' bundled adapter and OpenClaw's official plugin use **signal-cli**
+as a linked device, like Signal Desktop. Signal has no bots or free second
+identity: each account is a phone number.
 
-The decision that shapes everything else is **how you want to reach the
-agent**, because Signal, unlike Telegram, has no bots and no free second
-identity. An account is a phone number.
+- **Note to Self (`note-to-self`, Hermes only, recommended):** link your own
+  account and message yourself. Hermes replies in the same thread with
+  echo-protection. No second SIM, captcha or purchase; one phone QR scan.
+  Replies are sent as you on every linked device, including your scratchpad.
+  OpenClaw ignores self-messages and has no equivalent.
+- **Dedicated identity (`dedicated`):** message the agent's own contact.
+  Required for OpenClaw or both agents. Each number must already run Signal
+  on a phone (old handset, prepaid or dual-SIM number). VoIP acceptance is
+  undocumented and inconsistent; try it only with a real-SIM fallback.
 
-### Option A — Note to Self (recommended; costs nothing)
-
-Link signal-cli to **your own** Signal account, then talk to the agent by
-**messaging yourself**. Hermes supports this as a documented feature: it
-reads your Note-to-Self messages and replies in the same thread, with
-echo-protection so it does not answer its own messages.
-
-- No second phone number, no new SIM, no captcha, nothing to buy.
-- One QR scan from the phone you already have.
-- **Hermes only.** OpenClaw deliberately ignores your own messages and has
-  no equivalent.
-- The trade-off: the agent shares your Signal identity. Its replies are
-  sent *as you* and appear in your Note to Self thread on **every device
-  you own**. If you use that thread as a scratchpad, you will notice.
-
-### Option B — a dedicated number
-
-The agent gets its own number and its own identity, and you message it like
-any other contact.
-
-- Required for OpenClaw, and required if you want **both** agents on Signal.
-- Needs a second number that already has Signal running on a phone — an old
-  handset, a cheap prepaid SIM, or a second number on a dual-SIM phone.
-- On VoIP numbers (Google Voice, Twilio, TextNow): Signal publishes no
-  policy and its anti-abuse behaviour is deliberately opaque. Some work,
-  some are refused. Treat it as try-it-and-see with a real SIM as the
-  fallback.
-
-Set your choice as `SIGNAL_MODE` in `config/signal.env`. Start with A
-unless you have a reason not to; switching later is one unlink and one
-re-link.
-
-### Why both agents cannot share one number
-
-Signal delivers every message to **every** linked device — that is what
-linked devices are for. Two agents on one account would both see every
-message and both reply, and two agents with shell access may end up
-answering each other. There is no per-device addressing to separate them
-with. So two agents on Signal means two numbers. Hermes' own
-troubleshooting guide says the same thing: *"Duplicate messages — ensure
-only one signal-cli instance is listening on your phone number."*
+Set `SIGNAL_MODE` in `config/signal.env`; switching requires unlink/re-link.
+Both agents need two distinct numbers: every linked device receives every
+account message, so sharing creates duplicate replies and possible agent
+loops. No per-device addressing exists. Hermes' troubleshooting likewise
+says "Duplicate messages — ensure only one signal-cli instance is listening
+on your phone number."
 
 ## The steps
 
