@@ -22,7 +22,6 @@ not claims that the running system satisfies them.
 | Same-uid conventions are not enforced agent isolation | Base spec Personality, README sandbox, personality | Explicit concise isolation limits near architecture/identity guidance | Retain distinction between credentials, conventions and containment |
 | Three homes; separate Skill-Share; owner records preserved | repo-boundaries | Authority map and plan; no importing deployment jobs/ground rules into base | File classification, owner approval before moves/deletion |
 | Historical names are evidence, real template IDs/dependencies are bleed | repo-boundaries, docs/gotchas.md, addons/discord/LIMITATIONS.md, addons/discord/PLAN.md, addons/discord/DESIGN-REVIEW.md, docs/personality.md | Preserve named evidence; audit templates for functional values | Tracked template/source review, without exposing owner config |
-
 | Do not reach into the VM; fix the spec or script and re-run only when authorized | repo-boundaries, AGENTS | Supervisor workflow; no hand-repaired VM | Static source review only; no runtime authorization in this pass |
 | Never commit or print a value from config/; on a leak, rotate rather than redact | repo-boundaries | Secret handling and incident response; rotation needs authorized action, not prose redaction | Read tracked examples only; no local config values inspected |
 
