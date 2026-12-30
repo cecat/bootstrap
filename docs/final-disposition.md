@@ -31,10 +31,10 @@ without deleting dated records or inventing replacement tools.
 - Google/Hermes Drive table now explicitly distinguishes documented search/read
   commands from full credential deletion authority already described below it.
   This is a documentation clarification, not a changed grant or runtime proof;
-  written preservation review remains required.
-- Complete old-imperative/configuration-requirement → retained-home comparison
-  and independent coverage review remain required gates, not optional editorial
-  opportunities. Scoped prose reviews do not establish complete preservation.
+  written preservation review is done (Gandalf, `1d5fa2b`); see below.
+- Section-by-section old-imperative/configuration-requirement → retained-home
+  comparison and independent coverage review are done; see below. Inherited
+  contradictions still prevent full semantic acceptance. These are distinct gates.
 - Model/window/warning semantics, compaction schema, fallback inheritance,
   argv-safe token validation and fresh-build versus token-skip scope: unresolved
   consuming-version contracts, not safe to settle by shortening prose.

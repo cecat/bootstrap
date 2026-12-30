@@ -304,7 +304,7 @@ The skill's `setup.py --check` and `--check-live` remain unchanged.
 |---|---|---|
 | **Gmail** | search, read, send, reply, label, archive, trash | delete permanently |
 | **Calendar** | list, read, create, delete events | — |
-| **Drive** | documented search/read commands; full credential also permits deletion through CLI/shell | no credential-enforced deletion restriction |
+| **Drive** | documented search/read commands; full credential also permits deletion through CLI/shell | — (deletion not restricted; see below) |
 | **Docs** | read | — |
 | **Sheets** | read, write, append | — |
 | **Contacts** | list | create, amend or delete |
