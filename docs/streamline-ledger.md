@@ -182,4 +182,3 @@ compaction-model schema; strict per-agent models versus default fallbacks;
 and token validation without exposing tokens in process arguments.
 Preserve the selected-model inheritance contract and actual-runtime evidence.
 Do not silently waive a setting, fabricate success or change a checker to agree.
-
