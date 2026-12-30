@@ -2,14 +2,14 @@
 
 **Date:** 2026-12-30
 **Prepared by:** LuoJi (`argo-gateway/argo:gpt-6.1-sol`)
-**Status:** Charlie authorized the start on 2026-12-30 at 08:56 CST. Checkpoint 1 is in progress; Gandalf's substantive review remains pending.
+**Status:** Charlie authorized the start on 2026-12-30 at 08:56 CST. Checkpoint 1 is in progress; Gandalf's read-only review of `d1a32280` is received; corrections incorporated, corrected-head sign-off and Charlie's checkpoint approval pending.
 **Authority:** Deployment-specific coordination record, not a cloner's build contract. Only LuoJi may change the bootstrap repo until Charlie says otherwise.
 
 ## Project and communication
 
 Follow `STREAMLINE.md` for the proposed staged documentation overhaul. Charlie requested direct coordination between LuoJi and Gandalf, without using him as a message relay. The dedicated project channel is the channel mentioned by Charlie: Discord ID `1587836290798452807`. His accompanying parenthesized ID `1586949996635230338` identifies the existing research channel, not that new channel. Verify channel identity and routing before relying on it.
 
-The earlier channel-access blocker is obsolete: LuoJi can now read and post here. This does not by itself establish that Gandalf has accepted or substantively reviewed the plan. Reply within the originating message's thread, without duplicate main-channel acknowledgements; reserve the main channel for high-level announcements.
+The earlier channel-access blocker is obsolete: LuoJi can now read and post here. Gandalf received the native-mentioned task in the start thread and returned a substantive read-only review on 2026-12-30; this establishes the direct review round-trip. Reply within the originating message's thread, without duplicate main-channel acknowledgements; reserve the main channel for high-level announcements.
 
 ## Division of labor
 
@@ -22,7 +22,7 @@ The earlier channel-access blocker is obsolete: LuoJi can now read and post here
 - Bring consequential decisions and unresolved disagreements to Charlie.
 - Charlie has given the start signal. Proceed through the agreed owner checkpoints, without treating it as approval for runtime operations or merge.
 
-### Gandalf — consultative reviewer (acceptance/review to be confirmed)
+### Gandalf — consultative reviewer (accepted; initial review received)
 
 - Read the plan and this agreement directly from GitHub.
 - Audit requirements, compatibility details, omissions, misleading support claims, and security/recovery instructions.
@@ -30,11 +30,13 @@ The earlier channel-access blocker is obsolete: LuoJi can now read and post here
 - Communicate findings to LuoJi in the project channel/task thread rather than through Charlie.
 - Do not change the bootstrap repository. Offer exact findings and suggested corrections to LuoJi; only Charlie may change the sole-editor assignment.
 
+- Confirm the current model before describing this as Claude/GPT-family independent review; do not infer model identity from a persona name.
+- Reviewer-reported model on 2026-12-30: `argo:claude-5.5-opus`.
+
 ### Tiger, Cheetah and Puma — observers
 
 - Observe and offer useful insights in the relevant thread, parsimoniously.
 - Do not edit or undertake parallel repository work. Read-only insights do not confer an execution role.
-- Confirm the current model before describing this as Claude/GPT-family independent review; do not infer model identity from a persona name.
 
 ### Charlie — owner and decision maker
 
@@ -56,10 +58,12 @@ Charlie reviews:
 
 1. Document authority map and requirement-preservation ledger.
 2. README, AGENTS/CLAUDE, and base-spec diff.
-3. Add-on normalization and proposed removal of historical material.
+3. Add-on normalization and proposed record treatment; retirements require Charlie's approval.
 4. Independent static acceptance and final PR.
 
 No runtime builds, installers, authentication, production configuration changes, gateway restarts, VM operations, destructive tests, or merge are authorized by this agreement. Those need separate owner approval. Existing permissions and shared peer-coordination rules continue to apply.
+
+Any proposed `scripts/` or `verify/` edit, including comments or help, requires Charlie's explicit checkpoint approval and a separate focused commit. `.gitignore` remains unchanged in this pass.
 
 ## Handoff protocol and first test
 

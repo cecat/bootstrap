@@ -26,7 +26,7 @@ state is not evidence that a fresh clone of the current revision works.
 | Product entry points | README, AGENTS / CLAUDE | Cloner and supervising coding agent; concise current workflow |
 | Build contracts | `spec/pi-target-state.md`, add-on `spec.md` | Pi; preserve required settings, ordering and staged delivery |
 | Optional integration instructions | add-on README files, Discord TESTS | Installer/supervisor and human tester; preserve separate credentials and acceptance paths |
-| Reusable operations/support | updating, Linux, personality, snapshots, tmux, gotchas | Operator; retain applicable constraints and dated diagnostic evidence |
+| Reusable operations/support | updating, Linux, personality, snapshots, tmux, gotchas | Operator; retain applicable constraints and dated diagnostic evidence; personality/gotchas named evidence retained, do not genericise |
 | Owner deployment records, mixed with reusable guidance | STATUS, ops-split, todo | Charlie's operational record; preserve in place, propose classification before editing content |
 | This deployment's streamlining coordination and reviews | COORDINATION, STREAMLINE, REVIEW-* and streamline-ledger | Participants in this exercise; not instructions to a cloner or permission for other editors |
 | Dated design/test evidence | original-brief, config-audit, MACOS-RESULT, MACOS-TEST, add-on PLAN / DESIGN-REVIEW / LIMITATIONS | Maintainer; inspect applicability, preserve specific evidence, do not read a dated rollout as current state |
@@ -45,7 +45,8 @@ retirement rule; named incidents and explanatory code comments are not contamina
 - **Owner-local state:** secrets, IDs and owner files in ignored `config/`, `local/`
   and `archive/`, plus agent-managed runtime state. Only documented examples and
   the existing config README belong in tracked config material. Never inspect or
-  print local credential values during streamlining.
+  print local credential values during streamlining. The five add-on env examples
+  and three config examples have a [named bleed-audit home](streamline-ledger.md#named-template-bleed-audit--pending); that audit is pending, not a checkpoint result.
 
 Schedules need classification too. Generic scheduler configuration and credential
 preflight guidance can be reusable integration requirements. The owner's actual

@@ -74,7 +74,7 @@ Inspect and resolve the following; use installed-version documentation/schema or
 - Verification promises: `--idempotence` runs setup; plain mode includes an SSE request outside `DO_MODELS`; polling may interfere with a live poll; summaries must describe actual side effects.
 - Missing referenced files: macOS `check-frozen.sh` and original-brief `spark-handoff.md`.
 
-**Gate:** Correct the documentation now where behavior is established. Put any verifier wording/help change in its own commit; do not change assertions, gates, or expected results to make prose agree. Unresolved runtime/schema questions remain visibly unresolved. **Commit:** contract/documentation corrections.
+**Gate:** Correct the documentation now where behavior is established. Any edit to `scripts/` or `verify/`, including comments, wording or help, requires Charlie's explicit checkpoint approval and its own commit; do not change assertions, gates, or expected results to make prose agree. Unresolved runtime/schema questions remain visibly unresolved. **Commit:** contract/documentation corrections.
 
 ### 3. Define a small document authority map
 
@@ -98,7 +98,7 @@ README should show the real clone URL; the exact build request; Argo/host gatewa
 
 AGENTS should show roles, no-VM/bootstrap/runtime transitions, next command per state, exit-2 handoff, resumability, destructive-operation approval, bounded diagnosis/retry, and final report criteria. Move applicable specific incident evidence out of the mandatory build reading path only with a clear retained home; do not anonymize it or overwrite owner records. Retain short operative lessons and distinguish local terminal limitations from clone requirements. Aim for roughly 100–150 README lines and 120–160 AGENTS lines, as guides rather than pass/fail quotas.
 
-Choose one canonical AGENTS source. Use an actual relative CLAUDE symlink only after confirming target platform/tool support; otherwise a short loader-compatible pointer. Do not retain two independently maintained full copies or claim an alias exists without checking Git mode.
+AGENTS.md is the canonical source. CLAUDE.md is already a tracked symlink to AGENTS.md; leave it unchanged in this pass.
 
 **Gate:** A reader can identify prerequisites, human tasks, next commands, and success without opening historical reports. **Commit:** entry-point rewrite.
 
@@ -122,9 +122,9 @@ Inventory historical instruction conflicts and their current replacement before 
 
 ### 7. Normalize Discord first, then the other add-ons
 
-Pilot a consistent structure on Discord: maturity/prerequisites → choices → human tasks → agent command sequence → acceptance/recovery → concise limitations. Retain spec and current human TESTS. Generalize names/counts to configured agents, preserve bot-user versus role-mention warning, typed-name wake differences, sender allowlists, binding identity, loop guards, `off`/`on`, and Telegram regression tests.
+Pilot a consistent structure on Discord: maturity/prerequisites → choices → human tasks → agent command sequence → acceptance/recovery → concise limitations. Retain spec and current human TESTS. Generalize names/counts in current human TESTS to configured agents, preserve bot-user versus role-mention warning, typed-name wake differences, sender allowlists, binding identity, loop guards, `off`/`on`, and Telegram regression tests.
 
-Distinguish PLAN/DESIGN-REVIEW's dated rollout and reviewer evidence from current instructions. Preserve specific historical names and evidence; propose any replacement or retirement rather than overwrite them wholesale. Keep Discord versus Slack, threads versus channel-admin scaffolding, ambient-turn cost, and peer requests without authority escalation. Do not decide previously unapproved policy changes under cover of editing.
+LIMITATIONS.md keeps its specific names and incidents; restructure only by proposal for Charlie's review. Distinguish PLAN/DESIGN-REVIEW's dated rollout and reviewer evidence from current instructions. Preserve specific historical names and evidence; propose any replacement or retirement rather than overwrite them wholesale. Keep Discord versus Slack, threads versus channel-admin scaffolding, ambient-turn cost, and peer requests without authority escalation. Do not decide previously unapproved policy changes under cover of editing.
 
 Then apply the heading pattern to Google-Hermes/OpenClaw and Signal. Share only truly common Cloud Console guidance, with distinct APIs/scopes and consent paths. Preserve credential placement, seven-day testing-token warning, runtime environment, upgrade/remove limitations. Signal remains explicitly experimental/unverified; keep its identity/number choices and validation checklist, not confident claims of completed setup. Keep both Skill-Share guides discoverable and explain that skill loading does not automatically adopt root-level ground rules.
 
@@ -134,17 +134,17 @@ Then apply the heading pattern to Google-Hermes/OpenClaw and Signal. Share only 
 
 Gotchas retain symptom, applicable version/condition, diagnostic, safe remedy and specific dated evidence under the existing retirement rule. Condense duplicated generic lessons; do not blanket-delete forensic timelines or anonymize named incidents.
 
-Trim only genuinely duplicated or obsolete generic commentary. Preserve specific dated incidents and named examples that explain mechanisms; they are evidence, not deployment bleed. Preserve stdin secret transport, legacy secret adoption, environment parsing, root exemption, and portability caveats. Check fixed-line `sed` help extraction before changing headers; compare resulting help text statically, without executing installers or VM scripts. Keep the tiny add-on wrappers.
+Leave `.gitignore` unchanged: it enforces the three-homes boundary. Any proposed change needs separate owner review. Propose trims only for genuinely duplicated or obsolete generic script commentary; do not apply any `scripts/` or `verify/` edit, including comment- or help-only edits, without Charlie's explicit checkpoint approval and a separate commit. Preserve specific dated incidents and named examples that explain mechanisms; they are evidence, not deployment bleed. Preserve stdin secret transport, legacy secret adoption, environment parsing, root exemption, and portability caveats. Check fixed-line `sed` help extraction before changing headers; compare resulting help text statically, without executing installers or VM scripts. Keep the tiny add-on wrappers.
 
 **Gate:** No functional shell changes in a comment-only commit; help text remains accurate. **Commit:** troubleshooting/comment cleanup, with help corrections isolated where necessary.
 
 ### 9. Perform independent static acceptance and open the PR
 
-Run diff/whitespace checks; check links and file existence, relative links, Git alias representation, stale names/status statements, source references, and spec delivery. For shell edits use syntax checking, not execution. Compare the old and new requirement ledger with an independent reviewer. Do not add tests that merely certify the new wording.
+Run diff/whitespace checks; check links and file existence, relative links, Git alias representation, stale status statements and broken references (agent names in dated evidence and code comments are not stale under repo-boundaries), source references, and spec delivery. For shell edits use syntax checking, not execution. Compare the old and new requirement ledger with an independent reviewer. Do not add tests that merely certify the new wording.
 
 Ask a fresh reviewing agent: “Using only README and its current links, identify prerequisites, intake questions, human tasks, build/resume/update commands, dangerous operations, optional collaboration setup, and completion evidence. Do not build.” Record unresolved ambiguity, not hypothetical build success.
 
-Report mandatory-reading reduction separately from overall repository size; preserve requirements even if a page exceeds an editorial target. PR summary lists removed history, moved authority, substantive contract corrections, untouched runtime logic, open questions, and what was not tested. **Gate:** independent coverage review passes and owner reviews the diff before merge.
+Report mandatory-reading reduction separately from overall repository size; preserve requirements even if a page exceeds an editorial target. PR summary lists proposed and Charlie-approved retirements, moved authority, substantive contract corrections, untouched runtime logic, open questions, and what was not tested. **Gate:** independent coverage review passes and owner reviews the diff before merge.
 
 ### 10. Optional implementation follow-ups and runtime acceptance
 

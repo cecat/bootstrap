@@ -21,7 +21,10 @@ not claims that the running system satisfies them.
 | Negative tests, completion evidence, add-on recovery, human round-trips | Existing verifier, AGENTS, add-on README/spec/TESTS | Keep current evidence distinctions; no new checks or weakened assertions | Static requirements review only, not a green runtime tally |
 | Same-uid conventions are not enforced agent isolation | Base spec Personality, README sandbox, personality | Explicit concise isolation limits near architecture/identity guidance | Retain distinction between credentials, conventions and containment |
 | Three homes; separate Skill-Share; owner records preserved | repo-boundaries | Authority map and plan; no importing deployment jobs/ground rules into base | File classification, owner approval before moves/deletion |
-| Historical names are evidence, real template IDs/dependencies are bleed | repo-boundaries, gotchas, add-on design/limitations records | Preserve named evidence; audit templates for functional values | Tracked template/source review, without exposing owner config |
+| Historical names are evidence, real template IDs/dependencies are bleed | repo-boundaries, docs/gotchas.md, addons/discord/LIMITATIONS.md, addons/discord/PLAN.md, addons/discord/DESIGN-REVIEW.md, docs/personality.md | Preserve named evidence; audit templates for functional values | Tracked template/source review, without exposing owner config |
+
+| Do not reach into the VM; fix the spec or script and re-run only when authorized | repo-boundaries, AGENTS | Supervisor workflow; no hand-repaired VM | Static source review only; no runtime authorization in this pass |
+| Never commit or print a value from config/; on a leak, rotate rather than redact | repo-boundaries | Secret handling and incident response; rotation needs authorized action, not prose redaction | Read tracked examples only; no local config values inspected |
 
 ## Exact contracts to preserve during later prose edits
 
@@ -51,6 +54,21 @@ not claims that the running system satisfies them.
 This is a compact checkpoint inventory. Before each later file rewrite, expand
 its old imperatives into an old → new location comparison, including requirements
 not enumerated here. No requirement is waived because it is absent from this summary.
+
+## Named template bleed audit — pending
+
+Later static template review covers these tracked files only; listing them is not an audit result:
+
+- `addons/discord/discord.env.example`
+- `addons/google-hermes/google.env.example`
+- `addons/google-openclaw/openclaw-google.env.example`
+- `addons/signal/signal.env.example`
+- `addons/skill-share/github.env.example`
+- `config/agents.env.example`
+- `config/allowlist-bootstrap.conf.example`
+- `config/allowlist-runtime.conf.example`
+
+Identify owner-specific functional IDs/values without reading local credentials. Propose any template correction separately; templates remain unchanged at checkpoint 1.
 
 ## Delivery and baseline facts checked
 
@@ -83,6 +101,6 @@ not enumerated here. No requirement is waived because it is absent from this sum
 - Proposed authority map and corrected plan agree with repo-boundaries.
 - Owner operational records, runtime logic, templates and verifier assertions unchanged.
 - Relative links and Git diff whitespace checked locally.
-- Gandalf's substantive preservation review: pending.
+- Gandalf reviewed `d1a32280` against the baseline, read-only, and returned corrections on 2026-12-30. Corrections incorporated; corrected-head sign-off pending. Reviewer-reported model: `argo:claude-5.5-opus`.
 - Charlie's first checkpoint approval: pending.
 - Builds, auth, live probes, scheduler operations, production changes, merge: not run.
