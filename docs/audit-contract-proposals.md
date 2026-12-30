@@ -3,10 +3,10 @@
 Proposal only; no staged specification, test or protected personality changes
 are made by this document. These questions prevent claiming full reconciliation.
 
-- **Retry counts:** root AGENTS limits supervisor retry to one; three add-on
-  Pi specs refer to three failures. Decide whether these are separate layers
-  or align them. Preserve explicit Pi guidance in the staged contract; a
-  host-only link cannot change what Pi receives.
+- **Retry counts — resolved:** root AGENTS limits supervisor retry to one;
+  the add-on specs' three-failure rule governs Pi inside the VM. These are
+  separate layers, now explicit in AGENTS; neither changes the other's budget.
+  Preserve Pi guidance in its staged contract.
 - **Doctor command:** Google/OpenClaw and Signal staged specs omit `--deep`
   while AGENTS/guides require `--lint --all --deep --json`. Propose an isolated
   spec correction after source/version review; no checker assertion change.
