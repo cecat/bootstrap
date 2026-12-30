@@ -142,10 +142,10 @@ ensure_config() {
     GOOGLE_SERVICES      which Google services the agent may touch.
                          Consent asks for exactly these, so start narrow.
 
-    GOOGLE_ALLOW_SEND    leave at "no" unless you are sure. The agent can
-                         still write drafts for you to approve; it just
-                         cannot put mail in front of a real person by
-                         itself.
+    GOOGLE_ALLOW_SEND    leave at "no" unless you are sure. Readonly Gmail
+                         access permits neither drafts nor sending. With
+                         "yes", draft-capable authorization can also send;
+                         human-review restraint is not grant enforcement.
 
   Do not paste any of this into a chat with an agent -- a secret in a
   conversation is a secret in a transcript.
