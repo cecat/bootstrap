@@ -336,8 +336,9 @@ the same gateway on its OpenAI-compatible path.
 Set **`model.provider`** to the gateway's provider as well as
 `model.default`. With only the model set, Hermes sends the request to
 its default provider and the user sees *"Your request was not
-processed"*. Keep `model.default` exactly `AGENT_MODEL`, `argo:` prefix
-included — do not shorten it to make a completion pass.
+processed"*. Set `model.default` to `HERMES_AGENT_MODEL` when nonblank,
+otherwise `AGENT_MODEL`, as the selection table requires. Preserve the full
+selected name including `argo:`; do not shorten it to make a completion pass.
 
 Credentials resolve from `~/.hermes/.env` before exported environment.
 Discover the installed variable name, put it in that file, and prove a
@@ -538,7 +539,9 @@ agent that gets a few messages a day reached ten twice in a week.
 One thing no setting changes, so say it in your summary rather than
 trying to fix it: a new message cancels a review that is still running.
 
-**Give each of those tasks an explicit `provider` as well as a model** —
+**Give each task an explicit `provider`; mechanical tasks also get a model.**
+Keep the background-review no-model exception above and do not choose a vision
+model merely to set its provider. Use
 `auxiliary.<task>.provider: argo-gateway`, the name under `providers:`.
 The default is `auto`, and a model name with no provider beside it is
 the same mistake as `model.default` without `model.provider`. Set
