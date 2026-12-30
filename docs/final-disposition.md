@@ -44,3 +44,21 @@ without deleting dated records or inventing replacement tools.
 Full static coverage acceptance remains incomplete. This disposition separates
 safe completed documentation work from unresolved contracts and test scope;
 owner review may choose the next bounded work, but no finding is waived here.
+
+## Final static checks performed
+
+- Checked 64 relative file links across tracked Markdown: no missing targets.
+  This does not check heading anchors, external URLs or bare code references.
+- CLAUDE remains tracked mode120000 with target AGENTS.md; AGENTS mode100644.
+- pi-session build and say still stage spec/pi-target-state.md as Pi's AGENTS;
+  host references were not substituted for staged requirements.
+- Cumulative whitespace check from ffdeb985 through this branch passes.
+- No changes to bootstrap.sh, scripts/, verify/, lima/, .gitignore, STATUS,
+  ops-split or todo. The only executable-file changes across merged work are
+  separately approved Google/OpenClaw installer help and verifier explanation;
+  their branches/assertions were unchanged. Staged doctor/Gmail requirements
+  and the appended personality warning were separately reviewed and approved.
+
+These are static integrity checks, not exhaustive requirement preservation.
+Fresh-reader discoverability passed with four recorded gaps; full semantic
+coverage still has the unresolved contracts above. No current build is certified.
