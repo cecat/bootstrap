@@ -661,17 +661,12 @@ not the same place for the two of them:
 | Hermes | `$HERMES_HOME/SOUL.md`, normally `~/.hermes/SOUL.md` | slot #1 of its system prompt |
 | OpenClaw | `SOUL.md` **in the agent's workspace** | `openclaw config get agents.entries.<id>.workspace`, falling back to `agents.defaults.workspace` |
 
-**Do not invent a path for either, and do not put OpenClaw's under
-`~/.openclaw/agents/<id>/`.** That directory is state — `agent/` holds
-`openclaw-agent.sqlite`, plus `sessions/` and `recovery/` — and nothing
-there is ever loaded as identity.
-
-OpenClaw's workspace is a git repo it initialises itself, holding the whole
-bootstrap set: `AGENTS.md`, `IDENTITY.md`, `USER.md`, `MEMORY.md` and
-`SOUL.md`. Put the seed beside those. **Resolve the path from the config
-rather than assuming** `~/.openclaw/workspace` — a non-default agent gets
-`<stateDir>/workspace-<agentId>`. Every OpenClaw agent gets its own seed,
-under its own name, in its own workspace.
+**Resolve paths, never invent them.** `~/.openclaw/agents/<id>/` is state:
+`agent/` holds `openclaw-agent.sqlite`, with `sessions/` and `recovery/`;
+it is not loaded as identity. OpenClaw initializes its workspace as a git
+repo with AGENTS/IDENTITY/USER/MEMORY/SOUL files; put each agent's seed there,
+under its own name. Non-default workspaces may be
+`<stateDir>/workspace-<agentId>`, not `~/.openclaw/workspace`.
 
 These are seeds: once written, the file belongs to the agent and its user,
 and your script must never touch it again.
@@ -687,16 +682,11 @@ wrote.** For OpenClaw, `openclaw doctor` reports per-file raw and injected
 character counts for `SOUL.md`. A file you created that reports nothing
 injected is in the wrong place — say so instead of reporting success.
 
-**The seed must tell the agent where it lives**, because the agent is the
-only one who edits it afterwards and both products offer a plausible wrong
-answer.
-
-For Hermes the decoy is `~/SOUL.md` — the obvious guess, which agents
-have made more than once. A file there looks right, is never loaded, and
-then blocks its own rewrite: Hermes refuses to overwrite a file the task
-has not read in full. For OpenClaw the decoy is
-`~/.openclaw/agents/<id>/SOUL.md`. Write the absolute path into the seed
-so neither the agent nor a future supervisor has to infer it.
+**Write the seed's absolute live path into it.** Hermes' decoy `~/SOUL.md`
+has repeatedly looked plausible but is never loaded; it can also block
+rewrites because Hermes requires a full prior read. OpenClaw's decoy is
+`~/.openclaw/agents/<id>/SOUL.md`. Neither agent nor supervisor should infer
+identity from a plausible filename.
 
 ```markdown
 # SOUL
@@ -737,28 +727,16 @@ You are NAME, a personal assistant running in a sandboxed VM.
 - This file is yours. If the user asks you to change how you behave, edit it.
 ```
 
-Substitute four placeholders as you write each file: `NAME` from
-`agents.env`, and `ABSOLUTE_PATH_TO_THIS_FILE` with the real path of the
-file you are writing — `/home/<user>/.hermes/SOUL.md` for Hermes, and for
-OpenClaw the **resolved workspace** path, normally
-`/home/<user>/.openclaw/workspace/SOUL.md`. Expand it; never a `~`, and
-never a path you have not resolved from the config. A `~` is a path the
-agent cannot act on reliably, and a guessed one is worse: it is the exact
-line that told an agent its identity lived somewhere nothing reads.
+Substitute all four placeholders: `NAME` from `agents.env`, the resolved
+`ABSOLUTE_PATH_TO_THIS_FILE`, `YOUR_AGENT_DIR` and `OTHER_AGENT_DIR`.
+Use expanded `/home/<user>/...` paths, never `~` or guesses. Hermes uses
+`.hermes` as its tree and `.openclaw` as the other; OpenClaw reverses them.
+Its SOUL path is the resolved workspace; Hermes' is its resolved home.
 
-`YOUR_AGENT_DIR` and `OTHER_AGENT_DIR` are the two agents' trees,
-expanded the same way and **swapped between the two files**: Hermes gets
-`/home/<user>/.hermes` as its own and `/home/<user>/.openclaw` as the
-other; OpenClaw gets them the other way round.
-
-That pair of lines is the only thing keeping each agent out of the
-other's credentials. Both run as the same Unix user, so 0600 protects
-nothing between them — a token file one agent reads from the other's tree
-works perfectly well, because a token is all Google or Telegram ever
-checks. This is a convention and not a boundary, and it is written in the
-one file the agent actually reads. Enforcing it properly would mean a
-second Unix user or a second VM; neither is in this build, so do not
-imply the separation is stronger than it is.
+The tree convention prevents credential mixing, **not enforced isolation**:
+0600 cannot separate agents sharing one Unix user, and a copied Google or
+Telegram token still works. Enforced separation would require another Unix
+user or VM, neither part of this build. Do not imply a stronger boundary.
 
 ### Telegram channels
 

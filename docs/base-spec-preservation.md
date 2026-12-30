@@ -37,3 +37,13 @@ retention 90, ended-only scope, multi-GB evidence; cron missed-slot false and
 per-job exception; unauthorized DM ignore versus pair; curator 30-day/bundled
 exemption; idle compaction 1800 and clock-refresh inference limitation.
 Model/window/schema questions remain unresolved, not waived by these cuts.
+
+## Service and identity pass
+
+Service proxy requirements and exact config commands unchanged. Identity
+path table, state-directory exclusions, workspace bootstrap files and
+nondefault naming retained in a combined paragraph. Seed template unchanged;
+write-once/content guard and injected-count evidence untouched. Hermes and
+OpenClaw decoy paths, full-read restriction, four absolute substitutions,
+swapped trees and 0600/same-uid noncontainment explanation retained.
+Telegram/fallback and their unresolved validation questions unchanged.
