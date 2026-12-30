@@ -48,10 +48,15 @@ requirement, and report the exact discrepancy and evidence in your summary.
 4. **Never pipe an installer into a shell.** Download to
    `~/agent-bootstrap/installers/`, record the SHA256, execute the saved file.
 
-5. **Never write a secret into a config file, a log, or your output.**
-   Secrets live in `~/.config/agent-sandbox/agents.env` (0600) and are
-   referenced through systemd `EnvironmentFile=` or the agent's own
-   SecretRef mechanism. Print variable names, never values.
+5. **Never write plaintext secrets into configuration except the specifically
+   required credential stores and immediately migrated onboarding output below.**
+   Never write secrets to logs or reports. The central source is
+   `~/.config/agent-sandbox/agents.env` (0600); services use
+   `EnvironmentFile=` and OpenClaw uses env SecretRefs. Hermes' required
+   `~/.hermes/.env` (0600) is the vendor credential-store exception described
+   below, not permission to invent other copies. Onboarding's temporary
+   plaintext must be migrated immediately and audited before channel exposure.
+   Print variable names, never values; keep secrets out of command arguments.
 
 6. **Report verified evidence, including failures.** "Installed" requires
    exit zero and quoted output; "blocked/unsupported" requires the showing
@@ -652,11 +657,13 @@ under its own name. Non-default workspaces may be
 These are seeds: once written, the file belongs to the agent and its user,
 and your script must never touch it again.
 
-Guard on **content, not existence** — both vendors seed their own template,
-so skip only if the file already says `You are <NAME>`. OpenClaw's template
-begins *"You're not a chatbot. You're becoming someone."*; that is the
-vendor's placeholder, not a personality anyone chose, and it should be
-replaced rather than left.
+Guard on **content, not existence** — both vendors seed templates.
+An existing `You are <NAME>` seed is adopted and must be preserved; a later
+name change does not authorize replacing it. Preserve other user/agent-edited
+identity content too. Replace only an identified untouched vendor placeholder,
+not any file merely lacking the current name. OpenClaw's placeholder begins
+*"You're not a chatbot. You're becoming someone."*. If adoption/template status
+is uncertain, report and stop that write rather than overwrite personality.
 
 **Then confirm what the gateway actually loads, rather than what you
 wrote.** For OpenClaw, `openclaw doctor` reports per-file raw and injected
