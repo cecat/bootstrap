@@ -115,25 +115,19 @@ If you cannot set a model, say so loudly rather than accepting a
 default. A build once ran both agents on an installer's default for
 weeks, and nothing failed.
 
-The endpoint is argo-proxy and serves both shapes: `/v1/messages`
-(Anthropic) and `/v1/chat/completions` (OpenAI). Both were confirmed
-working on 2026-11-09. Pi uses the Anthropic path; **Hermes and OpenClaw
-both use the OpenAI one** — OpenClaw's provider is `api:
-"openai-completions"`. It matters because some output-cap behaviour is
-adapter-specific.
-Reach it **directly, `--noproxy '*'`** — it is allowed by uid as a single
-fixed host:port. Everything else goes through `127.0.0.1:3128`, already in
-your environment.
+Argo-proxy serves `/v1/messages` (Anthropic, Pi) and
+`/v1/chat/completions` (OpenAI, Hermes/OpenClaw), confirmed 2026-11-09.
+OpenClaw uses `api: "openai-completions"`; output caps are adapter-specific.
+Shell requests use `--noproxy '*'` for the uid-allowed fixed host:port;
+other traffic uses environment proxy `127.0.0.1:3128`. Service routing is
+specified separately below.
 
-**Both agents' base URL must end in `/v1`.** `VM_BASE_URL` is the bare
-host (`http://HOST:PORT`), and both clients append only the trailing
-segment — an OpenAI client given the bare host POSTs to
-`/chat/completions`, not `/v1/chat/completions`, and argo-proxy answers
-`HTTP 405: Method Not Allowed`. Configure `$VM_BASE_URL/v1` for Hermes'
-`providers.argo-gateway.base_url` and for OpenClaw's provider `baseUrl`.
-Measured 2026-11-09: the bare host gives 405 on every completion while
-`curl "$VM_BASE_URL/v1/chat/completions"` returns 200, so the
-precondition above passing proves nothing about this.
+**Client base URLs end `/v1`:** set `$VM_BASE_URL/v1` for Hermes
+`providers.argo-gateway.base_url` and OpenClaw `baseUrl`, not bare
+`http://HOST:PORT`. Clients append the trailing API segment. Measured
+2026-11-09: bare host completions returned `HTTP 405: Method Not Allowed`
+(`/chat/completions`), while `/v1/chat/completions` returned 200.
+The model-list precondition does not prove this route works.
 
 The API key is an ANL username, read from `CREDENTIAL`. A wrong one does not
 return 401: the stream opens, returns 200, and dies mid-flight. So an auth
@@ -759,21 +753,18 @@ For OpenClaw, migrate the bot token to a SecretRef like the others, then
 from the file and everything else verifies. Do not message either bot to
 test it — the user does that.
 
-**Make that same user OpenClaw's command owner**:
-`commands.ownerAllowFrom: ["telegram:<TELEGRAM_ALLOWED_USER_ID>"]`. The
-vendor: `allowFrom` "lists only control ordinary channel and command
-access"; owner status comes from `ownerAllowFrom`, which pairing would
-have bootstrapped but a configured allowlist does not. Without it every
-Telegram turn is a non-owner turn, and from 2026.12.x anything the agent
-writes to `USER.md` or `MEMORY.md` in one is quarantined out of its own
-context (`core/doctor/memory-provenance`). Found 2026-12-09: LuoJi's
-`USER.md`, written on Telegram a month earlier, silently dropped from
-context on the update to 2026.12.6. Setting the owner does not release a
-file already quarantined, and neither does an agent edit — "a tracked
-write on top of unchanged `untrusted` content keeps the file
-`untrusted`". Only an untracked change (shell, editor, git, Control UI)
-does; on a VM with history, do that only once the owner has reviewed
-the file.
+**Set OpenClaw command ownership:**
+`commands.ownerAllowFrom: ["telegram:<TELEGRAM_ALLOWED_USER_ID>"]`.
+`allowFrom` controls ordinary access, not owner status; configured allowlists
+do not bootstrap ownership as pairing does. Non-owner writes to USER/MEMORY
+are quarantined from context on 2026.12.x (`core/doctor/memory-provenance`).
+
+Found 2026-12-09: LuoJi's Telegram-written `USER.md` disappeared from
+context after updating to 2026.12.6. Setting ownership or editing through
+an agent does not release already-quarantined content: "a tracked write
+on top of unchanged `untrusted` content keeps the file `untrusted`".
+Only an untracked change (shell/editor/git/Control UI) releases it; on an
+existing VM, the owner must review the file first.
 
 **The OpenClaw adapter reads `TELEGRAM_BOT_TOKEN`**, not the
 `OPENCLAW_TELEGRAM_BOT_TOKEN` that `agents.env` carries. Give the service

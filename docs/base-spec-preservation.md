@@ -66,3 +66,13 @@ Restored Rule 3 hard heading and killed-turn/work-loss consequence, Rule 2
 reachable wording, silent forgetting symptom for unsearchable memory, and
 pairing sender-access-only statement. Compatibility questions remain open.
 This is a scoped first pass, not completion of step 5.
+
+## Second pass — model routing and ownership
+
+Baseline PR9 merge `7a9e19b`. Retained both API shapes, Pi/agent split,
+openai-completions adapter, shell direct/fixed-port versus service routing,
+proxy3128, both exact /v1 keys and dated405/200 measurement. Ownership
+retains ownerAllowFrom versus ordinary allowFrom, provenance/quarantine
+semantics, LuoJi 2026-12-09/2026.12.6 incident, exact untrusted-write rule,
+untracked recovery alternatives and owner-review-first requirement.
+No model/window/fallback/schema question resolved by these prose cuts.
