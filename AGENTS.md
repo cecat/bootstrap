@@ -18,6 +18,9 @@ clicks consent URLs and performs end-to-end messaging tests. Do not hand
 back routine commands you can run. A real handoff reason is an account,
 browser/phone, secret entry, destructive choice or deliberate permission block.
 
+Write files yourself; put long commands in a script and give one short line.
+The human cannot copy from the terminal; do not hand back text to transcribe.
+
 Use tmux for SSH-host work ([guide](docs/tmux.md)); run long builds in the
 background and arrange completion reporting. Do not mistake a long command
 for a human-only task. Keep Pi prompts short: symptom, measurement, request.
@@ -67,8 +70,8 @@ Never ask for secrets in chat or place them in argv, logs or tracked files.
 
 Bootstrap resumes; on a finished VM it preserves lockdown unless explicitly
 reopened. `finish-build.sh` bundles idempotence, narrow egress and verification.
-An exit 1 with reported verification failures is evidence: report and use
-that output; do not blindly repeat already successful bundled work.
+An exit 1 with reported verification failures is evidence. Do not re-run
+`finish-build.sh`; report the failures and go to the next command.
 
 Idempotence re-runs setup in bootstrap phase; after lockdown it skips.
 Only an authorized repair may use `install-config.sh --reopen`, the applicable
@@ -125,7 +128,8 @@ The shipped Claude Code allowlist permits bootstrap, scripts, verifier, git
 and the two named read-only Lima probes. Prose is not an approval matcher.
 Explicit approval is required for `bootstrap.sh --rebuild`, verifier
 `--reboot`/`--all` and `scripts/upgrade-vm.sh`. Rebuild destroys the VM,
-agent state and generated config; snapshots are not a guaranteed safety net.
+agent state and generated config. Only rebuild if the user asks; do not offer
+snapshots as a safety net (two confirmed snapshots were lost).
 `limactl delete|stop` and `agent-egress unlock` are denied. A general
 `limactl shell ...` prompt means stop, not ask for bypass or give the human
 a shell command to perform the forbidden repair. Keep narrow permissions.
@@ -133,8 +137,11 @@ a shell command to perform the forbidden repair. Keep narrow permissions.
 ## Completion and human acceptance
 
 Name the **actual models** for every agent, not just the provider endpoint,
-and tell the human model selection can change through the documented config
-and [update path](docs/updating.md). Health and model lists do not prove
+and explain the [update path](docs/updating.md): change `AGENT_MODEL` in
+`config/agents.env`, re-run bootstrap, have Pi re-apply and re-verify. The
+spec and verifier read that source; preserve deliberate per-agent overrides.
+Never change the model only inside the VM: the next build silently reverts it.
+Health and model lists do not prove
 completions. Separate versions/checksums, verification failures/skips,
 idempotence outcomes, channel restrictions, secrets audit and surprises.
 

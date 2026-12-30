@@ -38,7 +38,11 @@ Use [tmux](docs/tmux.md) on an SSH host so a dropped connection does not kill it
 - **Argo gateway:** keep it and any required tunnel/network connection up.
   It serves `/v1/messages` for Pi, `/v1/chat/completions` for the agents,
   and `/v1/embeddings` for OpenClaw memory. Bootstrap detects model access
-  from its launch environment; launch it through the coding agent.
+  from its launch environment; launch it through the coding agent. The gateway
+  listens on host loopback: `ANTHROPIC_BASE_URL=http://127.0.0.1:<port>`,
+  with the ANL username as the credential. Bootstrap also reads
+  `~/.claude/settings*.json` for the key helper. The VM reaches the gateway
+  through Lima's host address on that single port, not other host services.
 - **Roster:** one Hermes, one primary OpenClaw and optional extra OpenClaw
   agents. Choose names, timezone, main model and auxiliary model. Defaults
   and per-agent overrides are in `config/agents.env.example`; blank extra
@@ -91,7 +95,8 @@ not an unconditional instruction to update production with `git pull`.
 **Destructive operations need explicit approval:** `bootstrap.sh --rebuild`
 destroys the VM, agents' accumulated state and generated `config/agents.env`;
 `verify.sh --reboot` / `--all` and `upgrade-vm.sh` interrupt the VM. Snapshots
-are not a guaranteed safety net; read [recovery](docs/snapshots.md).
+must not be offered as a safety net: two confirmed snapshots were lost.
+Only rebuild if the user asks; read [recovery](docs/snapshots.md).
 Reopening restores sudo temporarily: use only the documented recovery path,
 then finish and lock again. Never use a one-off VM shell repair.
 

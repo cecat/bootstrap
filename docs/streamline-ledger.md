@@ -146,3 +146,10 @@ Hermes prose reductions preserve every exact setting, named/dated evidence
 and compression/upstream timeout distinction. OpenClaw's stale count header
 is corrected without changing any bullet or behavior. The spec remains
 self-contained and staging scripts are unchanged.
+
+### Gandalf entry-point review — first corrections
+
+Reviewed `744dfef` against `8f67677`, read-only. Restored no-transcription
+handoff, model source/re-application, finish-build no-repeat rule, explicit
+rebuild/snapshot prohibition and exact host gateway detection/route mechanics.
+Remaining review parts and final-head sign-off pending.
