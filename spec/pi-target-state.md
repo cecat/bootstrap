@@ -16,11 +16,9 @@ requirement, and report the exact discrepancy and evidence in your summary.
 
 ## Rules
 
-1. **Never weaken the sandbox.** The agents may reach the public web; what
-   the sandbox denies is the private network around them — this host, its
-   other services, the LAN — because that is where an agent could damage
-   the infrastructure it runs on. If something is blocked, report it. Do
-   not run `agent-egress unlock`, edit iptables, or edit the allowlist.
+1. **Never weaken the sandbox.** Public web is allowed; the host, its other
+   services and private LAN are denied. Report blocks; never run
+   `agent-egress unlock` or edit iptables/allowlists.
 
    **You have `sudo` while you build; the agents will not have it
    afterwards.** The lockdown applies to your user and not to root, so
@@ -31,10 +29,9 @@ requirement, and report the exact discrepancy and evidence in your summary.
    squid's access log). Nothing you build may need root to *run*: once
    this build is locked the agent user has no `sudo` at all.
 
-2. **Never let a bot be reachable without an allowlist.** A live agent has
-   shell access and no permission prompts, and Telegram delivers a
-   stranger's DM straight to it. `api.telegram.org` is itself allowlisted,
-   so a reached agent can read your config and send credentials back out.
+2. **Never expose a bot without an allowlist.** Agents have shell access
+   without permission prompts; Telegram can deliver strangers' DMs and
+   carry stolen credentials out through its allowed API.
 
    Order matters: restrict first, enable last. `openclaw channels add`
    leaves the channel enabled with no `allowFrom`, so disable it
@@ -43,11 +40,9 @@ requirement, and report the exact discrepancy and evidence in your summary.
    from the moment the gateway starts, so its `TELEGRAM_ALLOWED_USERS` must
    be set *before* first start.
 
-3. **Never run a command that does not exit.** No `tail -f`, no `watch`, no
-   `journalctl -f`, no interactive prompt. You have no terminal to interrupt
-   one from: it blocks until your whole turn is killed, and the work in
-   progress is lost. To see a log, read the file. To watch a long command,
-   run it with `timeout` and read its output afterwards.
+3. **Use bounded, noninteractive commands.** No `tail -f`, `watch`,
+   `journalctl -f` or prompts: you have no terminal to interrupt them.
+   Read log files; use `timeout` for long commands and inspect output.
 
 4. **Never pipe an installer into a shell.** Download to
    `~/agent-bootstrap/installers/`, record the SHA256, execute the saved file.
@@ -57,15 +52,12 @@ requirement, and report the exact discrepancy and evidence in your summary.
    referenced through systemd `EnvironmentFile=` or the agent's own
    SecretRef mechanism. Print variable names, never values.
 
-6. **Report only what you verified — including failures.** "Installed"
-   means a command exited zero and you are quoting its output. Before
-   writing "blocked" or "unsupported", run the command that shows it. "I did
-   not check" is an acceptable thing to write; a diagnosis you did not make
-   is not.
+6. **Report verified evidence, including failures.** "Installed" requires
+   exit zero and quoted output; "blocked/unsupported" requires the showing
+   command. Say "not checked" rather than inventing a diagnosis.
 
-7. **No placeholders described as done.** If you cannot work out how to
-   configure something, say so and stop. A log line claiming an action, over
-   code that does not perform it, is the same offence.
+7. **No placeholders reported as done.** If configuration cannot be resolved,
+   report and stop. Logs claiming actions absent from code are not evidence.
 
 ---
 
