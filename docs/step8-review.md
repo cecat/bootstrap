@@ -41,3 +41,8 @@ The removed add-a-check slogans contradicted the standing no-new-verification-
 checks rule in repo-boundaries and AGENTS; their removal is policy reconciliation,
 not a waiver of evidence. The doctor/memory rule "Enabled is not working"
 is restored as an operative supervisor instruction after preservation review.
+
+Preservation review restored three operative supervisor rules: enabled is not
+working; read documented silent behavior rather than try adjacent spellings;
+and build a failing case from a working one one property at a time. The
+compact narrow-exception lesson is also retained. No incident/example changes.

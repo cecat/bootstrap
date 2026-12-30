@@ -211,6 +211,8 @@ A skip is not a pass, and this suite says so itself — but a skip that
 appears on *every* run stops being read. If a check has never once
 passed, find out why before believing the section it sits in.
 
+A denied path passing does not prove the exception is as narrow as documented.
+
 **The two phases are not the same thing with two names any more.** An
 earlier note here said the bootstrap and runtime allowlists differ in
 nothing on ports 80 and 443, and that is still true of the allowlists.
@@ -366,7 +368,8 @@ being guessed at.
 
 **A failure with no error message means go and read.** Hermes accepted
 every wrong toolset name silently, because an unmatched name is ignored
-rather than rejected.
+rather than rejected. Silence is usually documented behavior, not a bug;
+read vendor docs rather than trying adjacent spellings.
 
 (The `mcp-<server>` detail above is now historical — the Google add-on
 moved off MCP on 2026-11-08 and sets no `platform_toolsets` at all. The
@@ -542,6 +545,7 @@ turn and ran the sweep. That also killed the standing theory that
 tool-using cron job (`src/cron/tools-allow.ts`), and all four controls
 carried it.
 
+**Build the failing thing up from a working one, one property at a time.**
 Five short Pi turns isolated the stored-row fault.
 
 **When a managed job misbehaves, delete it before investigating it.**
