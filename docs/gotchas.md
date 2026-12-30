@@ -55,6 +55,21 @@ Find the same hazard anywhere else with:
 grep -nE '^[A-Za-z_][A-Za-z0-9_]*=[^"]*[[:space:]]#' config/*.env
 ```
 
+## `mentionPatterns` can be double-escaped and still look right
+
+**(2026-12-29) Every agent had `"\\bluoji\\b"` instead of `"\bluoji\b"`.**
+Two literal backslashes, so the regex matches a backslash followed by
+`b` — it can never fire, and typed-name wake silently does nothing. The
+check that was supposed to catch this asked whether the pattern *string
+contained* the agent id, which is true of both the working and the broken
+form. It now asks whether the pattern **matches a sentence naming the
+agent**, which is a proxy for behaviour rather than appearance.
+
+Read a stored pattern with `jq -r` (raw), not from a JSON dump: a dump
+re-escapes, so a correct `\b` prints as `\\b` and the broken one as
+`\\\\b`, and counting backslashes in the wrong view is how this was
+missed twice.
+
 ## Discord's mention popup offers a decoy role for every agent
 
 **(2026-12-27) A dropped `#handoffs` message is far more likely to be the

@@ -185,23 +185,32 @@ Then ambient listening, which is two more settings:
   agents: { entries: {
     "<each OpenClaw agent with a bot>": { groupChat: {
       unmentionedInbound: "room_event",
+      // The agent's own id, as a word-bounded pattern. For agent `luoji`:
+      mentionPatterns: ["\\bluoji\\b"],
     } },
   }},
 }
 ```
 
-**Do not set `mentionPatterns`.** It was tried, between 2026-12-27 and
-2026-12-29, to let a human type `@name` instead of using Discord's
-picker. It never worked once: the value was stored double-escaped
-(`\\bluoji\\b` — a literal backslash followed by `b`, not a word
-boundary), and the check written to guard it asked whether the pattern
-*contained* the agent id, which is true of the broken form too. Two days
-of green checks over a feature that never fired.
+`mentionPatterns` is what lets a human **type** a name instead of picking
+from Discord's autocomplete. Discord never turns a typed `@name` into a
+mention — that is permanent and documented in `LIMITATIONS.md` — but
+OpenClaw's mention detection accepts "explicit bot mention, configured
+mention patterns, implicit reply-to-bot", and the pattern is matched in
+the gateway, where Discord's rules do not apply. Without this, the only
+way to address an agent is Discord's picker, which also offers a
+same-named decoy role that silently goes nowhere.
 
-It is gone rather than repaired, because the picker works and this was a
-workaround for a Discord design decision we cannot change. Typing a name
-does not address an agent; `LIMITATIONS.md` says so and that is the
-honest answer to give a user.
+Use the agent's **id**, lower case, word-bounded. Patterns are already
+case-insensitive, so do not add `(?i)`. Set it **per agent** — the
+per-agent value overrides the global one, which is what you want when
+several agents share a room. Do not set the global
+`messages.groupChat.mentionPatterns`.
+
+Note the cost, and do not try to design it away: an agent now also wakes
+when another agent writes its name in prose. In `#handoffs` that is the
+routing you want. `botLoopProtection` is already configured above as the
+backstop.
 
 `unmentionedInbound` is set **per agent**, not globally, because the global
 key would also change Telegram group behaviour. `visibleReplies` has no

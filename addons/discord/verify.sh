@@ -361,10 +361,42 @@ for e in $OC_SLOTS; do
     || fail "$aid treats unmentioned chatter as quiet context" "unmentionedInbound=$ui"
 done
 
-# There is deliberately no mentionPatterns check here, because there is
-# deliberately no mentionPatterns. It was tried 2026-12-27 to 12-29, never
-# matched once (stored double-escaped), and two different checks passed it
-# the whole time. Addressing an agent is Discord's picker. See spec.md.
+# Why this check exists (2026-12-27): Discord never resolves a typed
+# "@name" into a mention, and its picker offers a same-named decoy role
+# that silently goes nowhere. mentionPatterns is the only route that lets
+# a human address an agent by typing. If it reverts, the room goes back to
+# picker-only -- and that failure is invisible, which is how it cost a day.
+# See LIMITATIONS.md.
+# Ask whether the pattern MATCHES the name, not whether it contains it.
+# The earlier version asked `test("<id>")` against the pattern string,
+# which is a check on appearance: on 2026-12-29 every agent was configured
+# with a double-escaped "\\bluoji\\b" -- a literal backslash followed by
+# "b", which can never fire -- and all four passed. Matching a sentence is
+# a proxy (OpenClaw evaluates these in JS, grep in ERE), but it is a proxy
+# for the behaviour, and it catches the escaping class of defect outright.
+for e in $OC_SLOTS; do
+  aid="${e##*:}"
+  pats="$(g "jq -r '(.agents.entries.\"$aid\".groupChat.mentionPatterns // [])[]' $OCJ" | tr -d '\r')"
+  if [ -z "$pats" ]; then
+    fail "$aid wakes on its typed name" "mentionPatterns unset -- picker-only, see LIMITATIONS.md"
+    continue
+  fi
+  nmatch=0 ntotal=0
+  while IFS= read -r p; do
+    [ -n "$p" ] || continue
+    ntotal=$((ntotal + 1))
+    printf '%s\n' "please ask $aid to take this" | grep -qE -- "$p" 2>/dev/null \
+      && nmatch=$((nmatch + 1))
+  done <<PATS
+$pats
+PATS
+  if [ "$nmatch" -gt 0 ]; then
+    pass "$aid wakes on its typed name" "$nmatch of $ntotal pattern(s) match a sentence naming '$aid'"
+  else
+    fail "$aid wakes on its typed name" \
+      "$ntotal pattern(s), none match a sentence naming '$aid' -- a double-escaped \\\\b is a literal backslash, not a word boundary (2026-12-29)"
+  fi
+done
 
 # An ambient agent on a profile without the message tool listens to
 # everything and can never speak. Nothing fails; the room is just quiet.
