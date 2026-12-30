@@ -53,10 +53,20 @@ isolated staged doctor command consistency and owner recovery warning.
 
 No retirement or owner-file relocation was approved or performed. Script/comment
 work remains outside the applied changes; runtime acceptance requires separate
-owner authorization. Independent merged-documentation audit is in progress.
+owner authorization. Independent merged-documentation audit completed read-only at `4ad409a`;
+full coverage acceptance did not pass.
 
 ## Next-work order
 
 Resolve/propose the staged Google/OpenClaw draft contradiction first; then
 condense the base spec with its imperative ledger; then normalize the larger
 Google/Signal guides. Reviewer-confirmed static counts do not settle contracts.
+
+## Fresh audit findings
+
+In addition to the draft contradiction, staged model/window/warning semantics,
+OpenClaw compaction schema, fallback inheritance, token-in-argv validation and
+Telegram fresh-build versus skip behavior remain unresolved. Signal's staged
+domain-fronting diagnosis still conflicts with its corrected conditional README.
+These block full reconciliation, not the ability to make bounded prose proposals.
+No runtime behavior was tested.
