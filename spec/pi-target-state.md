@@ -29,7 +29,7 @@ requirement, and report the exact discrepancy and evidence in your summary.
    squid's access log). Nothing you build may need root to *run*: once
    this build is locked the agent user has no `sudo` at all.
 
-2. **Never expose a bot without an allowlist.** Agents have shell access
+2. **Never let a bot be reachable without an allowlist.** Agents have shell access
    without permission prompts; Telegram can deliver strangers' DMs and
    carry stolen credentials out through its allowed API.
 
@@ -229,7 +229,9 @@ false**. That is the same warning loop Hermes produced; it is worth
 avoiding once rather than diagnosing twice.
 
 **Memory indexing:** unset `memory.search.provider` selects OpenAI embeddings
-without a key, while `session-memory` still writes files. Configure the
+without a key, while `session-memory` still writes files. The agent accumulates
+unsearchable memories and appears over weeks to forget what it was told,
+without errors. Configure the
 `openai-compatible` provider (generic `/v1/embeddings`) at `$VM_BASE_URL/v1`
 with `CREDENTIAL`. Resolve exact keys from installed config/vendor memory
 reference; follow software and report discrepancies rather than guess.
@@ -581,7 +583,7 @@ to Telegram. Jobs intentionally wanting late runs can opt in per-job.
 
 **No stranger pairing:** `unauthorized_dm_behavior: ignore`, not default
 `pair`, which sends unknown Telegram users a one-time code. Sender access
-protects an agent with shell, mailbox and Drive capabilities.
+is the only access control on an agent with shell, mailbox and Drive capabilities.
 
 **Keep the curator default:** it archives agent-written skills unused
 for 30 days; bundled skills, including Google, are exempt. Report this

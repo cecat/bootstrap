@@ -58,3 +58,11 @@ Hermes source omission rationale, Argo default4096, all 2026-12-22 measurements
 522 messages,21115/4392 tokens,16000 failure,32000/90s success, observed10000
 ceiling), exact fallback symptom, extra_body/_forwards_max_tokens mechanism,
 Opus5.5 HTTP400 and contrary8000 explicit-cap distinction. Config blocks unchanged.
+
+## Review corrections
+
+Gandalf reviewed `87ca13a` against `aa9d0c7`: settings/values/dates preserved.
+Restored Rule 3 hard heading and killed-turn/work-loss consequence, Rule 2
+reachable wording, silent forgetting symptom for unsearchable memory, and
+pairing sender-access-only statement. Compatibility questions remain open.
+This is a scoped first pass, not completion of step 5.
