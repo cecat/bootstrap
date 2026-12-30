@@ -10,6 +10,15 @@ skills. Any agent can improve any skill there. Which agent *runs* a skill
 is set by the repo itself (in its `ASSIGNMENTS.md`), so moving a job
 between agents means editing one line, not moving files.
 
+## Scope and companion guide
+
+This installs support for a **separate deployment-specific repository**,
+not the owner's live jobs. Installing this does not load the Skill-Share
+repo's root `GROUND-RULES.md`; see below for how an agent opts in. Keep account/credential
+scope and human skill acceptance explicit; same-uid agents are not isolated.
+See the [companion agent guide](../skill-share/README.md). No runtime acceptance is
+claimed by this documentation-only pass.
+
 ## What the user does
 
 1. Nothing, if the Hermes add-on is already installed — the repo exists

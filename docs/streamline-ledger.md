@@ -182,3 +182,32 @@ compaction-model schema; strict per-agent models versus default fallbacks;
 and token validation without exposing tokens in process arguments.
 Preserve the selected-model inheritance contract and actual-runtime evidence.
 Do not silently waive a setting, fabricate success or change a checker to agree.
+
+## Checkpoint 3 — add-on pilot
+
+Baseline: PR #2 merge `3d8874d832239c02fc03ddbd111aece69d2297bd`.
+Discord recovery checked statically against cmd_on/cmd_off: `on`, not
+`build`, reverses the emergency stop; configuration changes still need
+the documented installation path. Trailing env comments are prohibited.
+Google/Signal guides gain explicit prerequisite, human/agent, acceptance,
+recovery and historical-evidence reading paths without changing their
+procedures, credentials, APIs or scopes. Both Skill-Share guides distinguish
+support installation from adoption of separate deployment ground rules.
+No runtime/implementation/verifier/owner-record changes. Review pending.
+
+### Gandalf checkpoint-3 pilot review — first corrections
+
+Reviewed `e58b92c` read-only against `3d8874d`. Recovery wording now
+requires install-before-on for rotated tokens, verification afterwards,
+explicit per-account stop limits and inventory of removal binding leftovers.
+A contradictory env-template comment is isolated in a separate commit for
+Charlie's approval; no runtime/template values or implementation change.
+The second review part remains pending.
+
+### Gandalf checkpoint-3 pilot review — second corrections
+
+Both Skill-Share introductions now identify the separate repository's root
+GROUND-RULES and explicit opt-in. Signal is unbuilt, never-run scaffolding,
+not historical runtime evidence. Gandalf found the Google reading paths
+accurate. All pilot review parts received; corrected-head and record-proposal
+review remain pending. Owner approval still occurs through PR merge.
