@@ -67,3 +67,9 @@ here. Neither makes the separate Skill-Share content part of this bootstrap repo
 [preservation ledger](streamline-ledger.md). Charlie owns consequential changes
 and checkpoint approval. LuoJi alone edits this repository; Gandalf advises.
 No runtime builds, scheduler/config changes or merge follow from this index.
+
+## Retained entry-point evidence
+
+[Baseline evidence](baseline-evidence.md) selectively retains pre-edit named
+incidents and dated results from `8f67677`, with immutable source links.
+It is not current build instructions and does not validate this revision.

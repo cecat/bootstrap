@@ -103,3 +103,82 @@ Identify owner-specific functional IDs/values without reading local credentials.
 - Gandalf reviewed `d1a32280` against the baseline, read-only, and returned corrections on 2026-12-30. Corrections incorporated; corrected-head sign-off pending. Reviewer-reported model: `argo:claude-5.5-opus`.
 - Charlie's first checkpoint approval: pending.
 - Builds, auth, live probes, scheduler operations, production changes, merge: not run.
+
+## Checkpoint 2 — entry-point preservation mapping
+
+Baseline: merged PR #1, `8f67677cd856cb4f81816785b27afc6062b3eda9`.
+Charlie authorized continuation; each checkpoint now uses its own PR description
+for concise owner review and merge. No runtime tests were run.
+
+| Baseline material | Current authority / retained home | Status |
+|---|---|---|
+| README clone/intake/prerequisites/roster | README Start here, Prerequisites and choices | Real clone URL; configurable roster; both Skill-Share guides |
+| README supervisor sequence/exit-2/resume/diagnosis | AGENTS Orient, Exit-2, Diagnosis; README concise links | Consolidated; human secret entry and stop preserved |
+| README sandbox and operational hazards | README Isolation/Recovery; AGENTS Security | No sudo, fixed route, same-uid limits, destructive approvals retained |
+| README verifier claims/status and incidents | README Evidence/Support; docs/baseline-evidence.md | Live/SSE/poll side effects stated; dated results not current validation |
+| AGENTS named incident narratives and exact earlier rationale | docs/baseline-evidence.md | Selective named/dated evidence retained; selective condensation requires preservation review |
+| AGENTS roles/model reporting/doctors/provider/personality rules | AGENTS Roles, Diagnosis, Completion/Security | Exact doctor commands, parsed-output rule and human round-trip retained |
+| CLAUDE alias; owner STATUS/ops-split/todo; scripts and verifier | Existing files unchanged | No runtime/config/owner-record edits |
+
+Entry-point drafts await Gandalf's preservation review. The base spec is still
+unchanged at this entry-point review commit; its later mapping remains required.
+
+### Initial base-spec prose mapping
+
+- Intro: unspecified details still require vendor documentation; discrepancies
+  now explicitly require reporting rather than silently waiving requirements.
+- Model access: selected-model rule remains, including inheritance, defaults,
+  exact variable table, provider route, base URL, credentials and completion evidence.
+- Clock: exact timezone keys and once-per-session stale-clock caution remain;
+  redundant explanation shortened without removing named/dated evidence.
+- No model/schema setting or runtime check changed in this initial prose pass.
+
+### Additional preservation review findings
+
+Read-only helper completed a whole-spec mapping. Remaining compatibility
+questions remain in this supervisor ledger, not Pi's staged contract: Hermes selected-model
+overrides, model-specific windows, contradictory warning labels, OpenClaw
+compaction schema, strict-model fallback semantics, token-in-argv validation,
+Telegram preflight versus Pi's skip behavior, multi-agent seed wording and
+shell-versus-service proxy routing. They are not verified defects.
+
+Hermes prose reductions preserve every exact setting, named/dated evidence
+and compression/upstream timeout distinction. OpenClaw's stale count header
+is corrected without changing any bullet or behavior. The spec remains
+self-contained and staging scripts are unchanged.
+
+### Gandalf entry-point review — first corrections
+
+Reviewed `744dfef` against `8f67677`, read-only. Restored no-transcription
+handoff, model source/re-application, finish-build no-repeat rule, explicit
+rebuild/snapshot prohibition and exact host gateway detection/route mechanics.
+Remaining review parts and final-head sign-off pending.
+
+### Gandalf entry-point review — second corrections
+
+Restored explicit gateway/tunnel silence symptom, Lima minimum and Linux
+release/QEMU prerequisites, and a short human-operator usage section with
+the supervisor stop/VM-repair denial intact. Replaced two full instruction
+snapshots with selective `docs/baseline-evidence.md`, retaining dates, named
+incidents, historical tallies and immutable baseline source links.
+The third review part and final-head sign-off remain pending.
+
+### Final preservation review — 2026-12-30
+
+Gandalf reviewed `a6b6728` and signed off README, AGENTS and selective
+evidence; all earlier entry-point findings are fixed. He compared spec
+setting names/numbers and reported none dropped. His two required spec
+corrections are applied: restore follow-software/report-conflict behavior
+and remove supervisor-only questions from Pi's staged file. Further spec
+reduction is deferred, as accepted for this checkpoint. No runtime tests run.
+
+## Unresolved compatibility questions
+
+The supervisor must reconcile supported-version evidence before declaring
+these contracts validated: Hermes per-agent model override versus the
+`AGENT_MODEL` wording below; model-specific windows versus unconditional
+1M examples; pin warning / `(config)` / `(pinned)` expectations; OpenClaw
+compaction-model schema; strict per-agent models versus default fallbacks;
+and token validation without exposing tokens in process arguments.
+Preserve the selected-model inheritance contract and actual-runtime evidence.
+Do not silently waive a setting, fabricate success or change a checker to agree.

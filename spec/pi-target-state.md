@@ -8,10 +8,9 @@ that brings a fresh VM to this state. The script is the product, not the
 running system. Put every change in the script and run the script; do not
 configure anything by typing ad hoc commands.
 
-Figure out the details yourself. Where this file does not say how, read the
-tool's own documentation and decide. If something here contradicts what the
-installed version actually does, trust the software and say so in your
-summary.
+Read the tool's documentation for unspecified details. If the installed
+version contradicts this file, follow the software, keep every other
+requirement, and report the exact discrepancy and evidence in your summary.
 
 ---
 
@@ -102,9 +101,7 @@ variable; blank or absent means inherit:
 Set `agents.defaults.model` to `AGENT_MODEL` as well, so an agent added
 later with no variable of its own still starts on a model that works.
 
-Not the installer's default, not whatever an onboarding flag suggests,
-and not a model you saw in an example. The whole point of this build is
-that the agents reach the same models the supervising coding agent uses.
+Use the selected model, not an installer/onboarding/example default.
 
 A per-agent `agents.entries.<id>.model` given as a plain string is
 strict — it takes no fallback. That is intended here; `docs/failover.md`
@@ -160,12 +157,8 @@ Set each agent's timezone to the IANA name in `AGENT_TIMEZONE` (from
 `~/.config/agent-sandbox/agents.env`). For Hermes that is the `timezone`
 key; find OpenClaw's equivalent in its own configuration and set that too.
 
-This is not cosmetic. It decides what "2pm today" resolves to, when a 6am
-cron job fires, and the time Hermes stamps into the agent's prompt. Left
-unset, both agents inherit whatever zone the VM host happens to carry —
-right by luck on the machine this was built on, silently wrong on a clone
-elsewhere. Wrong by a whole zone is not an error anywhere; it is a meeting
-booked on the wrong day.
+Timezone controls relative dates, scheduled work and prompt timestamps.
+Do not rely on an inherited host zone: it may be silently wrong on a clone.
 
 **A caution that belongs with it:** Hermes builds the system prompt,
 including its "Current time" line, **once per session** and reuses it for
@@ -284,8 +277,7 @@ Then confirm the fresh row runs clean with
 Its error text is `MCP_AUTHORIZATION_RETIRED`, which names neither
 memory nor MCP; do not go hunting through MCP configuration.
 
-**Two vendor defaults that `openclaw doctor` (2026.12.x) flags**, both
-fixed the way the vendor's own text says:
+**Vendor defaults and final doctor (2026.12.x):**
 
 - `openclaw config set browser.extensionRelay.allowLegacyAuth false`.
   The default is `true` "for one migration window" for old Chrome
@@ -438,10 +430,7 @@ rejected by the *upstream* with `prompt is too long: 1240096 tokens >
 1000000 maximum`. The ceiling is 1,000,000 and the model uses the whole
 of it.
 
-This has been rediscovered three or four times because it was recorded
-as an open question in `todo.md` rather than as a setting here. A value
-only in `todo.md` is not applied by anything; the next build guesses
-again. That is what this paragraph is for.
+Keep the pin in this build contract: a value only in `todo.md` is not applied.
 
 `model.context_length` is the highest-priority entry in Hermes'
 resolution chain and always wins over provider metadata. Hermes labels
@@ -470,23 +459,19 @@ finishes. 143 chunks all arrived at 12.2s; on a larger summary, 243
 chunks all at 17.1s. A real streaming endpoint sends the first token in
 under a second. Nothing reaches Hermes until the whole summary is done.
 
-Hermes streams every compression call and watches for a *substantive*
-event to re-arm a progress window. Against a buffering proxy there are
-no events — only silence, then everything. When a long summary takes
-longer than the window, Hermes cancels the stream mid-flight and reports
-what it has as `finish_reason=length`. The user gets "the summary was
-truncated: generation hit the output token cap" when no cap was hit and
-nothing was truncated: the connection was cut.
+Hermes re-arms compression progress on substantive streaming events.
+A buffering proxy supplies none until completion, so the progress timeout
+can cut the connection and misleadingly report `finish_reason=length` /
+"the summary was truncated: generation hit the output token cap".
 
 The telemetry is unmistakable once read. Every failed attempt on this
 deployment took the same ~52 seconds — 52553, 52463, 52690, 52278 ms —
 while the successes finished in 14s. Identical durations are a timeout,
 never a length limit.
 
-Defaults, and why each key is needed: `no_progress_timeout` is 60s when
-unset and is the actual gap that bites — *raising `timeout` alone does
-not widen it*. `context_timeout_seconds` is the host's outer inactivity
-budget and silently cuts anything larger, so it has to move too.
+`no_progress_timeout` defaults to 60s; raising `timeout` alone does not
+widen it. `context_timeout_seconds` is the outer inactivity budget and
+must also increase. Ordinary upstream stale timeouts remain 90s.
 
 **Remove `compression.threshold_tokens` if it is set** — `hermes config
 unset compression.threshold_tokens`, then confirm it reads empty. An
@@ -570,11 +555,9 @@ output tokens within the 128000-token context"*. When a new model or
 component is added here, declare its window before trusting anything
 that reads one.
 
-The model override is the other half: compression is mechanical work
-that otherwise runs on the main Opus model, slowly and expensively, for
-no benefit. Confirm `AGENT_AUX_MODEL` with a real completion, not
-`/v1/models`; if it does not complete, say so and stop rather than
-substituting another.
+Compression is mechanical work: use `AGENT_AUX_MODEL`, verified by a
+real completion rather than `/v1/models`. If it fails, report and stop;
+do not silently substitute another model.
 
 Note what this does **not** change: `providers.*.stale_timeout_seconds`
 stays at 90. That value bounds a silent *upstream* and exists to stop a
@@ -590,9 +573,8 @@ was not the only mechanical task defaulting to Opus:
                                            shell command
     auxiliary.approval.timeout: 60         30s is tight through a proxy
 
-None of these fail visibly. They are slow and expensive, and the approval
-classifier timing out silently falls through on a path that exists to
-gate shell commands.
+These defaults fail quietly; an approval-classifier timeout can fall through
+on the path intended to gate shell commands.
 
 **The memory review is not one of them. Leave it on the main model.**
 `auxiliary.background_review` is the fork that saves a memory or a skill
