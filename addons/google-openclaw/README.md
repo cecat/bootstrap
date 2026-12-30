@@ -18,6 +18,9 @@ Calendar, Drive, Docs, Sheets and **Forms**, on an account of its own.
 > and come back when `./verify/verify.sh` reports no failures. If the base
 > is not finished and verifying, `install` below refuses to run.
 
+The built/verify account above is historical, not acceptance of this revision.
+This documentation pass runs no authentication or live Google calls.
+
 ## Start here
 
 Open your coding agent in this directory and tell it:

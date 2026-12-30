@@ -9,6 +9,9 @@ Calendar, Drive, Docs, Sheets and Contacts. OpenClaw gets nothing.
 > **Build and accept the base first**, using root README/AGENTS. `install`
 > refuses a missing or failing base build; add-on acceptance is separate.
 
+Dated integration evidence is historical, not acceptance of this revision;
+this documentation pass runs no authentication, Google reads or runtime checks.
+
 ## Start here
 
 Open your coding agent in this directory and tell it:

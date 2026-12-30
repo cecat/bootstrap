@@ -17,6 +17,9 @@ Telegram. Telegram stays exactly as it is.
 > and come back when `./verify/verify.sh` reports no failures. If the base
 > is not finished and verifying, `install` below refuses to run.
 
+Planned commands are not evidence that linking, removal or multi-agent behavior
+passed. This documentation pass performs no runtime acceptance.
+
 ## Choose the identity
 
 Hermes' bundled adapter and OpenClaw's official plugin use **signal-cli**
