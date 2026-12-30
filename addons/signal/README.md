@@ -17,73 +17,31 @@ Telegram. Telegram stays exactly as it is.
 > and come back when `./verify/verify.sh` reports no failures. If the base
 > is not finished and verifying, `install` below refuses to run.
 
-## Reading path and acceptance scope
+Planned commands are not evidence that linking, removal or multi-agent behavior
+passed. This documentation pass performs no runtime acceptance.
 
-- **Maturity:** unbuilt, never-run scaffolding (see the banner and PLAN.md); no runtime
-  success is claimed by this documentation pass.
-- **Choices:** Note to Self is Hermes-only; dedicated identities require
-  appropriate numbers, with separate numbers for two responding agents.
-- **Human tasks:** choose identity, enter config privately, scan link QR and
-  perform final messaging; commands belong to the coding agent.
-- **Agent sequence:** Installing it — for the coding agent, preserving
-  account-data paths, egress prerequisites and adapter limitations.
-- **Acceptance/recovery:** human test, risks, Undoing it and Telegram
-  regression. Keep PLAN's evidence and unknowns; do not read planned commands
-  as evidence that linking, removal or multi-agent behavior passed.
+## Choose the identity
 
-## What you are getting, and the one thing to decide first
+Hermes' bundled adapter and OpenClaw's official plugin use **signal-cli**
+as a linked device, like Signal Desktop. Signal has no bots or free second
+identity: each account is a phone number.
 
-Both agents' vendors already ship Signal support — Hermes has a bundled
-Signal platform adapter, OpenClaw has an official Signal channel plugin.
-Both drive the same thing underneath: **signal-cli**, which joins your
-Signal account as a linked device, the way Signal Desktop does. This
-add-on installs signal-cli, links it, and wires the adapters to it.
+- **Note to Self (`note-to-self`, Hermes only, recommended):** link your own
+  account and message yourself. Hermes replies in the same thread with
+  echo-protection. No second SIM, captcha or purchase; one phone QR scan.
+  Replies are sent as you on every linked device, including your scratchpad.
+  OpenClaw ignores self-messages and has no equivalent.
+- **Dedicated identity (`dedicated`):** message the agent's own contact.
+  Required for OpenClaw or both agents. Each number must already run Signal
+  on a phone (old handset, prepaid or dual-SIM number). VoIP acceptance is
+  undocumented and inconsistent; try it only with a real-SIM fallback.
 
-The decision that shapes everything else is **how you want to reach the
-agent**, because Signal, unlike Telegram, has no bots and no free second
-identity. An account is a phone number.
-
-### Option A — Note to Self (recommended; costs nothing)
-
-Link signal-cli to **your own** Signal account, then talk to the agent by
-**messaging yourself**. Hermes supports this as a documented feature: it
-reads your Note-to-Self messages and replies in the same thread, with
-echo-protection so it does not answer its own messages.
-
-- No second phone number, no new SIM, no captcha, nothing to buy.
-- One QR scan from the phone you already have.
-- **Hermes only.** OpenClaw deliberately ignores your own messages and has
-  no equivalent.
-- The trade-off: the agent shares your Signal identity. Its replies are
-  sent *as you* and appear in your Note to Self thread on **every device
-  you own**. If you use that thread as a scratchpad, you will notice.
-
-### Option B — a dedicated number
-
-The agent gets its own number and its own identity, and you message it like
-any other contact.
-
-- Required for OpenClaw, and required if you want **both** agents on Signal.
-- Needs a second number that already has Signal running on a phone — an old
-  handset, a cheap prepaid SIM, or a second number on a dual-SIM phone.
-- On VoIP numbers (Google Voice, Twilio, TextNow): Signal publishes no
-  policy and its anti-abuse behaviour is deliberately opaque. Some work,
-  some are refused. Treat it as try-it-and-see with a real SIM as the
-  fallback.
-
-Set your choice as `SIGNAL_MODE` in `config/signal.env`. Start with A
-unless you have a reason not to; switching later is one unlink and one
-re-link.
-
-### Why both agents cannot share one number
-
-Signal delivers every message to **every** linked device — that is what
-linked devices are for. Two agents on one account would both see every
-message and both reply, and two agents with shell access may end up
-answering each other. There is no per-device addressing to separate them
-with. So two agents on Signal means two numbers. Hermes' own
-troubleshooting guide says the same thing: *"Duplicate messages — ensure
-only one signal-cli instance is listening on your phone number."*
+Set `SIGNAL_MODE` in `config/signal.env`; switching requires unlink/re-link.
+Both agents need two distinct numbers: every linked device receives every
+account message, so sharing creates duplicate replies and possible agent
+loops. No per-device addressing exists. Hermes' troubleshooting likewise
+says "Duplicate messages — ensure only one signal-cli instance is listening
+on your phone number."
 
 ## The steps
 
@@ -259,18 +217,12 @@ add-on broke nothing. Then tell the user to do step 5.
 
 ## Adding another add-on
 
-**Re-run the vendor's own doctor for every gateway this touched.** Unlike
-the Google add-on, which is Hermes-only, this one can touch **both** — so
-`verify.sh` runs `hermes doctor` *and* `openclaw doctor --lint --all --deep
---json` when OpenClaw is configured. Keep the `--lint --all`: a bare
-`openclaw doctor` selects 39 of 69 checks and has reported
-`ok:true, findings:[]` while the full run found 33.
-
-Neither doctor can be judged by its exit code. `hermes doctor` exits 1
-whenever any optional integration is absent, and `openclaw doctor` exits 0
-even when `ok:false`. Parse the output against the base suite's exclusion
-list and print how many findings were filtered. Needing a *new* exclusion
-is a signal the add-on broke something, not a reason to widen the list.
+This add-on's verifier runs `hermes doctor` and
+`openclaw doctor --lint --all --deep --json` when
+OpenClaw is configured. Follow [shared doctor evidence](../../docs/addon-supervision.md):
+parse results, use base exclusions and report filtered counts; do not widen
+exclusions to hide an add-on failure. Historical partial-doctor coverage is
+retained there. This unbuilt guide does not claim those checks have run.
 
 ---
 
