@@ -123,6 +123,9 @@ Then edit `config/signal.env`:
 Fill the number for each selected agent; `both` needs two distinct dedicated
 numbers. Note to Self is Hermes-only.
 
+A sender with a hidden phone number may arrive as a UUID and not match the
+number allowlist; refusal is deliberate. The verifier reports the recorded form.
+
 All numbers in **E.164**: a leading `+`, country code, no spaces or dashes.
 `+15551234567`, not `(555) 123-4567`.
 

@@ -241,3 +241,11 @@ staged doctor flags, snapshot audience/recovery, MCP sending versus credential
 authority, domain-fronting diagnosis, Google managed/external paragraph and
 OOB rationale, Forms intake, update/personality/Discord TESTS inconsistencies.
 These remain open; no runtime or full documentation acceptance claimed.
+
+### Scoped checkpoint-4 sign-off
+
+Gandalf signed off `be0579a`, finding no required change before merge for
+this scoped correction pass. Optional Signal hidden-number/UUID caveat added
+from the tracked template. Full documentation reconciliation still does not
+pass: remaining independent-audit questions above are not waived by this
+scoped sign-off. No runtime validation or merge performed.
