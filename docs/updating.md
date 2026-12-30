@@ -92,6 +92,21 @@ one:
 ./verify/verify.sh --models
 ```
 
+Choose the updater for the vendor being changed. The block above shows
+Hermes. For OpenClaw, ask Pi:
+
+> Read the installed OpenClaw version's update documentation. Preserve its
+> installation method; preview with `openclaw update --dry-run` where supported,
+> then use its supported updater only under the owner's approved scope.
+> Report before/after versions and `openclaw update status`. Do not run
+> historical `setup.sh` or replace the install with an unrelated method.
+
+An update may restart/migrate Gateway state; preview is not execution approval.
+Keep a verified backup/recovery path and re-run applicable add-on acceptance
+and doctors afterwards. These are instructions for the build supervisor's
+VM workflow, not permission to update the assistant's serving Gateway.
+Vendor source: https://docs.openclaw.ai/install/updating
+
 The baseline is the point, not a formality. On 2026-12-26 a Hermes
 update was followed by the add-on verify, as this page used to say, and
 it reported a missing `contacts.readonly` scope — with no way to tell
