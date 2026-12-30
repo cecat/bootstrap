@@ -95,10 +95,14 @@ not `build`:
 ./scripts/addon-discord.sh on
 ```
 
-`on` restores the already-installed configuration/token state. If you changed
-host configuration, follow install/build for that change rather than assuming
-`on` pushes new values. Removal is a separate operation:
-`./scripts/addon-discord.sh remove`; read its effects before authorizing it.
+`on` re-enables Discord at the channel root and restores the Hermes token
+from the installed environment file; it does not reset individual accounts
+stopped by hand with `enabled: false`. If a token was rotated while Discord
+was off, run `install` first, then `on` — not `build`. Afterwards run
+`./scripts/addon-discord.sh verify`; check it, do not assume it worked.
+
+Removal is separate: `./scripts/addon-discord.sh remove` leaves the bindings
+Pi added to `openclaw.json`; run `inventory` afterwards to inspect leftovers.
 
 ## What verify.sh will not tell you
 

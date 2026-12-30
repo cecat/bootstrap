@@ -194,3 +194,12 @@ recovery and historical-evidence reading paths without changing their
 procedures, credentials, APIs or scopes. Both Skill-Share guides distinguish
 support installation from adoption of separate deployment ground rules.
 No runtime/implementation/verifier/owner-record changes. Review pending.
+
+### Gandalf checkpoint-3 pilot review — first corrections
+
+Reviewed `e58b92c` read-only against `3d8874d`. Recovery wording now
+requires install-before-on for rotated tokens, verification afterwards,
+explicit per-account stop limits and inventory of removal binding leftovers.
+A contradictory env-template comment is isolated in a separate commit for
+Charlie's approval; no runtime/template values or implementation change.
+The second review part remains pending.
