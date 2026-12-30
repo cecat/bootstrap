@@ -21,11 +21,21 @@ observed progress record, not a declaration that STREAMLINE is complete.
 
 Authority map and preservation ledger; shorter entry points; selective dated
 baseline evidence; clearer integration navigation and Discord off/on recovery;
-correct credential authority and human/agent handoffs; explicit record treatment;
+corrected README credential-authority wording and human/agent handoffs;
+explicit record treatment;
 isolated staged doctor command consistency and owner recovery warning.
 
 ## Unfinished original-plan outcomes
 
+- Google/OpenClaw draft authority remains inconsistent: the README is corrected,
+  but the staged spec still requires drafts with readonly access and verifier
+  output still claims drafting. Spec correction and separately approved verifier
+  wording change remain proposals; no assertion is changed.
+- Missing historical references: MACOS-TEST still names absent check-frozen.sh,
+  and original-brief/MACOS-TEST name absent spark-handoff.md. Propose dated
+  labels/notes, retaining the records rather than deleting evidence.
+- Script-commentary trims are a separate unfinished plan unit: owner approval,
+  separate commit, and static sed/help-text comparison required.
 - Substantial base-spec condensation with a complete imperative-to-home ledger.
 - Supported-version reconciliation of model windows, compaction/memory schema,
   fallback semantics and token validation without argv exposure.

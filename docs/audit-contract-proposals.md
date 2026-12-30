@@ -41,3 +41,16 @@ for Charlie's approval, not altering verifier assertions.
 For protected personality evidence, propose appending only:
 "Rebuild is the owner's decision; it destroys each agent's memory and skills."
 Do not replace the existing named/path incident evidence or execute a rebuild.
+
+## Newly confirmed unfinished draft contract
+
+The README correction does not settle the staged Google/OpenClaw spec:
+`spec.md` still demands drafting with GOOGLE_ALLOW_SEND=no, while the
+installer requests readonly Gmail authorization. `verify.sh` still prints
+"the agent can draft, not send". Propose correcting the spec separately and
+the verifier's explanatory text in its own explicitly owner-approved commit.
+Do not alter assertions or claim this discrepancy is resolved by a README edit.
+
+Missing historical references to check-frozen.sh and spark-handoff.md need
+notes/labels, not invented replacement tools or deletion of dated records.
+Script commentary remains its own approved trim/help-comparison plan unit.
