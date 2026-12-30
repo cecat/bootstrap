@@ -26,3 +26,14 @@ schema lookup preserved; 2026-11-12 model/dimension evidence retained.
 Dreaming schedule/promotion, silent-delivery caveat, list/remove/run sequence,
 recreation timing and exact retired-authorization error preserved.
 Compaction/schema and model-window questions untouched pending reconciliation.
+
+## Hermes first pass
+
+Credential precedence/path and completion without API-key flag retained.
+Main pin/base-url and v0.23 argo-gateway/custom mechanism retained; dated
+logs/measurements, warning contradictions, compression settings and all
+output-budget incidents unchanged. Lifecycle prose retains auto_prune true,
+retention 90, ended-only scope, multi-GB evidence; cron missed-slot false and
+per-job exception; unauthorized DM ignore versus pair; curator 30-day/bundled
+exemption; idle compaction 1800 and clock-refresh inference limitation.
+Model/window/schema questions remain unresolved, not waived by these cuts.

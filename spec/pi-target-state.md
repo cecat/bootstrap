@@ -346,10 +346,9 @@ its default provider and the user sees *"Your request was not
 processed"*. Keep `model.default` exactly `AGENT_MODEL`, `argo:` prefix
 included — do not shorten it to make a completion pass.
 
-Hermes resolves credentials from `~/.hermes/.env` **in preference to the
-environment**, so exporting a variable is not enough — the value has to be
-in that file. Work out which name the installed version reads, and prove it
-with a completion run with no `--api-key` flag.
+Credentials resolve from `~/.hermes/.env` before exported environment.
+Discover the installed variable name, put it in that file, and prove a
+completion without `--api-key`; an export alone is insufficient.
 
 Install the gateway service (`hermes gateway install`) when Telegram tokens
 are present. Its Telegram adapter needs three things: the
@@ -363,14 +362,9 @@ the adapter connected; a running service proves nothing.
     model.context_length: 1000000
     model.base_url: <VM_BASE_URL>/v1
 
-`base_url` is not optional and is the reason this keeps reverting.
-Hermes v0.23 renames the configured provider `argo-gateway` to the
-runtime name `custom` — the same renaming the `stale_timeout_seconds`
-note below describes — and before applying a pin it checks the
-configured route against the running one. With no `base_url` set that
-check compares provider *names*, `argo-gateway` never equals `custom`,
-so Hermes concludes the route changed and **silently discards the pin**.
-With a base URL present it compares URLs, which match.
+Hermes v0.23 maps configured `argo-gateway` to runtime `custom`.
+Without `base_url`, route comparison uses those unequal names and silently
+discards the pin; with it, matching URLs preserve the pin. Keep both keys.
 
 Measured 2026-12-04. Pinning alone logged:
 
@@ -576,14 +570,10 @@ the same mistake as `model.default` without `model.provider`. Set
 left on `auto` it asks for Nous Portal at every gateway start and logs
 two warnings each time.
 
-**Prune ended sessions.** Set `sessions.auto_prune: true` with
-`sessions.retention_days: 90`. The vendor is blunt about the default:
-*"Without pruning, `state.db` grows without bound — multi-GB files within
-weeks were reported on gateway + cron installs."* That is exactly this
-build, on a VM with a finite disk. Only *ended* sessions are removed;
-live Telegram threads are untouched. Left alone, the first thing the user
-sees is the bot spontaneously asking about disk pruning over Telegram,
-which reads as a malfunction rather than a disk warning.
+**Prune ended sessions:** `sessions.auto_prune: true`,
+`sessions.retention_days: 90`; live Telegram threads remain untouched.
+Vendor evidence: unpruned `state.db` reached multi-GB within weeks on
+Gateway/cron installs. Otherwise the bot may ask about disk pruning on Telegram.
 
 **Pin an explicit stale timeout — under two names.** Set
 `providers.argo-gateway.stale_timeout_seconds: 90` **and**
@@ -604,33 +594,22 @@ alone, an upstream that accepts the connection and then goes quiet hangs
 a Telegram turn for up to thirty minutes instead of failing in ninety
 seconds. An explicit value is honoured even on a local endpoint.
 
-**Stop cron replaying missed slots.** Set `cron.catch_up_missed: false`.
-After any VM suspend, reboot or gateway restart, every schedule that came
-due while it was down fires once on return, each delivering to Telegram:
-a burst of stale briefs on a morning that should have had one. A job that
-genuinely wants a late run can ask for it per-job.
+**Disable missed-slot replay:** `cron.catch_up_missed: false` prevents
+one stale run per missed schedule after suspend/reboot/restart, delivered
+to Telegram. Jobs intentionally wanting late runs can opt in per-job.
 
-**Do not offer strangers a pairing code.** Set
-`unauthorized_dm_behavior: ignore`. The default (`pair`) sends an unknown
-Telegram user a one-time pairing code. Who may message this bot is the
-*only* access control on an agent that has shell access, a mailbox and
-the user's Drive; a pairing affordance is the wrong thing to hand out.
+**No stranger pairing:** `unauthorized_dm_behavior: ignore`, not default
+`pair`, which sends unknown Telegram users a one-time code. Sender access
+protects an agent with shell, mailbox and Drive capabilities.
 
-**Leave the curator alone, but know what it does.** Hermes' curator runs
-a deterministic pass that archives agent-written skills unused for 30
-days. Bundled skills are exempt, so the Google one is safe — but a skill
-the agent writes for itself will quietly disappear after a month. That is
-reasonable default behaviour and this build keeps it; it is recorded here
-so its disappearance is not mistaken for a fault.
+**Keep the curator default:** it archives agent-written skills unused
+for 30 days; bundled skills, including Google, are exempt. Report this
+expected disappearance rather than treating it as a fault.
 
-**Compact an idle thread before answering it.** Set
-`compression.idle_compact_after_seconds: 1800`. A conversation resumed
-after a gap otherwise re-reads its whole stale context before replying.
-There may be a second benefit — in-place compaction rebuilds the system
-prompt, which is where the `Current time:` line lives, so this *might*
-refresh the stale clock described above. That is an inference from the
-vendor's wording, not a documented promise: do not report it as fixed
-unless you measure it.
+**Compact idle context:** `compression.idle_compact_after_seconds: 1800`
+avoids rereading the entire stale thread on return. A rebuilt system prompt
+might refresh `Current time:`; that is inference, not a documented promise.
+Do not report clock refresh fixed without measurement.
 
 ### Pi's own provider
 
