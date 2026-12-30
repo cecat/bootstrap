@@ -166,25 +166,20 @@ with a token gateway and a daemon, running as a systemd **user** service.
 
 - Provider id must be exactly **`argo-gateway`**, pointed at `VM_BASE_URL`,
   with `CREDENTIAL` as the API key. `verify.sh` asserts this id.
-- The first agent displays the name in `OPENCLAW_AGENT_NAME`; any
-  `OPENCLAW_AGENT_<n>_NAME` adds another to the same gateway (see "More
-  OpenClaw agents" below). For the first, onboard
-  picks the **id** itself and ignores your env, and there is no rename —
-  `openclaw agents` offers add/delete/set-identity only. So do not try to
-  change the id or add another agent to get the first one's name: set the
-  *identity*, then read it back from `openclaw agents list`. Derive any
-  path you need (the SOUL.md directory) from that output rather than
-  assuming what the id will be.
+- First agent: use `OPENCLAW_AGENT_NAME` for display identity. Onboarding
+  chooses its id and offers no rename (add/delete/set-identity only); do not
+  add a replacement agent. Set identity and read back `openclaw agents list`.
+  Derive workspace/SOUL paths from that output, never an assumed id.
+  Extra `OPENCLAW_AGENT_<n>_NAME` agents share this gateway (see below).
 - `onboard` writes the gateway token and apiKey into `openclaw.json` as
   plaintext. Migrate both to env SecretRefs (`openclaw secrets apply`).
   `openclaw secrets audit --check` must report `plaintext=0` **and
   `unresolved=0`** from a clean login shell. Quote that line.
-- **Onboard once.** Every extra `openclaw onboard` leaves another
-  inactive `argo-gateway:setup-*` auth profile holding the key in
-  plaintext, and the audit counts each one. Guard on the agent existing.
-  If any are there, `openclaw models auth list` shows them and
-  `openclaw models auth logout <profileId> --yes` removes one without a
-  TTY — `secrets configure` is interactive and is not the way.
+- **Onboard once**, guarded on agent existence. Repeated onboarding leaves
+  plaintext `argo-gateway:setup-*` profiles counted by the audit. Inspect with
+  `openclaw models auth list`; remove with
+  `openclaw models auth logout <profileId> --yes`, not interactive
+  `secrets configure`.
 - Reference the gateway token as an env SecretRef to
   `OPENCLAW_GATEWAY_TOKEN`, the name `agents.env` already carries. A
   second name for the same token makes `openclaw doctor` report a
@@ -232,42 +227,28 @@ A rejected summary leaves history uncompacted — and under the configured
 false**. That is the same warning loop Hermes produced; it is worth
 avoiding once rather than diagnosing twice.
 
-**Memory indexing needs a provider that exists, and the gateway has one.**
-`memory.search.provider` unset means OpenAI embeddings, and there is no
-OpenAI key here — so indexing stops while the `session-memory` hook keeps
-writing memory files. The agent accumulates memories it can never search
-and appears, over weeks, to forget things it was told. Nothing errors.
+**Memory indexing:** unset `memory.search.provider` selects OpenAI embeddings
+without a key, while `session-memory` still writes files. Configure the
+`openai-compatible` provider (generic `/v1/embeddings`) at `$VM_BASE_URL/v1`
+with `CREDENTIAL`. Resolve exact keys from installed config/vendor memory
+reference; follow software and report discrepancies rather than guess.
 
-Point it at the same gateway everything else uses. Measured 2026-11-12:
-`POST $VM_BASE_URL/v1/embeddings` with `argo:text-embedding-3-small`
-returns a 1536-dimension vector. `ada-002` and `3-large` are listed too.
+Measured 2026-11-12: `argo:text-embedding-3-small` returns a 1536-dimension
+vector from `POST $VM_BASE_URL/v1/embeddings`; `ada-002` and `3-large` are
+also listed. Reindex once: `openclaw memory index --force --agent <id>`.
 
-Use the **`openai-compatible`** provider — the vendor describes it as the
-"Generic `/v1/embeddings` endpoint" — with the gateway's base URL
-(ending `/v1`, as everywhere else) and `CREDENTIAL` as the key. Work out
-the exact key names from `openclaw config` and the vendor's memory
-configuration reference rather than guessing; if what you find disagrees
-with this paragraph, trust the software and say so.
+**Check nightly dreaming by status, not enabled config.** `memory-core`
+manages its 03:00 consolidation job promoting entries to `MEMORY.md`; delivery
+is "not requested", so failure can be silent while doctor reports enabled.
 
-Then reindex once: `openclaw memory index --force --agent <id>`.
+1. Inspect `openclaw automations list`.
+2. If the dreaming row is `error`, remove it with
+   `openclaw automations rm <id>`; memory-core recreates it within a minute.
+3. Confirm the new row with `openclaw automations run <id> --wait`.
 
-**Then check nightly dreaming separately.** `memory-core` runs a
-consolidation sweep at 03:00 that promotes short-term entries into
-`MEMORY.md`, auto-managing its own cron job. Its delivery is "not
-requested", so it fails in silence and `doctor` still calls it enabled.
-Check it by status, not by configuration:
-
-    openclaw automations list
-
-If the dreaming row shows `error`, **delete it** — `memory-core`
-recreates it within a minute, and a bad stored row is the known cause:
-
-    openclaw automations rm <id>
-
-Then confirm the fresh row runs clean with
-`openclaw automations run <id> --wait` rather than waiting for 3am.
-Its error text is `MCP_AUTHORIZATION_RETIRED`, which names neither
-memory nor MCP; do not go hunting through MCP configuration.
+A bad stored row is the known cause of `MCP_AUTHORIZATION_RETIRED` here;
+do not infer an MCP-config defect from that message. Keep this job distinct
+from the unwanted onboarding proactive-check row below.
 
 **Vendor defaults and final doctor (2026.12.x):**
 

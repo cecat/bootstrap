@@ -16,3 +16,13 @@ The spec remains staged in place; scripts/verifier and owner records unchanged.
 
 Remaining sections require their own old-to-new comparison before completion.
 No version/schema question is settled by prose shortening.
+
+## OpenClaw first pass
+
+Identity/id/workspace derivation, extra-agent naming, onboard-once guard and
+auth cleanup commands retained. Secrets audit, token names, mode and heap
+requirements unchanged. Memory provider/base URL/credential and installed-
+schema lookup preserved; 2026-11-12 model/dimension evidence retained.
+Dreaming schedule/promotion, silent-delivery caveat, list/remove/run sequence,
+recreation timing and exact retired-authorization error preserved.
+Compaction/schema and model-window questions untouched pending reconciliation.
