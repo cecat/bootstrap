@@ -1,3 +1,8 @@
+> **Historical-reference note — 2026-12-30:** `docs/spark-handoff.md`
+> referenced below is absent from the current tracked tree. It is not a
+> current prerequisite; use root README/AGENTS and `docs/linux.md`.
+> The original dated brief remains unchanged beneath this note.
+
 > **This is the original handoff brief**, written 2026-10-15, before anything
 > existed. It was addressed to a coding agent — it says so in its own opening
 > line, and it ends with a "Tasks for Claude Code" list. It was the repo's

@@ -304,10 +304,13 @@ The skill's `setup.py --check` and `--check-live` remain unchanged.
 |---|---|---|
 | **Gmail** | search, read, send, reply, label, archive, trash | delete permanently |
 | **Calendar** | list, read, create, delete events | — |
-| **Drive** | search and read files | — |
+| **Drive** | documented search/read commands; full credential also permits deletion through CLI/shell | — (deletion not restricted; see below) |
 | **Docs** | read | — |
 | **Sheets** | read, write, append | — |
 | **Contacts** | list | create, amend or delete |
+
+The table distinguishes documented commands from credential authority; a
+narrow command list is not containment when shell access can use the grant.
 
 Archiving is removing the `INBOX` label; trashing is adding `TRASH`.
 

@@ -237,7 +237,7 @@ is "not requested", so failure can be silent while doctor reports enabled.
 1. Inspect `openclaw automations list`.
 2. If the dreaming row is `error`, remove it with
    `openclaw automations rm <id>`; memory-core recreates it within a minute.
-3. Confirm the new row with `openclaw automations run <id> --wait`.
+3. Confirm the new row runs clean with `openclaw automations run <id> --wait`.
 
 A bad stored row is the known cause of `MCP_AUTHORIZATION_RETIRED` here;
 do not infer an MCP-config defect from that message. Keep this job distinct
@@ -422,7 +422,9 @@ under a second. Nothing reaches Hermes until the whole summary is done.
 Hermes re-arms compression progress on substantive streaming events.
 A buffering proxy supplies none until completion, so the progress timeout
 can cut the connection and misleadingly report `finish_reason=length` /
-"the summary was truncated: generation hit the output token cap".
+"the summary was truncated: generation hit the output token cap". In that
+buffering-timeout incident no cap was hit and nothing was truncated; the
+connection was cut.
 
 The telemetry is unmistakable once read. Every failed attempt on this
 deployment took the same ~52 seconds — 52553, 52463, 52690, 52278 ms —
@@ -453,7 +455,8 @@ omitted cap to **4096**, including reasoning; omission is not unlimited.
 **Measured 2026-12-22, OpenAI streamed request without max_tokens:**
 - Opus spent 4096/4096 on reasoning, returned zero characters; Haiku truncated.
 - "Summary model returned empty content … falling back to main model"
-  caused two calls/~56s per failure, cooldown 60s → 300s → 900s, and one
+  and the fallback main Opus model failed the same way. This caused two
+  calls/~56s per failure, cooldown 60s → 300s → 900s, and one
   session reached 640,000 tokens unchecked.
 - On a 522-message session, aux needed 21,115 output tokens (4,392 reasoning).
   16000 truncated/fell back; **32000 completed alone in 90s**.

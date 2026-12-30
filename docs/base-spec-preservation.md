@@ -87,3 +87,35 @@ status recommendation, unit/argv precedence, reload/restart/proc evidence,
 2026-12-15 8→32GiB/3959/8192 and owner ceiling/no-swap. Stale-timeout
 consolidation retains both90 keys, v0.23/custom-only block, runtime lookup,
 120→1800/180→900/off defaults,192.168 applicability and30min/90s consequence.
+
+## Section-by-section coverage supplement — step 9
+
+Compared original ffdeb985 spec with the current in-place staged spec.
+This is a coverage map, not consuming-version validation.
+
+| Original section | Current retained home / obligations | Disposition |
+|---|---|---|
+| Opening | Same opening: setup.sh deliverable, fresh VM, all changes scripted, no ad hoc config, documentation and follow-software discrepancy report | Retained |
+| Rules | Same seven rules: sandbox/root exception, sender ordering, finite commands, saved/checksummed installers, secrets, evidence and unresolved stop | Retained; hard headings restored |
+| Preconditions | Same three-check table: bootstrap lockdown, direct models route, agents.env existence/0600; stop/not yours to fix | Unchanged |
+| Model access | Same variable/default/override table, blank inheritance, shared aux, aliases, strict strings, /v1 routes and completion proof | Retained; selected-model/window/fallback contradictions open |
+| Clock | Same IANA/timezone requirements and once-per-session stale-clock caveat, no workaround | Retained |
+| OpenClaw | Same installer/onboard/identity, auth cleanup, SecretRefs/audit, permissions, heap, wizard corrections, compaction, memory/dreaming, Active Memory tests and final doctor | Retained; explicit dreaming runs-clean criterion restored; schema/test-scope questions open |
+| More OpenClaw | Same creation/agentDir guards, effective per-agent settings/model, account SecretRefs/default migration/bindings, restrictive root policy, seeds and human tests | Unchanged |
+| Hermes | Same route/credentials/adapter readiness, main/aux windows, compression budgets and evidence, task providers/background review, retention/timeouts/cron/DM/curator/idle rules | Retained; negative timeout findings and failed main-model fallback restored; contradictions open |
+| Pi provider | Same leave-alone supervision file/id and destructive-rename evidence | Unchanged |
+| Systemd proxy | Same env/drop-in/Node and managed config proxy, adapter-specific proxied proof | Unchanged |
+| Personality | Same vendor-path table, content/write-once guard, injected proof, seed template/four substitutions and same-uid noncontainment | Retained; rename/seed ownership ambiguity open |
+| Telegram | Same token behavior/validation, Hermes home/settings, SecretRefs/enable-last, ownership/quarantine incident and adapter account variables | Retained; argv-safe validation/fresh-build skip scope open |
+| Fallback | Same conditional vars/primary preserved, narrow endpoint, per-vendor configuration and versioned evidence alternatives, oversized-session documentation requirement | Unchanged; effective inheritance/oversize behavior unresolved |
+| Idempotence | Same guards/two runs/exit0/no changes/restarts/reinstalls and jq-e requirement | Unchanged |
+| Completion | Same stop/no bot chat, versions/output/both runs/checksums/skips/policies/audit/getMe/discrepancies and rule6 claim check | Unchanged; automated Active Memory test scope unresolved |
+
+Independent coverage review found no wholesale missing mandatory section.
+The three literal evidence/acceptance losses identified above are restored.
+Full coverage acceptance still cannot pass while inherited contracts disagree:
+Hermes override/default and window/warning semantics; OpenClaw window/schema;
+strict-model fallback; central secret-store versus vendor credentials; token
+argv exposure; automated private tests versus no-agent-chat; fresh-build token
+skip; background-review exception versus broad task-model wording; seed rename
+versus write-once ownership. Preserve these as open, not implied green results.
