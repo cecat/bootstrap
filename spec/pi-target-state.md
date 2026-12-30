@@ -115,25 +115,19 @@ If you cannot set a model, say so loudly rather than accepting a
 default. A build once ran both agents on an installer's default for
 weeks, and nothing failed.
 
-The endpoint is argo-proxy and serves both shapes: `/v1/messages`
-(Anthropic) and `/v1/chat/completions` (OpenAI). Both were confirmed
-working on 2026-11-09. Pi uses the Anthropic path; **Hermes and OpenClaw
-both use the OpenAI one** — OpenClaw's provider is `api:
-"openai-completions"`. It matters because some output-cap behaviour is
-adapter-specific.
-Reach it **directly, `--noproxy '*'`** — it is allowed by uid as a single
-fixed host:port. Everything else goes through `127.0.0.1:3128`, already in
-your environment.
+Argo-proxy serves `/v1/messages` (Anthropic, Pi) and
+`/v1/chat/completions` (OpenAI, Hermes/OpenClaw), confirmed 2026-11-09.
+OpenClaw uses `api: "openai-completions"`; output caps are adapter-specific.
+Shell requests use `--noproxy '*'` for the uid-allowed fixed host:port;
+other traffic uses environment proxy `127.0.0.1:3128`. Service routing is
+specified separately below.
 
-**Both agents' base URL must end in `/v1`.** `VM_BASE_URL` is the bare
-host (`http://HOST:PORT`), and both clients append only the trailing
-segment — an OpenAI client given the bare host POSTs to
-`/chat/completions`, not `/v1/chat/completions`, and argo-proxy answers
-`HTTP 405: Method Not Allowed`. Configure `$VM_BASE_URL/v1` for Hermes'
-`providers.argo-gateway.base_url` and for OpenClaw's provider `baseUrl`.
-Measured 2026-11-09: the bare host gives 405 on every completion while
-`curl "$VM_BASE_URL/v1/chat/completions"` returns 200, so the
-precondition above passing proves nothing about this.
+**Client base URLs end `/v1`:** `VM_BASE_URL` is bare `http://HOST:PORT`;
+set `$VM_BASE_URL/v1` for Hermes `providers.argo-gateway.base_url` and
+OpenClaw `baseUrl`. Clients append the trailing API segment. Measured
+2026-11-09: every bare-host completion returned `HTTP 405: Method Not Allowed`
+at `/chat/completions`; `curl "$VM_BASE_URL/v1/chat/completions"` returned 200.
+The model-list precondition does not prove this route works.
 
 The API key is an ANL username, read from `CREDENTIAL`. A wrong one does not
 return 401: the stream opens, returns 200, and dies mid-flight. So an auth
@@ -187,17 +181,13 @@ with a token gateway and a daemon, running as a systemd **user** service.
   conflict.
 - `openclaw.json` stays mode 600. A `jq ... > tmp && mv` rewrite resets
   it to the umask, and doctor flags the result.
-- **Size the gateway's heap to the VM.** `gateway install` writes
-  `--max-old-space-size` into the unit's `ExecStart` once, from the RAM it
-  saw then, and never recalculates it; reinstalls keep the old number on
-  purpose. `openclaw gateway status` prints the "installer
-  recommendation" for the current RAM. If `ExecStart` is below it, set it
-  to that value in the unit itself (a `NODE_OPTIONS` drop-in loses to the
-  argv flag), `daemon-reload`, restart once, and show the new flag in
-  `/proc/<pid>/cmdline`. Found 2026-12-15: a VM grown from 8 to 32 GiB
-  kept the 3959 MiB cap chosen at 8, with 8192 recommended. The owner
-  chose the recommendation, not more: the cap is a ceiling, and the VM
-  has no swap.
+- **Size the gateway heap to the VM.** `gateway install` writes
+  `--max-old-space-size` to unit `ExecStart` once; reinstalls keep it.
+  Compare with `openclaw gateway status`'s current installer recommendation.
+  If lower, set that value in the unit (`NODE_OPTIONS` loses to argv),
+  `daemon-reload`, restart once, and show `/proc/<pid>/cmdline`.
+  Found 2026-12-15: growing 8→32 GiB kept 3959 MiB, versus recommended 8192.
+  Owner chose the recommendation, not more: it is a ceiling; VM has no swap.
 
 **Undo what the onboarding wizard guessed.** Three of its defaults are
 wrong here and none of them fail loudly:
@@ -558,24 +548,18 @@ two warnings each time.
 Vendor evidence: unpruned `state.db` reached multi-GB within weeks on
 Gateway/cron installs. Otherwise the bot may ask about disk pruning on Telegram.
 
-**Pin an explicit stale timeout — under two names.** Set
-`providers.argo-gateway.stale_timeout_seconds: 90` **and**
-`providers.custom.stale_timeout_seconds: 90`. Hermes v0.23 resolves a
-named provider to the runtime name `custom` and looks the timeout up
-under that, so the documented key alone is read by nothing. The `custom`
-block holds only this value; it does not define a provider. Prove it
-with the lookup, not the config: resolve the runtime provider and ask
-the timeout function what it returns for that name.
+**Pin upstream stale timeout under both names:**
+`providers.argo-gateway.stale_timeout_seconds: 90` and
+`providers.custom.stale_timeout_seconds: 90`. Hermes v0.23 resolves the
+configured provider to runtime `custom`; that block contains only this timeout,
+not a provider definition. Prove runtime provider/function lookup, not config.
 
-Hermes auto-detects localhost and **LAN** endpoints and relaxes its
-streaming timeouts: socket read 120s → 1800s, stale-stream detection
-180s → 900s, and non-streaming stale detection off entirely. `VM_BASE_URL`
-is a `192.168.x.x` address, so all of that applies to us — silently,
-with nothing in the config saying so. The relaxation is meant for a slow
-local GPU; ours is a translation shim in front of a remote service. Left
-alone, an upstream that accepts the connection and then goes quiet hangs
-a Telegram turn for up to thirty minutes instead of failing in ninety
-seconds. An explicit value is honoured even on a local endpoint.
+Localhost/LAN auto-detection relaxes socket read 120s→1800s, stale-stream
+180s→900s, and disables non-streaming stale detection. `VM_BASE_URL`'s
+`192.168.x.x` route triggers this silently. It is a translation shim for
+remote service, not a slow local GPU: otherwise a quiet upstream can hang
+Telegram thirty minutes rather than fail in ninety seconds. Explicit timeout
+is honoured even for local endpoints; compression budgets remain separate.
 
 **Disable missed-slot replay:** `cron.catch_up_missed: false` prevents
 one stale run per missed schedule after suspend/reboot/restart, delivered
@@ -759,21 +743,19 @@ For OpenClaw, migrate the bot token to a SecretRef like the others, then
 from the file and everything else verifies. Do not message either bot to
 test it — the user does that.
 
-**Make that same user OpenClaw's command owner**:
-`commands.ownerAllowFrom: ["telegram:<TELEGRAM_ALLOWED_USER_ID>"]`. The
-vendor: `allowFrom` "lists only control ordinary channel and command
-access"; owner status comes from `ownerAllowFrom`, which pairing would
-have bootstrapped but a configured allowlist does not. Without it every
-Telegram turn is a non-owner turn, and from 2026.12.x anything the agent
-writes to `USER.md` or `MEMORY.md` in one is quarantined out of its own
-context (`core/doctor/memory-provenance`). Found 2026-12-09: LuoJi's
-`USER.md`, written on Telegram a month earlier, silently dropped from
-context on the update to 2026.12.6. Setting the owner does not release a
-file already quarantined, and neither does an agent edit — "a tracked
-write on top of unchanged `untrusted` content keeps the file
-`untrusted`". Only an untracked change (shell, editor, git, Control UI)
-does; on a VM with history, do that only once the owner has reviewed
-the file.
+**Set OpenClaw command ownership:**
+`commands.ownerAllowFrom: ["telegram:<TELEGRAM_ALLOWED_USER_ID>"]`.
+`allowFrom` controls ordinary access, not owner status; configured allowlists
+do not bootstrap ownership as pairing does. Without it, every Telegram turn
+is non-owner; writes to `USER.md`/`MEMORY.md` are quarantined from context
+on 2026.12.x (`core/doctor/memory-provenance`).
+
+Found 2026-12-09: LuoJi's `USER.md`, written on Telegram a month earlier,
+silently disappeared from context after updating to 2026.12.6. Setting ownership or editing through
+an agent does not release already-quarantined content: "a tracked write
+on top of unchanged `untrusted` content keeps the file `untrusted`".
+Only an untracked change (shell/editor/git/Control UI) releases it; on an
+existing VM, the owner must review the file first.
 
 **The OpenClaw adapter reads `TELEGRAM_BOT_TOKEN`**, not the
 `OPENCLAW_TELEGRAM_BOT_TOKEN` that `agents.env` carries. Give the service
