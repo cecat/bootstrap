@@ -102,8 +102,10 @@ later with no variable of its own still starts on a model that works.
 Use the selected model, not an installer/onboarding/example default.
 
 A per-agent `agents.entries.<id>.model` given as a plain string is
-strict — it takes no fallback. That is intended here; `docs/failover.md`
-covers fallbacks, which are configured separately.
+strict — it takes no fallback. That is intended unless the optional vLLM
+fallback below is configured; then use the object form with the selected
+`primary` and its own `fallbacks`. `docs/failover.md` records the separate
+fallback deployment and its unproven-switch limitations.
 
 Read these from the file in `setup.sh` rather than writing names into the
 script, so that a changed value and a re-run are all it takes.
