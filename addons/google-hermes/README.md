@@ -151,10 +151,11 @@ and relays the full URL to paste—nothing to scp or retype. The command
 waits ten minutes; existing remote sessions are neither used nor disturbed.
 
 **Open the tunnel before approving.** Otherwise the callback fails after
-consent and you must repeat `auth`. An existing refresh token makes normal
-`auth` a no-op and survives install/rebuild/remove; `auth --force` repeats
-consent. Keep the consent screen published to avoid the seven-day expiry
-above. Revoked access requires renewed consent.
+consent and you must repeat `auth`. An existing usable refresh token makes normal
+`auth` a no-op and is retained across install/rebuild/remove; `auth --force`
+repeats consent. Publication avoids the seven-day Testing expiry above,
+not every possible token failure. Revoked or unusable tokens may need consent
+again; do not promise permanent authorization.
 
 You cannot `curl` your way through this: the URL returns Google's sign-in
 *page*, not a token.
@@ -209,7 +210,7 @@ above: the command opens the page itself and there is no tunnel.
 |---|---|
 | `Error 401: invalid_client` — "The OAuth client was not found" | The client ID is wrong — very often a stray space or a partial paste. `auth` now checks the format first and refuses before sending you to a browser. |
 | `Error 400: redirect_uri_mismatch` | The client is not a **Desktop app**. Web application clients do require every redirect URI to be registered; desktop ones accept any loopback port. Check the client type in Credentials, and make a new Desktop client if it is wrong. |
-| Consent succeeds, then "can't reach this site" at 127.0.0.1:8731 | The tunnel is not up, or was opened after the fact. Start terminal A, then re-run `auth`. |
+| Consent succeeds, then "can't reach this site" at 127.0.0.1:8731 | The tunnel is not up, or was opened after the fact. Start the laptop tunnel, then re-run `auth`. |
 | `auth` says the port is in use | Something else holds 8731. Pick another with `GOOGLE_OAUTH_PORT=8732` and use the same number in the `ssh -L` line. Nothing to change in the Cloud Console. |
 
 ### 4. Nothing for you: the agent installs and builds
@@ -230,7 +231,7 @@ it is not optional.
 
 # Installing it — for the coding agent
 
-**You run all five commands.** The user's part is a Google Cloud
+**You run all six commands.** The user's part is a Google Cloud
 Console, a file dropped in `secrets/`, a browser, and a Telegram message
 — nothing else, and no script.
 

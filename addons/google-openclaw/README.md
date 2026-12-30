@@ -295,12 +295,8 @@ This checks the base build is healthy, pushes config into the VM, and
 stages the spec Pi will work from. It takes 3–6 minutes, almost all of it
 re-running the base `verify.sh`, and prints a log path you can `tail -f`.
 
-**It stops at the hand-over rather than running into the build.** Open your
-coding agent in this directory and tell it:
-
-> Install the OpenClaw Google add-on: run
-> `./scripts/addon-google-openclaw.sh build`, then supervise Pi and verify
-> it as `addons/google-openclaw/README.md` describes.
+`install` finishes preparation; the same coding agent continues with `build`,
+Pi supervision and verification below. No second human briefing is needed.
 
 ### 5. Wait
 
@@ -320,7 +316,8 @@ all, with every configuration check green.
 
 # Installing it — for the coding agent
 
-The human has done steps 1–4: `gog` is installed and authenticated in the
+Steps 1–4 are complete: the human supplied account/config/browser actions;
+the coding agent ran preparation and auth. `gog` is authenticated in the
 VM, config is pushed, and the spec is staged at
 `~/agent-bootstrap/OPENCLAW-GOOGLE-ADDON.md`. Your job is the build and the
 reading of it.

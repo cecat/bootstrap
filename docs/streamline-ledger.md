@@ -229,3 +229,15 @@ Gandalf signed off `53659f3` against `db05626`, with no must-fix findings.
 Two optional reassurances restored: full URL to paste without scp/retyping,
 and existing remote sessions unaffected. Independent static acceptance
 remains pending; this is not owner merge approval or runtime validation.
+
+### Independent static acceptance — partial reconciliation
+
+Read-only audit reviewed `b76eea1`, not the final head. Reading path is usable
+but full reconciliation does not pass. Clear corrections applied: continuous
+OpenClaw Google agent handoff, Signal number/roster intake and alongside-
+Telegram scope, six-command count, named tunnel diagnostic, and no permanent
+refresh-token guarantee. Remaining questions: supervisor/Pi retry limits,
+staged doctor flags, snapshot audience/recovery, MCP sending versus credential
+authority, domain-fronting diagnosis, Google managed/external paragraph and
+OOB rationale, Forms intake, update/personality/Discord TESTS inconsistencies.
+These remain open; no runtime or full documentation acceptance claimed.

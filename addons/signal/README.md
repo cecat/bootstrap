@@ -4,7 +4,7 @@ An **optional add-on**. The base build does not need it, does not know
 about it, and is not modified by it. Nothing here runs unless you ask for
 it.
 
-It lets you talk to your agents over **Signal** instead of, or as well as,
+It lets you talk to your agents over **Signal** alongside
 Telegram. Telegram stays exactly as it is.
 
 > **NOT YET BUILT.** This directory is a plan and its scaffolding. No part
@@ -117,7 +117,11 @@ Then edit `config/signal.env`:
 | `SIGNAL_AGENT` | `hermes` (recommended to start), `openclaw`, or `both` |
 | `SIGNAL_MODE` | `note-to-self` or `dedicated` |
 | `SIGNAL_HERMES_NUMBER` | in Note-to-Self mode, **your own** number; in dedicated mode, the agent's |
-| `SIGNAL_ALLOWED_USERS` | your own Signal number — who is allowed to talk to the agent |
+| `SIGNAL_OPENCLAW_NUMBER` | the dedicated agent number when selecting `openclaw` or `both` |
+| `SIGNAL_ALLOWED_USERS` | allowed sender numbers, comma-separated E.164; your own number for Note to Self |
+
+Fill the number for each selected agent; `both` needs two distinct dedicated
+numbers. Note to Self is Hermes-only.
 
 All numbers in **E.164**: a leading `+`, country code, no spaces or dashes.
 `+15551234567`, not `(555) 123-4567`.
