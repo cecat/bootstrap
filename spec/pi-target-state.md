@@ -48,8 +48,10 @@ requirement, and report the exact discrepancy and evidence in your summary.
 4. **Never pipe an installer into a shell.** Download to
    `~/agent-bootstrap/installers/`, record the SHA256, execute the saved file.
 
-5. **Never expose secrets in ordinary config, logs or output.** The central
-   source is `~/.config/agent-sandbox/agents.env` (0600); services use
+5. **Never write plaintext secrets into configuration except the specifically
+   required credential stores and immediately migrated onboarding output below.**
+   Never write secrets to logs or reports. The central source is
+   `~/.config/agent-sandbox/agents.env` (0600); services use
    `EnvironmentFile=` and OpenClaw uses env SecretRefs. Hermes' required
    `~/.hermes/.env` (0600) is the vendor credential-store exception described
    below, not permission to invent other copies. Onboarding's temporary
