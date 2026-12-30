@@ -1,20 +1,16 @@
 # Gotchas
 
-**Audience: the coding agent supervising a build.** Not Pi. Pi reads
-`spec/pi-target-state.md`, which describes the target state and nothing
-else — every line added there makes Pi's context bigger and its job harder.
-Things that went wrong once live here instead.
+**Audience: the build supervisor, not Pi.** Pi receives the self-contained
+`spec/pi-target-state.md`; keep operational incident detail here, not in its
+mandatory build prompt. General supervision rules belong to root AGENTS.
 
-**Deletion rule.** Every entry is dated. **If a gotcha survives two clean
-builds without mattering, delete it.** This file is allowed to shrink and is
-expected to. The old repo had no deletion criterion, so nothing was ever
-removed and the spec grew to 749 lines of accumulated apology. Do not
-restart that ratchet.
+**Deletion rule: if a dated gotcha survives two clean builds without
+mattering, delete it.** No such evidence was produced by this documentation
+pass, so no retirement is inferred. Preserve specific names and dates;
+entries expire, they are not anonymized.
 
-Before adding an entry, ask: *is this a transient a supervisor should just
-absorb?* Retry it, push back on Pi, work around it live. Only a repeatable
-misunderstanding of the target earns a line here, and only a misunderstanding
-of **what to build** belongs in the spec.
+Add only repeatable misunderstandings, not transient failures the supervisor
+can absorb. Requirements about what to build belong in the staged spec.
 
 ---
 
