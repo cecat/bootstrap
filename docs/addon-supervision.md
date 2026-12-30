@@ -7,7 +7,9 @@ This reference does not authorize running any command outside the task scope.
 ## After an authorized add-on
 
 Run doctors for every gateway touched: `hermes doctor` and, when OpenClaw
-is involved, `openclaw doctor --lint --all --deep --json`. A prior clean
+is involved, `openclaw doctor --lint --all --deep --json`. Copy existing
+checks/exclusions from `verify/verify.sh`; add-on verifiers apply their
+gateway-specific checks. A prior clean
 result says nothing about changed config, interpreter packages or bundled files.
 
 Judge parsed output, not exit status: Hermes exits 1 for absent optional

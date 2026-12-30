@@ -17,20 +17,6 @@ Telegram. Telegram stays exactly as it is.
 > and come back when `./verify/verify.sh` reports no failures. If the base
 > is not finished and verifying, `install` below refuses to run.
 
-## Reading path and acceptance scope
-
-- **Maturity:** unbuilt, never-run scaffolding (see the banner and PLAN.md); no runtime
-  success is claimed by this documentation pass.
-- **Choices:** Note to Self is Hermes-only; dedicated identities require
-  appropriate numbers, with separate numbers for two responding agents.
-- **Human tasks:** choose identity, enter config privately, scan link QR and
-  perform final messaging; commands belong to the coding agent.
-- **Agent sequence:** Installing it — for the coding agent, preserving
-  account-data paths, egress prerequisites and adapter limitations.
-- **Acceptance/recovery:** human test, risks, Undoing it and Telegram
-  regression. Keep PLAN's evidence and unknowns; do not read planned commands
-  as evidence that linking, removal or multi-agent behavior passed.
-
 ## What you are getting, and the one thing to decide first
 
 Both agents' vendors already ship Signal support — Hermes has a bundled
@@ -259,7 +245,8 @@ add-on broke nothing. Then tell the user to do step 5.
 
 ## Adding another add-on
 
-Run `hermes doctor` and `openclaw doctor --lint --all --deep --json` when
+This add-on's verifier runs `hermes doctor` and
+`openclaw doctor --lint --all --deep --json` when
 OpenClaw is configured. Follow [shared doctor evidence](../../docs/addon-supervision.md):
 parse results, use base exclusions and report filtered counts; do not widen
 exclusions to hide an add-on failure. Historical partial-doctor coverage is

@@ -9,20 +9,6 @@ Calendar, Drive, Docs, Sheets and Contacts. OpenClaw gets nothing.
 > **Build and accept the base first**, using root README/AGENTS. `install`
 > refuses a missing or failing base build; add-on acceptance is separate.
 
-## Reading path and acceptance scope
-
-- **Prerequisites/choices:** accepted base build; Hermes-only Google identity
-  and credentials, separate from the OpenClaw add-on.
-- **Human tasks:** OAuth client, private JSON placement, browser consent and
-  final bot test in Start here; the coding agent runs commands.
-- **Agent sequence:** Installing it — for the coding agent; preserve service
-  environment and credential preflight before scheduled Google work.
-- **Acceptance/recovery:** human read test, After a Hermes update, Where the
-  credentials live, Undoing it. Credential scope is not the same as exposed
-  command authority; no sending/deletion policy is inferred by this index.
-- **Evidence:** existing design/results are dated; this prose pass runs no
-  new auth, Google reads or runtime verification.
-
 ## Start here
 
 Open your coding agent in this directory and tell it:
@@ -278,7 +264,7 @@ suite to confirm this add-on broke nothing. Then tell the user to do step 5.
 
 ## Adding another add-on
 
-This add-on touches Hermes: run `hermes doctor`. If another add-on touches
+This add-on's verifier runs `hermes doctor`. If another add-on touches
 OpenClaw, also run `openclaw doctor --lint --all --deep --json`. Follow
 [shared doctor evidence](../../docs/addon-supervision.md): parsed output,
 base exclusions and filtered counts, never exit status or a widened list.
