@@ -71,7 +71,12 @@ Never ask for secrets in chat or place them in argv, logs or tracked files.
 Bootstrap resumes; on a finished VM it preserves lockdown unless explicitly
 reopened. `finish-build.sh` bundles idempotence, narrow egress and verification.
 An exit 1 with reported verification failures is evidence. Do not re-run
-`finish-build.sh`; report the failures and go to the next command.
+`finish-build.sh`. Report its failed/skipped checks, then read the relevant
+specification and troubleshooting documentation before choosing a repair.
+Fix the repository script/spec within authorized scope, not the VM by hand;
+select the relevant verification mode deliberately. If repair requires new
+permission or an unresolved decision, report that blocker and stop that change.
+Do not repeat bundled work merely to obtain a green tally.
 
 Idempotence re-runs setup in bootstrap phase; after lockdown it skips.
 Only an authorized repair may use `install-config.sh --reopen`, the applicable
