@@ -144,30 +144,16 @@ secret in a conversation is a secret in a transcript you do not control.
 
 ### 3. Consent, in a browser
 
-> **Read this before you start it.** If the machine running the add-on is
-> headless — the usual case — this step is the awkward one, and it is
-> awkward for a reason nothing here can remove: Google will only hand over
-> a token to a logged-in browser, and it insists on delivering it to
-> `127.0.0.1`, which has to mean the machine that asked. Your browser is on
-> your laptop; the thing that asked is the remote host. Bridging that gap
-> is an SSH tunnel, and the ten minutes it takes are a one-off.
->
-> You need **one shell on your laptop** for the tunnel, and a browser.
-> The tunnel backgrounds itself, so that shell is yours again
-> immediately. Your coding agent starts the consent command, which waits
-> ten minutes, and gives you the tunnel line and the URL to paste — no
-> file to open, nothing to scp, nothing to retype.
->
-> **You do this once, ever.** The refresh token it produces does not
-> expire once the consent screen is published, and it survives re-running
-> `install`, rebuilding the add-on, and `remove`. If a later step fails and
-> you have to start over, `auth` sees the existing token and exits without
-> doing any of this again. Only `auth --force` repeats it, and only
-> revoking access at Google makes that necessary.
->
-> Do them in that order. Approving before the tunnel exists fails *after*
-> you have consented, and the grant is spent — you would re-run `auth` and
-> do it again.
+Google requires a signed-in browser and delivers the callback to the
+requesting host's loopback. On a headless remote host, use a laptop shell
+for the SSH tunnel and a browser; the coding agent runs `auth` remotely
+and relays its URL. The command waits ten minutes.
+
+**Open the tunnel before approving.** Otherwise the callback fails after
+consent and you must repeat `auth`. An existing refresh token makes normal
+`auth` a no-op and survives install/rebuild/remove; `auth --force` repeats
+consent. Keep the consent screen published to avoid the seven-day expiry
+above. Revoked access requires renewed consent.
 
 You cannot `curl` your way through this: the URL returns Google's sign-in
 *page*, not a token.
@@ -212,9 +198,6 @@ foreground of a shell you can see — Ctrl-C there instead.)
 Not `ssh -O exit`: that speaks to a ControlMaster socket, and this tunnel
 is a plain process with no control path. On macOS it answers *"No
 ControlPath specified for -O command"* and the tunnel keeps running.
-
-Any sessions you already had open on the remote host are beside the point —
-they are neither used nor disturbed.
 
 If the machine running `auth` *does* have a browser, ignore all of the
 above: the command opens the page itself and there is no tunnel.

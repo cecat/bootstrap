@@ -89,12 +89,9 @@ that is a change to the base build, not to an add-on, and it is recorded in
 
 ## Which machine runs what
 
-**Every command in this add-on runs on the machine that hosts the VM.**
-Nothing is run on a laptop. The only thing you do elsewhere is open a URL
-in a browser, and the script says when.
-
-**No SSH tunnel is needed**, which is a real difference from the Hermes
-add-on and worth understanding so you do not go looking for one.
+**Run add-on commands on the VM host; the human opens the consent URL in
+a browser elsewhere. No SSH tunnel is needed.** The table below explains
+why this differs from the Hermes listener flow.
 
 | | Hermes add-on | This add-on |
 |---|---|---|
