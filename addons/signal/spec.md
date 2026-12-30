@@ -230,10 +230,10 @@ Four specific cases, so you do not spend the three attempts finding out:
 - **`Network is unreachable` or a hang with no proxy mentioned** — step 2
   did not take effect. Check that the *service* has `JAVA_OPTS`, not just
   your shell.
-- **`Link request error: Connection closed!`** — this looks like a Signal
-  outage and is not. It is the library falling back to domain-fronting
-  through a host the allowlist denies. Report it; do not widen the
-  allowlist.
+- **`Link request error: Connection closed!`** — after a direct-connection
+  failure, domain-fronting may be denied under a narrower deployment policy.
+  The base public-443 policy alone does not prove that cause or rule out an
+  outage. Report actual proxy/request evidence; do not widen the allowlist.
 
 ## Idempotence
 

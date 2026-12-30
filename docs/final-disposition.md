@@ -38,8 +38,8 @@ without deleting dated records or inventing replacement tools.
 - Model/window/warning semantics, compaction schema, fallback inheritance,
   argv-safe token validation and fresh-build versus token-skip scope: unresolved
   consuming-version contracts, not safe to settle by shortening prose.
-- Staged Signal domain-fronting certainty still needs reconciliation with the
-  corrected conditional guide.
+- Staged Signal domain-fronting wording now matches the conditional guide and
+  its no-invented-cause/no-widening rules; actual diagnosis still requires evidence.
 - Verifier-header wording and script-comment trims require their explicit
   approved scope; no assertion or executable change included here.
 - Discord interruption acceptance and full disk-restoration/validation guidance
@@ -82,3 +82,8 @@ are restored: dreaming must run clean, buffering timeout hit no output cap,
 and fallback main Opus failed the same way. Settings/commands unchanged.
 Inherited contract contradictions still prevent full semantic acceptance;
 these are enumerated in the preservation map rather than waived.
+
+The subsequent source-consistency pass resolves Hermes override/default,
+background-review/vision exception wording and staged Signal certainty.
+Independent read-only preservation review passed for those three narrow fixes;
+this does not settle the remaining consuming-version or runtime contracts.
