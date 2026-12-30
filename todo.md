@@ -457,3 +457,27 @@ Open, none urgent:
   five in-use models. Vendor docs say 1.05M for the three GPT ones;
   under-declared on purpose, since nothing has measured them through
   this gateway.
+
+---
+
+## A user guide for adding things, for a future session
+
+**Noted 2026-12-30, deliberately not started.** There is no document that
+tells the owner — or anyone who clones this — how to *add* to a working
+system. Each of these is currently a thing you have to reconstruct from
+a spec, an add-on README and a Pi turn:
+
+- **Add a Discord channel.** Two steps, and the second is not obvious:
+  a `<id>:<policy>` entry in `config/discord.env`, then a Pi turn to
+  write it into `openclaw.json`. The env file is input; the gateway's
+  channel map is the allowlist, and it fails closed — a channel that is
+  not in it returns "channel is not allowed" with nothing else wrong.
+- **Add an agent.** `OPENCLAW_AGENT_<n>_*` in `agents.env`, a bot per
+  channel, a `SOUL.md` seed, and the ground rules it has to be told to
+  read.
+- **Change a model**, which `docs/updating.md` covers but the guide
+  should point at.
+- **Which policy to pick for a channel** — `mention`, `ambient` or
+  `silent` — and that `ambient` costs one model turn per agent per
+  message, with Hermes answering unconditionally because it has no
+  quiet-listening mode.
