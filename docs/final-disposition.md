@@ -72,3 +72,13 @@ owner review may choose the next bounded work, but no finding is waived here.
 These are static integrity checks, not exhaustive requirement preservation.
 Fresh-reader discoverability passed with four recorded gaps; full semantic
 coverage still has the unresolved contracts above. No current build is certified.
+
+## Mandatory base-spec coverage result
+
+The independent section-by-section original→current review completed. No
+whole mandatory section disappeared; the expanded base-spec preservation
+map now names each section and its obligations. Three lost explicit details
+are restored: dreaming must run clean, buffering timeout hit no output cap,
+and fallback main Opus failed the same way. Settings/commands unchanged.
+Inherited contract contradictions still prevent full semantic acceptance;
+these are enumerated in the preservation map rather than waived.
