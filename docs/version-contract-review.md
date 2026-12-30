@@ -6,7 +6,7 @@ configuration, doctor, model probe, update or verifier execution performed.
 ## OpenClaw compaction proposal
 
 The base spec demanded an auxiliary compaction model unconditionally, while
-its verifier already records retirement of that key by2026.12.21. Vendor
+its verifier already records retirement of that key by 2026.12.21. Vendor
 compaction documentation states the session model/account is used. The spec
 now distinguishes legacy supported overrides from current built-in behavior,
 requires reporting the unavailable override, and does not implicitly install
