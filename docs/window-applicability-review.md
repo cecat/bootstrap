@@ -15,3 +15,18 @@ This proposal reconciles applicability wording; it does not satisfy a runtime
 capacity gate. In particular, the Opus measurement is not Haiku evidence.
 The OpenClaw guessed 128000 warning remains; do not replace it with an
 unverified universal 1M value. Model/window verification is separate approved work.
+
+## Blocking owner decision and executable limits
+
+Gandalf's review identifies a default-policy choice: retain the recorded
+Opus/Haiku1M auxiliary configuration explicitly as unverified, or stop that
+configuration until model/route capacity evidence is available. Neither
+choice proves actual capacity; increasing a configured number cannot make
+a smaller upstream window larger. No default change is applied pending
+Charlie's decision, and PR21 is not ready for merge.
+
+The verifier accepts the Hermes warming log only at1000000 tokens(config).
+install-config.sh's PI_ROW hardcodes contextWindow1000000 for Pi's catalog
+entries; it does not measure Haiku capacity. Alternate model windows are
+therefore not supported end to end by this prose change. Executable
+reconciliation needs separate approved scope; no scripts/assertions changed.
