@@ -23,7 +23,8 @@ Opus/Haiku1M auxiliary configuration explicitly as unverified, or stop that
 configuration until model/route capacity evidence is available. Neither
 choice proves actual capacity; increasing a configured number cannot make
 a smaller upstream window larger. No default change is applied pending
-Charlie's decision, and PR21 is not ready for merge.
+Charlie's decision. PR21 was merged on 2026-12-31, but that merge did not
+select either policy or establish model capacity; this decision remains open.
 
 The verifier accepts the Hermes warming log only at1000000 tokens(config).
 install-config.sh's PI_ROW hardcodes contextWindow1000000 for Pi's catalog
