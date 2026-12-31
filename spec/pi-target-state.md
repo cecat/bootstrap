@@ -495,7 +495,7 @@ explicitly sent `max_tokens`, unlike compression; retain that distinction.
 
 **Declare the selected aux model's verified window too.** The following
 Haiku keys/values are the historical configuration example; the Opus probe
-below does not independently establish Haiku capacity. Confirm the selected
+above does not independently establish Haiku capacity. Confirm the selected
 aux model's serving window before applying a value. Use both provider names
 where required by the installed version, escaping dots in the actual model id:
 
@@ -844,7 +844,8 @@ Leave the primary model alone.
   effective selection/chain for every agent from the installed-version docs.
   Prove the provider answers one completion; that alone does not prove a switch.
 
-The fallback model's context is 131k against the primary's 1M. Say what
+The recorded fallback window is 131k against the historical primary's 1M;
+compare it with the selected primary's verified window. Say what
 each agent does when a session larger than that fails over, from the
 docs, rather than assuming it compresses.
 
