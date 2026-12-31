@@ -90,7 +90,7 @@ this does not settle the remaining consuming-version or runtime contracts.
 
 ## Current closeout state — 2026-12-31
 
-PRs15–21 merged after the initial disposition. Source-contract wording now
+PRs 15–21 merged after the initial disposition. Source-contract wording now
 reconciles selected-model overrides, task-model exceptions, version-dependent
 compaction, stdin token transport/private test scope, required credential
 stores, adopted-seed ownership, per-agent fallback chains, Hermes warning
@@ -101,8 +101,8 @@ PR21 qualified model/route evidence; its merge did not establish Haiku
 capacity or choose an auxiliary-window policy. Charlie subsequently selected
 A on 2026-12-31, as recorded below. No live default changed.
 
-Auxiliary-window policy is now decided: Charlie selected A on 2026-12-31,
-blocking that configuration pending evidence. Fallback work is deferred. Remaining
+Under option A, that configuration is blocked pending evidence. Fallback work
+is deferred. Remaining
 separate work: actual capacity/failover/runtime evidence, checker diagnostic
 sanitization, approved executable-comment/header scope, interruption and
 verified disk-restoration procedures. No full build acceptance is certified.

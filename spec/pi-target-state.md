@@ -497,7 +497,8 @@ explicitly sent `max_tokens`, unlike compression; retain that distinction.
 Haiku keys/values are the historical configuration example; the Opus probe
 above does not independently establish Haiku capacity. Confirm the selected
 aux model's serving window before applying a value. If it is unverified,
-**block that auxiliary-window configuration and report the missing evidence**;
+**block that auxiliary-window configuration and report the missing evidence
+and the history-loss risk**;
 do not apply the historical value as a default or silently accept a catalog
 guess. Continue unrelated authorized work, but do not claim this configuration
 or complete acceptance passed. Do not substitute a model or change fallback

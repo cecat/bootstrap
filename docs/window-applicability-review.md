@@ -20,7 +20,7 @@ unverified universal 1M value. Model/window verification is separate approved wo
 
 Charlie selected option A on 2026-12-31: block the auxiliary-window
 configuration pending model/route capacity evidence. Do not apply an unverified
-historical1M default or silently accept a catalog guess; report the blocked
+historical 1M default or silently accept a catalog guess; report the blocked
 configuration and continue unrelated authorized work. No selected model is
 substituted. Fallback work is deferred by the owner. This does not disable or
 rewrite a running agent, authorize a capacity probe, or prove actual capacity.
