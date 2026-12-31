@@ -97,10 +97,9 @@ stores, adopted-seed ownership, per-agent fallback chains, Hermes warning
 semantics and fresh-build versus scoped recovery acceptance. These are
 documentation results, not live validation or diagnostic sanitization.
 
-PR21 qualified model/route evidence, but its final merged note still records
-an unresolved auxiliary-window policy decision. Merge does not establish
-Haiku capacity or choose between retaining an explicitly unverified default
-and blocking that configuration pending evidence. No live default changed.
+PR21 qualified model/route evidence; its merge did not establish Haiku
+capacity or choose an auxiliary-window policy. Charlie subsequently selected
+A on 2026-12-31, as recorded below. No live default changed.
 
 Auxiliary-window policy is now decided: Charlie selected A on 2026-12-31,
 blocking that configuration pending evidence. Fallback work is deferred. Remaining
