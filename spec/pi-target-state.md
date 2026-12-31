@@ -366,7 +366,14 @@ fetched from pypi.org (**bootstrap allowlist only — it must happen while you
 run**), and credentials in `~/.hermes/.env`. Confirm from the journal that
 the adapter connected; a running service proves nothing.
 
-**Pin the context window to 1,000,000.** Set **both**:
+**Pin a window verified for the selected model and serving route.** The
+1,000,000 value below is the recorded 2026-12-04 Opus-route example, not a
+universal value for `HERMES_AGENT_MODEL` or other selected models. Preserve
+both context pin and base URL; for another model use its evidenced capacity.
+If capacity is unknown, report it as unverified rather than invent a window,
+change the selected model, or claim the window requirement is satisfied.
+
+Recorded configuration for that route:
 
     model.context_length: 1000000
     model.base_url: <VM_BASE_URL>/v1
@@ -486,8 +493,11 @@ drops plain `max_tokens` on a custom OpenAI route. Do not disable thinking:
 Opus 5.5 rejects it with HTTP 400. The earlier contrary 8000-token experiment
 explicitly sent `max_tokens`, unlike compression; retain that distinction.
 
-**Declare the aux model's context window too.** Set it under *both*
-provider names, escaping the dots in the model id:
+**Declare the selected aux model's verified window too.** The following
+Haiku keys/values are the historical configuration example; the Opus probe
+below does not independently establish Haiku capacity. Confirm the selected
+aux model's serving window before applying a value. Use both provider names
+where required by the installed version, escaping dots in the actual model id:
 
     model_overrides.argo-gateway.argo:claude-5\.5-haiku.context_window: 1000000
     model_overrides.custom.argo:claude-5\.5-haiku.context_window: 1000000
@@ -500,9 +510,9 @@ same `argo-gateway` → `custom` renaming the `stale_timeout_seconds`
 note describes, and a dotted config path splits `5.5` into levels
 unless the dots are escaped.
 
-**The value must match the model, not be copied.** 1,000,000 is right
-for the Claude models this gateway serves; a smaller aux model needs
-its own number, and Hermes' docs are explicit that a summary model with
+**The value must match the model and route, not be copied.** The historical
+1M configuration is not proof for every Claude alias or a smaller aux model.
+Hermes' docs are explicit that a summary model with
 a *smaller* window than the main model makes the API return a
 context-length error, which Hermes swallows — dropping the middle turns
 with no summary at all.
