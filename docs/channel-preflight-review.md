@@ -3,7 +3,7 @@
 Baseline: PR #19 merge `0b7d1f5`. Source review only; no token/config values,
 live requests, channels, build or runtime operations accessed.
 
-Host bootstrap exits2 for blank required base tokens/user ID, checks extra
+Host bootstrap exits 2 for blank required base tokens/user ID, checks extra
 name/token pairs and duplicates, and rejects Telegram-rejected tokens.
 Unreachable token requests produce a warning, not validated credentials.
 Pi's channel contract now distinguishes required fresh-build acceptance from
