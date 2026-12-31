@@ -732,8 +732,17 @@ user or VM, neither part of this build. Do not imply a stronger boundary.
 
 ### Telegram channels
 
-If tokens are present in `agents.env`, configure each agent's channel
-restricted to `TELEGRAM_ALLOWED_USER_ID`; if absent, skip and say so.
+For the supported fresh base build, every configured agent needs its own
+Telegram token and the numeric `TELEGRAM_ALLOWED_USER_ID`. Host bootstrap
+stops for missing required values and rejects invalid/duplicate tokens;
+an unreachable token check is still unverified, not a pass. Validate inside
+this build before enabling channels. Missing, rejected or unchecked credentials
+prevent complete channel acceptance: report the specific blocked agent/channel,
+leave it unexposed, and do not claim the fresh build's human round-trip passed.
+
+Only an explicitly scoped partial/recovery task may skip an absent channel;
+report the skip and do not treat it as complete base-build acceptance. For
+valid tokens, configure each channel restricted to `TELEGRAM_ALLOWED_USER_ID`.
 
 Validate every token first and quote the result — `api.telegram.org` is
 allowlisted in both phases specifically so you can test rather than
@@ -748,7 +757,9 @@ Pass the URL on stdin as above, not curl's command line; keep shell tracing
 and verbose URL logging off. Report the parsed getMe result, never the token
 or an error body that repeats its URL. This follows the host token-check script.
 
-A rejected token means configure nothing for that agent and say so. Bot
+A rejected token means configure no reachable channel for that agent and
+report the rejection; it does not silently authorize removing that agent
+from the requested roster. Bot
 usernames are not secrets; tokens are.
 
 Hermes' credentials go in `~/.hermes/.env` (0600). Do not invent another
