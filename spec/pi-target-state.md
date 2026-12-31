@@ -102,8 +102,10 @@ later with no variable of its own still starts on a model that works.
 Use the selected model, not an installer/onboarding/example default.
 
 A per-agent `agents.entries.<id>.model` given as a plain string is
-strict — it takes no fallback. That is intended here; `docs/failover.md`
-covers fallbacks, which are configured separately.
+strict — it takes no fallback. That is intended unless the optional vLLM
+fallback below is configured; then use the object form with the selected
+`primary` and its own `fallbacks`. `docs/failover.md` records the separate
+fallback deployment and its unproven-switch limitations.
 
 Read these from the file in `setup.sh` rather than writing names into the
 script, so that a changed value and a re-run are all it takes.
@@ -385,7 +387,9 @@ and with `base_url` also set:
 `(config)` versus `(detected)` is the whole test — read that line rather
 than the config value, which reads back 1000000 either way.
 
-Expect one warning on every start, which is correct and not a problem:
+A disagreement warning may appear; it is not proof the pin failed.
+Hermes v0.23.0 warns once per model/pin within a process, not unconditionally
+on every start. The recorded warning was:
 
     model.context_length pins argo:claude-5.5-opus at 1,000,000 tokens
     but the provider advertises 200,000; the pin wins.
@@ -406,13 +410,13 @@ of it.
 
 Keep the pin in this build contract: a value only in `todo.md` is not applied.
 
-`model.context_length` is the highest-priority entry in Hermes'
-resolution chain and always wins over provider metadata. Hermes labels
-it `(pinned)` wherever the window is shown and warns once at startup if
-the pin disagrees with what the provider advertises — here the provider
-advertises nothing, so expect no warning. **The pin is dropped
-automatically when the model, provider or base URL changes**, so
-re-apply it whenever `AGENT_MODEL` changes and confirm it reads back.
+`model.context_length` is the highest-priority explicit pin. Hermes v0.23.0
+uses `(pinned)` on rendered window displays; that is distinct from the dated
+`(config)` warming log above. Its warning helper treats endpoint/disk caches
+and the hardcoded catalog as advertised sources, so missing window metadata
+in `/v1/models` does not imply no warning. Check effective runtime window,
+not warning presence alone. Pin applicability is route-sensitive: re-apply
+and confirm it after selected model, provider or base-URL changes.
 
 It also sets the compaction arithmetic. `threshold` defaults to 0.50 of
 the window and `max_summary_tokens` to `min(window × 0.05, 12000)`, so
@@ -812,8 +816,12 @@ Leave the primary model alone.
 - **OpenClaw:** a provider for the vLLM endpoint (the docs have a vLLM
   provider page; read it, and declare the model's real context window,
   131072, rather than letting it guess), then add that model to
-  `agents.defaults.model.fallbacks` (`openclaw models fallbacks add`).
-  Prove the provider answers one completion.
+  `agents.defaults.model.fallbacks` (`openclaw models fallbacks add`) for
+  agents using the shared default. Explicit per-agent primary selections do
+  not inherit that chain: preserve each selected primary in its model object
+  and set that object's own `fallbacks` when fallback is requested. Confirm
+  effective selection/chain for every agent from the installed-version docs.
+  Prove the provider answers one completion; that alone does not prove a switch.
 
 The fallback model's context is 131k against the primary's 1M. Say what
 each agent does when a session larger than that fails over, from the
