@@ -496,8 +496,15 @@ explicitly sent `max_tokens`, unlike compression; retain that distinction.
 **Declare the selected aux model's verified window too.** The following
 Haiku keys/values are the historical configuration example; the Opus probe
 above does not independently establish Haiku capacity. Confirm the selected
-aux model's serving window before applying a value. Use both provider names
-where required by the installed version, escaping dots in the actual model id:
+aux model's serving window before applying a value. If it is unverified,
+**block that auxiliary-window configuration and report the missing evidence
+and the history-loss risk**;
+do not apply the historical value as a default or silently accept a catalog
+guess. Continue unrelated authorized work, but do not claim this configuration
+or complete acceptance passed. Do not substitute a model or change fallback
+policy to avoid the block. The examples below are evidence, not instructions
+to bypass it. Use both provider names where required by the installed version,
+escaping dots in the actual model id:
 
     model_overrides.argo-gateway.argo:claude-5\.5-haiku.context_window: 1000000
     model_overrides.custom.argo:claude-5\.5-haiku.context_window: 1000000

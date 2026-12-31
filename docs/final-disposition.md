@@ -87,3 +87,29 @@ The subsequent source-consistency pass resolves Hermes override/default,
 background-review/vision exception wording and staged Signal certainty.
 Independent read-only preservation review passed for those three narrow fixes;
 this does not settle the remaining consuming-version or runtime contracts.
+
+## Current closeout state — 2026-12-31
+
+PRs 15–21 merged after the initial disposition. Source-contract wording now
+reconciles selected-model overrides, task-model exceptions, version-dependent
+compaction, stdin token transport/private test scope, required credential
+stores, adopted-seed ownership, per-agent fallback chains, Hermes warning
+semantics and fresh-build versus scoped recovery acceptance. These are
+documentation results, not live validation or diagnostic sanitization.
+
+PR21 qualified model/route evidence; its merge did not establish Haiku
+capacity or choose an auxiliary-window policy. Charlie subsequently selected
+A on 2026-12-31, as recorded below. No live default changed.
+
+Under option A, that configuration is blocked pending evidence. Fallback work
+is deferred. Remaining
+separate work: actual capacity/failover/runtime evidence, checker diagnostic
+sanitization, approved executable-comment/header scope, interruption and
+verified disk-restoration procedures. No full build acceptance is certified.
+
+## Approved auxiliary-window policy — 2026-12-31
+
+Option A is applied to the staged instructions: an unverified auxiliary
+window blocks that configuration, not unrelated authorized work. Historical
+examples remain evidence, not unverified defaults. No live model/configuration
+changed and no capacity probe is authorized here. Fallback is deferred.
