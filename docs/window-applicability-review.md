@@ -18,13 +18,13 @@ unverified universal 1M value. Model/window verification is separate approved wo
 
 ## Blocking owner decision and executable limits
 
-Gandalf's review identifies a default-policy choice: retain the recorded
-Opus/Haiku1M auxiliary configuration explicitly as unverified, or stop that
-configuration until model/route capacity evidence is available. Neither
-choice proves actual capacity; increasing a configured number cannot make
-a smaller upstream window larger. No default change is applied pending
-Charlie's decision. PR21 was merged on 2026-12-31, but that merge did not
-select either policy or establish model capacity; this decision remains open.
+Charlie selected option A on 2026-12-31: block the auxiliary-window
+configuration pending model/route capacity evidence. Do not apply an unverified
+historical1M default or silently accept a catalog guess; report the blocked
+configuration and continue unrelated authorized work. No selected model is
+substituted. Fallback work is deferred by the owner. This does not disable or
+rewrite a running agent, authorize a capacity probe, or prove actual capacity.
+PR21's earlier merge did not choose this policy; the subsequent owner message did.
 
 The verifier accepts the Hermes warming log only at1000000 tokens(config).
 install-config.sh's PI_ROW hardcodes contextWindow1000000 for Pi's catalog

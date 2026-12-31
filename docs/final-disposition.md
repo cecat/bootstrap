@@ -102,7 +102,15 @@ an unresolved auxiliary-window policy decision. Merge does not establish
 Haiku capacity or choose between retaining an explicitly unverified default
 and blocking that configuration pending evidence. No live default changed.
 
-Remaining consequential choice: that auxiliary-window policy. Remaining
+Auxiliary-window policy is now decided: Charlie selected A on 2026-12-31,
+blocking that configuration pending evidence. Fallback work is deferred. Remaining
 separate work: actual capacity/failover/runtime evidence, checker diagnostic
 sanitization, approved executable-comment/header scope, interruption and
 verified disk-restoration procedures. No full build acceptance is certified.
+
+## Approved auxiliary-window policy — 2026-12-31
+
+Option A is applied to the staged instructions: an unverified auxiliary
+window blocks that configuration, not unrelated authorized work. Historical
+examples remain evidence, not unverified defaults. No live model/configuration
+changed and no capacity probe is authorized here. Fallback is deferred.
