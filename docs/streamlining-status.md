@@ -12,7 +12,7 @@ This is documentation progress, not successful-build or full acceptance evidence
 | 2. Reconcile contracts | Documented contradictions reconciled through PRs 15–22 | Actual model/route capacity and executable compatibility remain unverified. |
 | 3. Authority map | Delivered | Compact architecture reference is an editorial opportunity, not runtime evidence. |
 | 4. README and AGENTS | Rewritten and reviewed | No further line-quota cuts required. |
-| 5. Base Pi spec | Two condensation passes and section-level preservation review delivered | Full semantic/runtime acceptance not certified; further compression is optional. |
+| 5. Base Pi spec | Two passes: 940 → 817 lines; contract corrections brought the merged spec to 884. Section-level preservation review delivered | Full semantic/runtime acceptance not certified; further compression is optional. |
 | 6. Deployment records | Classification/treatment proposal delivered | No moves, retirement or owner-runbook rewrite approved or performed. |
 | 7. Add-ons | Discord and larger Google/Signal guides normalized; shared supervision reference delivered | Signal and current runtime/removal acceptance remain unverified. |
 | 8. Gotchas and commentary | Gotchas condensed with named/dated incidents and operative rules retained; template audit done | Executable-comment/header proposals remain unapplied and require explicit approval. |
@@ -24,8 +24,10 @@ This is documentation progress, not successful-build or full acceptance evidence
 README/AGENTS mandatory reading initially fell from 797 to 349 lines (about
 56%); subsequent correctness additions mean that is a checkpoint measurement,
 not the current count. Larger add-on guides were shortened in later passes.
-Overall repository prose did not necessarily shrink: preservation/review records
-were added. Editorial targets are guides, not permission to discard requirements.
+The 15 process/review/evidence files inventoried under `docs/` currently total
+1,019 lines. This is the size of those files, not a measured net repository
+increase or proof they are all disposable. Reducing this process overhead is
+remaining editorial work. Editorial targets do not permit discarding requirements.
 
 Resolved written contracts include Google readonly versus draft authority,
 Hermes model overrides, background-review exceptions, version-aware compaction,
@@ -49,8 +51,12 @@ human channel acceptance is certified by this documentation work.
 
 Complete one merged-revision documentation closeout for units 2, 8 and 9:
 
-1. Reconcile stale progress framing with the merged disposition and preservation
-   records; do not reopen source contracts already resolved in PRs 15–22.
+1. Consolidate process overhead with an explicit source-to-retained-home map.
+   Proposed homes: ledger for requirements/preservation, final disposition for
+   open work, and baseline evidence for named/dated incidents. Identify redundant
+   single-topic review/proposal notes for owner-approved retirement; preserve
+   unique evidence, review SHA/outcomes and incoming links. No deletion is
+   performed by this status checkpoint. Do not reopen settled contracts.
 2. Have Gandalf independently review the ten-step outcome and remaining gaps,
    separating delivered preservation work from passing semantic acceptance.
 3. Present one bounded next-work scope: executable-header/comment proposals and
@@ -62,3 +68,22 @@ See [final disposition](final-disposition.md),
 [base-spec preservation](base-spec-preservation.md),
 [step 8 proposals](step8-review.md) and
 [window applicability](window-applicability-review.md) for evidence and limits.
+
+## Proposed sequence and approval boundaries
+
+- **Documentation closeout first:** map each process note's unique obligations,
+  evidence and links before proposing consolidation or retirement in one PR.
+  Charlie reviews the exact treatment; Git history alone is not a preservation
+  home for operative guidance or named evidence.
+- **Executable work second:** prepare one bundled scope proposal, with separate
+  commits for comments/help and diagnostic output. Fixed-line help must be
+  compared statically. Sanitization is executable behavior, not merely wording;
+  changing a pass message cannot fix the verifier's hardcoded 1M assertion.
+  Preserve assertions, exit status and consumer strictness; apply no edits until
+  the exact scope is approved.
+- **Runtime work last:** separate approval for an isolated target and human tests;
+  no production fixture, capacity probe, fallback change or rebuild is implied.
+
+Gandalf's written review of `35bcd50` accepted the ten-unit framing with the
+spec-count and process-overhead corrections above. This does not constitute
+independent acceptance of later consolidation or executable changes.
