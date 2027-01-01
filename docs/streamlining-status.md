@@ -1,72 +1,89 @@
-# Streamlining status — merged checkpoints 1–6
+# Streamlining status — 2027-01-01
 
-Baseline `ffdeb985`; current merged revision `4ad409a` (PR #6). This is an
-observed progress record, not a declaration that STREAMLINE is complete.
+Original baseline: `ffdeb985`. Verified merged checkpoint: PR #22,
+`f5dd961d23546d9b96244626226aff6231b9ff30`. PR numbers are not plan-step numbers.
+This is documentation progress, not successful-build or full acceptance evidence.
 
-## Verified static results
+## Ten-step outcome
 
-- README: 406 → 181 lines; AGENTS: 391 → 168. Combined entry-point reading
-  is 797 → 349 lines, a reduction of 448 lines (about 56%).
-- Base spec: 940 → 922; only initial rationale cuts, not a substantial rewrite.
-- Google/Hermes: 505 → 489; Google/OpenClaw: 460 → 463; Signal: 434 → 451.
-  Discord README: 112 → 137; TESTS: 169 → 177. Navigation/correctness
-  improved, but overall add-on prose did not shrink.
-- Across the 23 changed files, relative file links and Git whitespace pass.
-- No bootstrap, scripts, verifier or Lima/runtime logic changed.
-- Owner STATUS, ops-split and todo remain intact. Protected personality gets
-  only the separately approved warning; named evidence remains specific.
-- All six PRs were merged by Charlie after written review. No builds,
-  authentication, live probes, doctor runs, updates or runtime tests performed.
+| Plan unit | Current outcome | Remaining scope |
+|---|---|---|
+| 1. Baseline and preservation ledger | Delivered | Final cross-check belongs to unit 9. |
+| 2. Reconcile contracts | Documented contradictions reconciled through PRs 15–22 | Actual model/route capacity and executable compatibility remain unverified. |
+| 3. Authority map | Delivered | Compact architecture reference is an editorial opportunity, not runtime evidence. |
+| 4. README and AGENTS | Rewritten and reviewed | No further line-quota cuts required. |
+| 5. Base Pi spec | Two passes: 940 → 817 lines; contract corrections brought the merged spec to 884. Section-level preservation review delivered | Full semantic/runtime acceptance not certified; further compression is optional. |
+| 6. Deployment records | Classification/treatment proposal delivered | No moves, retirement or owner-runbook rewrite approved or performed. |
+| 7. Add-ons | Discord and larger Google/Signal guides normalized; shared supervision reference delivered | Signal and current runtime/removal acceptance remain unverified. |
+| 8. Gotchas and commentary | Gotchas condensed with named/dated incidents and operative rules retained; template audit done | Executable-comment/header proposals remain unapplied and require explicit approval. |
+| 9. Independent static acceptance | Fresh-reader and preservation reviews delivered; scoped integrity checks passed | Final merged-revision disposition review remains; full acceptance has not passed. |
+| 10. Optional implementation/runtime | Not started | Separate owner-approved target, test scope and human handoffs required. |
 
-## Completed outcomes
+## Delivered results and their limits
 
-Authority map and preservation ledger; shorter entry points; selective dated
-baseline evidence; clearer integration navigation and Discord off/on recovery;
-corrected README credential-authority wording and human/agent handoffs;
-explicit record treatment;
-isolated staged doctor command consistency and owner recovery warning.
+README/AGENTS mandatory reading initially fell from 797 to 349 lines (about
+56%); subsequent correctness additions mean that is a checkpoint measurement,
+not the current count. Larger add-on guides were shortened in later passes.
+The 15 process/review/evidence files inventoried under `docs/` currently total
+1,019 lines. This is the size of those files, not a measured net repository
+increase or proof they are all disposable. Reducing this process overhead is
+remaining editorial work. Editorial targets do not permit discarding requirements.
 
-## Unfinished original-plan outcomes
+Resolved written contracts include Google readonly versus draft authority,
+Hermes model overrides, background-review exceptions, version-aware compaction,
+stdin token transport, credential-store exceptions, adopted-seed ownership,
+per-agent fallback chains, Hermes warning semantics and fresh-build channel scope.
+Their source reconciliation is not live behavior validation.
 
-- Google/OpenClaw draft authority remains inconsistent: the README is corrected,
-  but the staged spec still requires drafts with readonly access and verifier
-  output still claims drafting. Spec correction and separately approved verifier
-  wording change remain proposals; no assertion is changed.
-- Missing historical references: MACOS-TEST still names absent check-frozen.sh,
-  and original-brief/MACOS-TEST name absent spark-handoff.md. Propose dated
-  labels/notes, retaining the records rather than deleting evidence.
-- Script-commentary trims are a separate unfinished plan unit: owner approval,
-  separate commit, and static sed/help-text comparison required.
-- Substantial base-spec condensation with a complete imperative-to-home ledger.
-- Supported-version reconciliation of model windows, compaction/memory schema,
-  fallback semantics and token validation without argv exposure.
-- Substantial Google/Signal normalization rather than navigation-only additions.
-- Compact architecture/decision reference, if it removes actual duplication.
-- Template bleed audit beyond the corrected Discord comment/earlier ID fix.
-- Applicable gotchas review under its own expiry rule; no clean-build expiry
-  evidence was produced in this prose pass, so none is inferred.
-- Fresh-reader test: separately verify prerequisites, human tasks, commands
-  and danger points using README and its current links, as step 9 requests.
-- Google/Hermes Drive exposed-command versus credential deletion authority
-  remains explicitly open; a reading-path warning is not disposition.
-- Final independent coverage acceptance and explicit disposition of all findings.
+Charlie selected A: block unverified auxiliary-window configuration pending
+capacity evidence; report the history-loss risk and continue unrelated authorized
+work. Blocking the setting does not disable Hermes compression or eliminate
+catalog-window mismatch risk. Fallback work is deferred. PR #22 implements that
+written policy; no live agent or Gateway setting changed.
 
-No retirement or owner-file relocation was approved or performed. Script/comment
-work remains outside the applied changes; runtime acceptance requires separate
-owner authorization. Independent merged-documentation audit completed read-only at `4ad409a`;
-full coverage acceptance did not pass.
+Named/dated evidence, CLAUDE's tracked AGENTS symlink, owner records and existing
+security boundaries remain preserved. No clean-build evidence supports gotcha
+retirement. Separately approved Google installer/verifier wording edits changed
+no branches/assertions. No current build, capacity, failover, macOS, Signal or
+human channel acceptance is certified by this documentation work.
 
-## Next-work order
+## Next strategic deliverable
 
-Resolve/propose the staged Google/OpenClaw draft contradiction first; then
-condense the base spec with its imperative ledger; then normalize the larger
-Google/Signal guides. Reviewer-confirmed static counts do not settle contracts.
+Complete one merged-revision documentation closeout for units 2, 8 and 9:
 
-## Fresh audit findings
+1. Consolidate process overhead with an explicit source-to-retained-home map.
+   Proposed homes: ledger for requirements/preservation, final disposition for
+   open work, and baseline evidence for named/dated incidents. Identify redundant
+   single-topic review/proposal notes for owner-approved retirement; preserve
+   unique evidence, review SHA/outcomes and incoming links. No deletion is
+   performed by this status checkpoint. Do not reopen settled contracts.
+2. Have Gandalf independently review the ten-step outcome and remaining gaps,
+   separating delivered preservation work from passing semantic acceptance.
+3. Present one bounded next-work scope: executable-header/comment proposals and
+   diagnostic sanitization separately from supported interruption/restoration
+   procedures and separately authorized runtime validation. Do not apply script
+   changes or operate a test fixture merely to close the documentation tally.
 
-In addition to the draft contradiction, staged model/window/warning semantics,
-OpenClaw compaction schema, fallback inheritance, token-in-argv validation and
-Telegram fresh-build versus skip behavior remain unresolved. Signal's staged
-domain-fronting diagnosis still conflicts with its corrected conditional README.
-These block full reconciliation, not the ability to make bounded prose proposals.
-No runtime behavior was tested.
+See [final disposition](final-disposition.md),
+[base-spec preservation](base-spec-preservation.md),
+[step 8 proposals](step8-review.md) and
+[window applicability](window-applicability-review.md) for evidence and limits.
+
+## Proposed sequence and approval boundaries
+
+- **Documentation closeout first:** map each process note's unique obligations,
+  evidence and links before proposing consolidation or retirement in one PR.
+  Charlie reviews the exact treatment; Git history alone is not a preservation
+  home for operative guidance or named evidence.
+- **Executable work second:** prepare one bundled scope proposal, with separate
+  commits for comments/help and diagnostic output. Fixed-line help must be
+  compared statically. Sanitization is executable behavior, not merely wording;
+  changing a pass message cannot fix the verifier's hardcoded 1M assertion.
+  Preserve assertions, exit status and consumer strictness; apply no edits until
+  the exact scope is approved.
+- **Runtime work last:** separate approval for an isolated target and human tests;
+  no production fixture, capacity probe, fallback change or rebuild is implied.
+
+Gandalf's written review of `35bcd50` accepted the ten-unit framing with the
+spec-count and process-overhead corrections above. This does not constitute
+independent acceptance of later consolidation or executable changes.
