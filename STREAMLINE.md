@@ -3,7 +3,7 @@
 **Author/model:** LuoJi — `argo-gateway/argo:gpt-6.1-sol`
 **Date:** 2026-12-30
 **Execution baseline:** `ffdeb9858356d0d988f3f87d5a1cff8afc418cd3`
-**Status:** Checkpoint 1 merged in PR #1 at `8f67677`; Charlie authorized checkpoint 2 on 2026-12-30. Current branch: `streamline-checkpoint-2-luoji-20261230`.
+**Status:** PRs #1–22 merged; latest verified merge `f5dd961` (2026-12-31). See [current ten-step status](docs/streamlining-status.md). Documentation delivery is not full semantic or runtime acceptance.
 **Authority:** Deployment-specific planning record, not instructions for a cloner. LuoJi is the sole repository editor until further notice; Gandalf is consultative. Tiger, Cheetah and Puma observe and may offer insights, but do not perform repository work.
 
 ## Boundary correction before execution
