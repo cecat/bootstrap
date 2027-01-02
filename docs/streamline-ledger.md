@@ -307,7 +307,8 @@ remain individually accessible at the PR #23 merge via the links below.
 - **Audit proposals, 2026-12-30:** supervisor retry and Pi stopping budgets are
   distinct; doctor `--deep` was checked with host help only. PRs 6–8 applied
   doctor/personality/update and readonly-versus-draft corrections with isolated
-  approved executable wording commits; no assertions changed.
+  approved executable wording commits; no assertions changed. Discord TESTS
+  roster mapping was settled in PR5.
   [Original audit note](https://github.com/cecat/bootstrap/blob/b13ab2135c2eff0ee5b75bf422d63a6ba1754038/docs/audit-contract-proposals.md).
 - **Channel scope, PR20, 2026-12-30:** blank/rejected required tokens stop fresh
   intake; unreachable requests are unchecked, not a pass. Partial/recovery
