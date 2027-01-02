@@ -28,6 +28,14 @@ without deleting dated records or inventing replacement tools.
 
 ## Remaining work and decision boundaries
 
+- Verifier warming acceptance and install-config.sh's Pi catalog still hardcode
+  1M; alternate windows are not supported end to end. Executable reconciliation
+  requires separate approval, not a pass-message-only correction.
+- Finish-build's PyPI-only rationale conflicts with the public-443 policy;
+  resolve the commentary without silently changing sequencing or egress policy.
+- Broad job-delete-before-investigation advice remains unresolved; preserve dated
+  row-recovery evidence, but do not infer generic destructive authorization.
+
 - Google/Hermes Drive table now explicitly distinguishes documented search/read
   commands from full credential deletion authority already described below it.
   This is a documentation clarification, not a changed grant or runtime proof;
