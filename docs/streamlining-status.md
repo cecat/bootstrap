@@ -66,8 +66,8 @@ Complete one merged-revision documentation closeout for units 2, 8 and 9:
 
 See [final disposition](final-disposition.md),
 [base-spec preservation](base-spec-preservation.md),
-[step 8 proposals](step8-review.md) and
-[window applicability](window-applicability-review.md) for evidence and limits.
+[consolidated review record](streamline-ledger.md#consolidated-contract-review-record--2027-01-02) and
+[window evidence and limits](streamline-ledger.md#consolidated-contract-review-record--2027-01-02) for evidence and limits.
 
 ## Proposed sequence and approval boundaries
 

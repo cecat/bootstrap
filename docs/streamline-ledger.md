@@ -297,3 +297,58 @@ safeguard added: check update status rather than start a duplicate update.
 The --deep support check used the serving host installation's doctor help,
 not the VM; no VM doctor or update was run. Flag availability in the VM
 remains runtime evidence to obtain under separate authorization.
+
+## Consolidated contract-review record — 2027-01-02
+
+These replace eight single-topic notes. Source-only reviews and owner merges
+establish written contracts, not current runtime acceptance. Original notes
+remain individually accessible at the PR #23 merge via the links below.
+
+- **Audit proposals, 2026-12-30:** supervisor retry and Pi stopping budgets are
+  distinct; doctor `--deep` was checked with host help only. PRs 6–8 applied
+  doctor/personality/update and readonly-versus-draft corrections with isolated
+  approved executable wording commits; no assertions changed.
+  [Original audit note](https://github.com/cecat/bootstrap/blob/b13ab2135c2eff0ee5b75bf422d63a6ba1754038/docs/audit-contract-proposals.md).
+- **Channel scope, PR20, 2026-12-30:** blank/rejected required tokens stop fresh
+  intake; unreachable requests are unchecked, not a pass. Partial/recovery
+  scope must be explicit; keep the roster, sender restrictions and human tests.
+  [Original channel note](https://github.com/cecat/bootstrap/blob/b13ab2135c2eff0ee5b75bf422d63a6ba1754038/docs/channel-preflight-review.md).
+- **Credentials/seeds, PR18, 2026-12-30:** only required central/vendor stores
+  and immediately migrated onboarding output are exceptions; adopted/edited
+  seeds survive renames. Ambiguity stops that write. No new isolation claim.
+  [Original ownership note](https://github.com/cecat/bootstrap/blob/b13ab2135c2eff0ee5b75bf422d63a6ba1754038/docs/ownership-contract-review.md).
+- **Fallback/warnings, PR19, 2026-12-30:** explicit agent primaries need their
+  own fallback objects; completion is not switch proof. Hermes v0.23.0 warnings
+  use local caches/catalog and occur once per model/pin/process; `(pinned)` is
+  distinct from dated `(config)` evidence. No general Argo capacity proved.
+  [Fallback source](https://docs.openclaw.ai/concepts/model-failover),
+  [Hermes source](https://raw.githubusercontent.com/NousResearch/hermes-agent/v0.23.0/agent/context_pin.py),
+  [original note](https://github.com/cecat/bootstrap/blob/b13ab2135c2eff0ee5b75bf422d63a6ba1754038/docs/remaining-contracts-review.md).
+- **Validation, PR17, 2026-12-30:** builtin printf → curl `-K -` with 20-second
+  bound protects argv, not captured diagnostic output. Private Active Memory
+  `chat.send` is allowed only for its required test; human channel tests remain
+  human. Sanitization remains unapplied, not guaranteed by reporting policy.
+  [Original validation note](https://github.com/cecat/bootstrap/blob/b13ab2135c2eff0ee5b75bf422d63a6ba1754038/docs/validation-contract-review.md).
+- **Compaction, PR16, 2026-12-30:** legacy supported auxiliary overrides differ
+  from current session-model/account behavior. Preserve thinking-exhaustion
+  evidence; owner accepted the version split, not a new context engine.
+  [Vendor source](https://docs.openclaw.ai/concepts/compaction),
+  [original version note](https://github.com/cecat/bootstrap/blob/b13ab2135c2eff0ee5b75bf422d63a6ba1754038/docs/version-contract-review.md).
+- **Windows, PRs21–22, 2026-12-31:** dated Opus capacity is not Haiku proof.
+  Charlie chose A: block unverified aux-window configuration and report
+  history-loss risk; continue unrelated work, no substitution, fallback deferred.
+  This does not stop compression or eliminate catalog mismatch. Verifier warming
+  and install-config Pi catalog still hardcode 1M; alternate windows are not
+  supported end to end. No live probe was run.
+  [Original window note](https://github.com/cecat/bootstrap/blob/b13ab2135c2eff0ee5b75bf422d63a6ba1754038/docs/window-applicability-review.md).
+- **Step8, PR12, 2026-12-30:** all incident dates/names/examples and three
+  restored operative rules remain; no clean-build expiry. Unapplied proposals:
+  pi-session lines11–19, finish-build lines10–12, tiny-wrapper commentary.
+  Preserve physical help lines3–8, no-VM-shell boundary, allowlist/doc links;
+  transcript/capabilities help needs separate scope. PyPI-only rationale and
+  generic job-delete advice remain unresolved, not sequencing/deletion authority.
+  [Original step8 note](https://github.com/cecat/bootstrap/blob/b13ab2135c2eff0ee5b75bf422d63a6ba1754038/docs/step8-review.md).
+
+Current open work belongs to [final disposition](final-disposition.md).
+Written review SHA/outcomes and owner approvals remain in the corresponding PRs;
+these condensed entries preserve discoverable decisions, sources and limits.
